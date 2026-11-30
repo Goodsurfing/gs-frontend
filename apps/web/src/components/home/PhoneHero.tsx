@@ -1,18 +1,16 @@
-import { SOCIAL_RIBBON_LINKS } from "@/components/layout/SocialRibbon";
 import type { QuickPick } from "@/lib/landingMenu";
 import type { HeroImage } from "@/lib/heroImages";
 
 /**
  * Первый экран главной на телефоне (GS-292, до 768 px; на компьютере — HeroSlider и поиск слева,
- * без изменений). Всё в пределах 390×844: фото с соцсетями поверх, заголовок, одна-две строки о
- * том, что такое Гудсёрфинг, строка поиска и подборки (посадочные страницы).
+ * без изменений). Всё в пределах 390×844 под лентой соцсетей (она над шапкой, как на всех
+ * страницах): фото, заголовок, одна-две строки о том, что такое Гудсёрфинг, строка поиска и
+ * подборки (посадочные страницы). Фото на 44 px ниже прежнего — ровно на высоту ленты.
  *
  * Медленный интернет: поиск — обычная форма GET в каталог, работает сразу с HTML, до загрузки
  * скриптов. Фото облегчённое (~30 КБ) и `loading="lazy"`: начинает грузиться после CSS, не
  * отнимает у него канал (иначе страница рисуется позже), а на компьютере блок скрыт и фото не
- * грузится совсем. Пока фото нет — размытое превью из data URL под тем же затемнением. Значки
- * соцсетей тоже ленивые: на медленной сети каждая параллельная загрузка до CSS откладывает
- * отрисовку страницы, а с ней и поиск.
+ * грузится совсем. Пока фото нет — размытое превью из data URL под тем же затемнением.
  */
 export function PhoneHero({ title, lead, image, catalogHref, picks, labels }: {
     title: string;
@@ -20,7 +18,7 @@ export function PhoneHero({ title, lead, image, catalogHref, picks, labels }: {
     image: HeroImage & { phone: string };
     catalogHref: string;
     picks: QuickPick[];
-    labels: { search: string; placeholder: string; find: string; picks: string; socials: string };
+    labels: { search: string; placeholder: string; find: string; picks: string };
 }) {
     return (
         <section
@@ -32,20 +30,7 @@ export function PhoneHero({ title, lead, image, catalogHref, picks, labels }: {
             <img data-hero src={image.phone} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,24,38,0.55)_0%,rgba(8,24,38,0.35)_40%,rgba(8,24,38,0.7)_100%)]" />
             <div className="relative flex flex-col px-4 pt-3 pb-5">
-                <div className="flex items-center justify-end gap-2.5">
-                    <span className="text-[13px] leading-[1.3] font-medium text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">{labels.socials}</span>
-                    <ul className="m-0 flex list-none items-center gap-2 p-0">
-                        {SOCIAL_RIBBON_LINKS.map(({ name, href, icon, round }) => (
-                            <li key={name}>
-                                <a href={href} target="_blank" rel="noreferrer" aria-label={name} title={name} className={`flex shadow-[0_0_0_1.5px_#fff] ${round ? "rounded-full" : "rounded-[22%]"}`}>
-                                    {/* eslint-disable-next-line @next/next/no-img-element -- иконки 24×24 */}
-                                    <img src={icon} alt="" aria-hidden width={24} height={24} loading="lazy" className="block rounded-[inherit]" />
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <h2 className="mt-[72px] text-[30px] leading-[1.1] font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)]">{title}</h2>
+                <h2 className="mt-[56px] text-[30px] leading-[1.1] font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)]">{title}</h2>
                 <p className="mt-3 text-[16px] leading-[1.35] font-medium text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)]">{lead}</p>
                 <form action={catalogHref} method="get" role="search" className="mt-5 flex h-12 gap-2">
                     <input
