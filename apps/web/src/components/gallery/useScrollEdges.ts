@@ -21,9 +21,14 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>) {
         update();
         node.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);
+        // Лента могла отрисоваться скрытой (свёрнутый блок, display: none) — тогда ширины
+        // нулевые и обе стрелки «упираются». Пересчитать, когда у ленты появится размер.
+        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+        observer?.observe(node);
         return () => {
             node.removeEventListener("scroll", update);
             window.removeEventListener("resize", update);
+            observer?.disconnect();
         };
     }, [ref, update]);
 

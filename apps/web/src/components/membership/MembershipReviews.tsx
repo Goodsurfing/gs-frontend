@@ -16,7 +16,7 @@ function Slide({ review, labels }: { review: MembershipReview; labels: { prev: s
     const canPrev = from > 0;
     const canNext = from + PAGE_CHARS < review.text.length;
     const arrow = (direction: "prev" | "next", enabled: boolean, onClick: () => void) => (
-        <button type="button" aria-label={direction === "prev" ? labels.prev : labels.next} disabled={!enabled} onClick={onClick} className="box-content shrink-0 cursor-pointer p-2.5 select-none disabled:cursor-default disabled:opacity-20">
+        <button type="button" aria-label={direction === "prev" ? labels.prev : labels.next} disabled={!enabled} onClick={onClick} className="box-content flex min-h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center p-2.5 select-none disabled:cursor-default disabled:opacity-20">
             {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
             <img src="/web/icons/review-right-icon.svg" alt="" className={`block h-2 w-[18px] ${direction === "prev" ? "-scale-x-100" : ""}`} />
         </button>
@@ -43,6 +43,13 @@ function Slide({ review, labels }: { review: MembershipReview; labels: { prev: s
     );
 }
 
+/** Номер видимого слайда: шаг ленты = (вся прокрутка) / (слайдов − 1), с учётом промежутков */
+function slideIndex(node: HTMLElement, count: number): number {
+    const maxScroll = node.scrollWidth - node.clientWidth;
+    if (count < 2 || maxScroll <= 0) return 0;
+    return Math.min(count - 1, Math.max(0, Math.round((node.scrollLeft / maxScroll) * (count - 1))));
+}
+
 /** «Отзывы» на странице членства (Review старого фронта): по одному, стрелки по бокам */
 export function MembershipReviews({ title, reviews, labels }: {
     title: string;
@@ -51,6 +58,7 @@ export function MembershipReviews({ title, reviews, labels }: {
 }) {
     const track = useRef<HTMLDivElement>(null);
     const edges = useScrollEdges(track);
+    const [current, setCurrent] = useState(0);
     const go = (direction: 1 | -1) => {
         const node = track.current;
         if (node) node.scrollBy({ left: direction * node.clientWidth, behavior: "smooth" });
@@ -59,16 +67,26 @@ export function MembershipReviews({ title, reviews, labels }: {
     return (
         <section className="relative mx-auto mt-20 max-w-[1150px]">
             <h2 className="mx-auto text-center text-[1.5em] font-bold">{title}</h2>
-            <div className="relative mt-10 down-lg:px-10 down-sm:px-2.5">
-                <div ref={track} className="flex snap-x snap-mandatory gap-[50px] scroll-strip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Телефон: стрелки и «1 / 4» над слайдом — сбоку они ложились на текст и стрелки листания
+                текста, а снизу их закрывает плашка «Оформить»; лента листается и свайпом */}
+            {reviews.length > 1 ? (
+                <div className="mt-4 hidden items-center justify-center gap-6 max-[756px]:flex">
+                    <SwiperArrow direction="prev" label={labels.prev} disabled={edges.start} onClick={() => go(-1)} className="!static !mt-0" />
+                    <span aria-live="polite" className="min-w-12 text-center text-[0.9375rem] font-medium text-ink-secondary">{current + 1} / {reviews.length}</span>
+                    <SwiperArrow direction="next" label={labels.next} disabled={edges.end} onClick={() => go(1)} className="!static !mt-0" />
+                </div>
+            ) : null}
+            <div className="relative mt-10 down-lg:px-10 down-sm:px-2.5 max-[756px]:mt-4">
+                <div ref={track} onScroll={(event) => setCurrent(slideIndex(event.currentTarget, reviews.length))} className="flex snap-x snap-mandatory gap-[50px] scroll-strip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {reviews.map((review) => (
                         <div key={review.id} className="w-full shrink-0 snap-center">
                             <Slide review={review} labels={{ prev: labels.textPrev, next: labels.textNext }} />
                         </div>
                     ))}
                 </div>
-                <SwiperArrow direction="prev" label={labels.prev} disabled={edges.start} onClick={() => go(-1)} />
-                <SwiperArrow direction="next" label={labels.next} disabled={edges.end} onClick={() => go(1)} />
+                {/* Компьютер: стрелки по бокам слайда */}
+                <SwiperArrow direction="prev" label={labels.prev} disabled={edges.start} onClick={() => go(-1)} className="max-[756px]:hidden" />
+                <SwiperArrow direction="next" label={labels.next} disabled={edges.end} onClick={() => go(1)} className="max-[756px]:hidden" />
             </div>
         </section>
     );
