@@ -23,8 +23,23 @@ interface MobileHeaderProps {
     membership: NavLink & { hint: string; activeHint: string };
     signIn: NavLink;
     /** Пункты для вошедшего: моя страница, сообщения, дашборды */
-    account: { links: NavLink[]; exit: string };
+    account: { links: NavLink[]; volunteerApplications?: NavLink; exit: string };
     labels: { menu: string; language: string };
+}
+
+/**
+ * «Мои заявки» — сразу после «Сообщений», только волонтёру без организации:
+ * организатору пункт не нужен (у него свои заявки в панели организатора).
+ */
+export function withVolunteerApplications(
+    account: { links: NavLink[]; volunteerApplications?: NavLink },
+    profile: { volunteer?: unknown; hostId?: string | null } | null | undefined,
+): NavLink[] {
+    const item = account.volunteerApplications;
+    if (!item || !profile?.volunteer || profile.hostId) return account.links;
+    const links = [...account.links];
+    links.splice(Math.min(2, links.length), 0, item);
+    return links;
 }
 
 /**
@@ -35,6 +50,7 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
     const [open, setOpen] = useState(false);
     const session = useSession();
     const regular = activeMembership(session.memberships, "REGULAR");
+    const accountLinks = withVolunteerApplications(account, session.profile);
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
     const menuId = useId();
     const navRef = useRef<HTMLElement>(null);
@@ -149,7 +165,7 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
                 <div className="my-2 h-px w-full bg-accent-bg" />
                 {session.status === "user" ? (
                     <>
-                        {account.links.map((link) => <NavAnchor key={link.href} href={link.href} className={`${itemClass} aria-[current=page]:cursor-default aria-[current=page]:text-primary aria-[current=page]:hover:text-primary aria-[current=page]:focus:text-primary`}>{link.label}</NavAnchor>)}
+                        {accountLinks.map((link) => <NavAnchor key={link.href} href={link.href} className={`${itemClass} aria-[current=page]:cursor-default aria-[current=page]:text-primary aria-[current=page]:hover:text-primary aria-[current=page]:focus:text-primary`}>{link.label}</NavAnchor>)}
                         <button
                             type="button"
                             className={itemClass}
