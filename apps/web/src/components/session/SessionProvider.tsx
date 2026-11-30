@@ -19,6 +19,8 @@ export interface Session {
     profile: Profile | null;
     unreadMessages: number;
     memberships: Membership[];
+    /** Членства уже загружены (false — профиль есть, а членства ещё в пути или запрос не удался) */
+    membershipsLoaded?: boolean;
     /** Токен входа старого SPA (переходный период); при входе по cookie — undefined */
     token?: string;
     logout: () => Promise<void>;
@@ -67,7 +69,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 return;
             }
             setToken(auth);
-            setState({ status: "user", profile, unreadMessages: 0, memberships: [] });
+            setState({ status: "user", profile, unreadMessages: 0, memberships: [], membershipsLoaded: false });
 
             const api = browserApi(auth);
             // Пришёл по ссылке «Пригласи друга» и вошёл — засчитать один раз (сервер сам
@@ -88,6 +90,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 ...prev,
                 unreadMessages: typeof count === "number" ? count : 0,
                 memberships: Array.isArray(memberships?.data) ? memberships.data : [],
+                membershipsLoaded: Array.isArray(memberships?.data),
             }));
         };
         void load();
