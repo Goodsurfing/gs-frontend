@@ -156,6 +156,8 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
                             account.hostDashboard,
                             account.volunteerDashboard,
                         ],
+                        // Волонтёр не находил свои заявки (клуб тестеров 29.11) — отдельный пункт, только у волонтёра без организации
+                        volunteerApplications: { label: h("my-applications"), href: routes.volunteerNotes(locale) },
                         exit: account.exit,
                     }}
                     labels={{ menu: t("main.welcome.header.menu"), language: t("Язык") }}
