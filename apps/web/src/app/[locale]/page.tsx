@@ -111,7 +111,7 @@ export default async function HomePage({ params }: Props) {
     ];
 
     return (
-        <PublicShell locale={locale} socialsInHeroOnPhone>
+        <PublicShell locale={locale}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph(structuredData)) }} />
             <PhoneHero
                 title={tMain("Путешествуй, помогай, меняй мир")}
@@ -124,7 +124,6 @@ export default async function HomePage({ params }: Props) {
                     placeholder: tMain("phoneHero.placeholder"),
                     find: tMain("phoneHero.find"),
                     picks: tMain("phoneHero.picks"),
-                    socials: tMain("phoneHero.socials"),
                 }}
             />
             {/* Первый экран: поиск и направления слева, слайдер справа; уже 1000 px — слайдер сверху; на телефоне — PhoneHero, здесь только направления */}

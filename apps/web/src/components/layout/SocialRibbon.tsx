@@ -27,20 +27,15 @@ export function TestRibbon() {
  * старом фронте: голубая плашка, белая подпись, иконки с белой обводкой.
  * На стейдже вместо призыва и иконок — «Тестовая версия» (TestRibbonNote); высота ленты
  * в обоих случаях 44 px (иконки 28 px + отступы), чтобы стенд выглядел как прод.
+ * Решение владельца (30.11): лента на всех страницах и устройствах, включая главную на телефоне, —
+ * не скрывать и не заменять.
  */
-export function SocialRibbon({ t, hideOnPhone = false }: {
-    t: Translate;
-    /**
-     * Не показывать до 768 px (главная, GS-292): соцсети там тонкой строкой поверх фото первого
-     * экрана (PhoneHero). «Тестовая версия» стейджа остаётся — по ней сообщают о проблемах.
-     */
-    hideOnPhone?: boolean;
-}) {
+export function SocialRibbon({ t }: { t: Translate }) {
     const caption = t("main.welcome.header.socials-cta");
     if (TEST_BOT) return <TestRibbon />;
 
     return (
-        <aside aria-label={caption} className={`${RIBBON} ${hideOnPhone ? "down-md:hidden" : ""}`}>
+        <aside aria-label={caption} className={RIBBON}>
             <span className="text-center text-[15px] leading-[1.3] font-semibold text-white down-sm:text-[14px]">
                 {caption}
             </span>
