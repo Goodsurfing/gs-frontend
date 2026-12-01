@@ -115,7 +115,8 @@
                     "news": "News",
                     "about-goodsurfing": "About Goodsurfing",
                     "find-job": "Paid Work",
-                    "feedback": "Feedback"
+                    "feedback": "Feedback",
+                    "delete-account": "Account deletion"
                 },
                 "for-organizers": {
                     "title": "For organizers",
