@@ -27,6 +27,7 @@ export const STATIC_PAGES: PublicPage[] = [
     { name: 'journals', path: '/journals' },
     { name: 'video', path: '/video' },
     { name: 'privacy-policy', path: '/privacy-policy' },
+    { name: 'delete-account', path: '/delete-account' },
     { name: 'payment-security-policy', path: '/payment-security-policy' },
     { name: 'our-team', path: '/our-team' },
     { name: 'ambassadors', path: '/ambassadors' },

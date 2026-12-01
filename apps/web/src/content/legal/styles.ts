@@ -19,3 +19,5 @@ export type LegalDocument = {
     menu: { id: string; title: string }[];
     body: ReactNode;
 };
+/** Ссылка в тексте (почта поддержки, страница настроек) */
+export const LINK = "text-primary underline hover:text-primary-hover";
