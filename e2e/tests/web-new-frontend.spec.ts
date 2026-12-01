@@ -122,7 +122,8 @@ test.describe('Новый фронт: удаление аккаунта и да�
         await expect(page).toHaveTitle('Удаление аккаунта и данных — GoodSurfing');
         await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https?:\/\/[^/]+\/delete-account$/);
-        await expect(page.locator('header').getByRole('link', { name: 'Вход' }).first()).toBeAttached();
+        // Гостя не уводит на вход: адрес тот же, текст страницы на месте (на 390 «Вход» спрятан в меню)
+        await expect(page).toHaveURL(/\/delete-account$/);
 
         const main = page.locator('main');
         await expect(main).toContainText('«Гудсёрфинг — добрые путешествия»');
