@@ -1,4 +1,4 @@
-// Сгенерировано из OpenAPI gs-backend (/api/doc.json).
+// Сгенерировано из OpenAPI gs-backend (docs/openapi.json).
 // Не править руками: npm run generate в packages/api.
 
 export interface paths {
@@ -1453,40 +1453,6 @@ export interface paths {
          * @description Редактирование члена команды
          */
         patch: operations["patch_app_module_ourteam_admin_v1_ourteam_edit"];
-        trace?: never;
-    };
-    "/admin/v1/push-log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Пуши: последние отправки */
-        get: operations["get_app_admin_v1_pushlog_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/v1/push-log/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Пуши: сводка за 24 часа и 7 дней */
-        get: operations["get_app_admin_v1_pushlog_summary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/admin/v1/report": {
@@ -11713,7 +11679,7 @@ export interface components {
             canReview: boolean;
             condition: components["schemas"]["ConditionResult"];
             /**
-             * @description Все периоды заезда уже закончились (GS-277): плашка «Даты прошли» и похожие актуальные вакансии. У «круглого года» — всегда false
+             * @description Все периоды заезда уже закончились (GS-277): плашка «Даты прошли» и похожие актуальные вакансии
              * @default false
              */
             datesPassed: boolean;
@@ -25639,54 +25605,6 @@ export interface operations {
             };
         };
     };
-    get_app_admin_v1_pushlog_list: {
-        parameters: {
-            query?: {
-                limit?: number;
-                page?: number;
-                /** @description fcm, apple, mozilla, windows, expo или хост */
-                provider?: string;
-                /** @description ok — доставлено, error — ошибка; без параметра — все */
-                result?: "ok" | "error";
-                userId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description items (createdAt — МСК d.m.Y H:i:s, user, channel, notificationType, provider, success, statusCode, error), total, page, limit */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    get_app_admin_v1_pushlog_summary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description day, week: since, total, ok, errors, errorsByStatus [{statusCode, count}], byProvider [{provider, total, ok, errors}], byType [{notificationType, total, ok, errors}] */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     get_app_admin_v1_report_list: {
         parameters: {
             query?: never;
@@ -36143,9 +36061,9 @@ export interface operations {
                 fields?: "card";
                 /** @description Ids обедов */
                 "foodIds[]"?: number[];
-                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd с ним не применяются; с hidePassed — только с открытым приёмом заявок */
+                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd и hidePassed с ним не применяются */
                 fullYear?: boolean;
-                /** @description Скрыть прошедшие: только актуальные — есть период, ещё не закончившийся (periods.ending >= сегодня; уже идущие не скрываются), периодов нет, или «круглый год» с открытым приёмом заявок (старые периоды не учитываются) */
+                /** @description Скрыть прошедшие: только вакансии, у которых есть период, ещё не закончившийся (periods.ending >= сегодня). Уже идущие не скрываются */
                 hidePassed?: boolean;
                 /** @description Ids жилья */
                 "houseIds[]"?: number[];
@@ -36633,9 +36551,9 @@ export interface operations {
                 endDate?: string;
                 /** @description Ids обедов */
                 "foodIds[]"?: number[];
-                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd с ним не применяются; с hidePassed — только с открытым приёмом заявок */
+                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd и hidePassed с ним не применяются */
                 fullYear?: boolean;
-                /** @description Скрыть прошедшие: только актуальные — есть период, ещё не закончившийся (periods.ending >= сегодня; уже идущие не скрываются), периодов нет, или «круглый год» с открытым приёмом заявок (старые периоды не учитываются) */
+                /** @description Скрыть прошедшие: только вакансии, у которых есть период, ещё не закончившийся (periods.ending >= сегодня). Уже идущие не скрываются */
                 hidePassed?: boolean;
                 /** @description Ids жилья */
                 "houseIds[]"?: number[];
