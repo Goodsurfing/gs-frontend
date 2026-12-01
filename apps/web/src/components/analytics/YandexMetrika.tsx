@@ -30,7 +30,23 @@ export type MetrikaGoal =
     | "donation_start"
     | "donation_paid"
     | "vacancy_published"
-    | "vk_email_requested";
+    | "vk_email_requested"
+    /**
+     * JS-события контекстолога (01.12.2026), идентификаторы — ровно как в
+     * кабинете Метрики, с опечатками: клик «Стать организатором» / «Стать
+     * волонтёром», регистрация по почте и через VK по роли (lib/signupIntent.ts)
+     * и оплата членства.
+     */
+    | "behosty"
+    | "ragistrationy"
+    | "vkontakty"
+    | "bebolontuer"
+    | "registratione"
+    | "vkontaktee"
+    | "Chlenstvo";
+
+/** Цель с параметрами — для отправки нескольких перед переходом (reachGoalsThen) */
+export type GoalCall = { goal: MetrikaGoal; params?: Record<string, unknown> };
 
 /**
  * Вызовы до того, как выполнился скрипт счётчика. Он подключается после
@@ -93,25 +109,47 @@ function counterReady(): boolean {
 const WAIT_FOR_SCRIPT_MS = 2500;
 
 export function reachGoalThen(goal: MetrikaGoal, params: Record<string, unknown> | undefined, next: () => void) {
-    if (!COUNTER_ID) {
+    reachGoalsThen([{ goal, params }], next);
+}
+
+/**
+ * Несколько целей, затем переход: как reachGoalThen, переход — когда счётчик
+ * ответил на все (или по тем же срокам ожидания). Например, регистрация:
+ * «signup» и цель роли (lib/signupIntent.ts).
+ */
+export function reachGoalsThen(goals: GoalCall[], next: () => void) {
+    if (!COUNTER_ID || goals.length === 0) {
         next();
         return;
     }
     let done = false;
+    let waiting = goals.length;
     const leave = () => {
         if (done) return;
         done = true;
         next();
     };
+    const answered = () => {
+        waiting -= 1;
+        if (waiting <= 0) leave();
+    };
     const fire = () => {
-        try {
-            window.ym?.(COUNTER_ID, "reachGoal", goal, params, leave);
-        } catch {
-            leave();
+        for (const { goal, params } of goals) {
+            let called = false;
+            const once = () => {
+                if (called) return;
+                called = true;
+                answered();
+            };
+            try {
+                window.ym?.(COUNTER_ID, "reachGoal", goal, params, once);
+            } catch {
+                once();
+            }
         }
     };
     if (window.ym) {
-        // Заглушка сама передаст цель (и вызовет leave) скрипту, когда он загрузится
+        // Заглушка сама передаст цели (и вызовет колбэки) скрипту, когда он загрузится
         window.setTimeout(leave, counterReady() ? 1000 : WAIT_FOR_SCRIPT_MS);
         fire();
         return;
@@ -139,6 +177,15 @@ export function reachGoalOnce(goal: MetrikaGoal, key: string, params?: Record<st
         // Без sessionStorage — просто отправляем
     }
     reachGoal(goal, params);
+}
+
+/**
+ * Оплата членства подтверждена: «membership_paid» и JS-событие «Chlenstvo»
+ * контекстолога — по разу на платёж (обновление страницы успеха не считается).
+ */
+export function reachMembershipPaid(paymentId: string) {
+    reachGoalOnce("membership_paid", paymentId);
+    reachGoalOnce("Chlenstvo", paymentId);
 }
 
 /** Цель при открытии страницы — для серверных страниц успеха */

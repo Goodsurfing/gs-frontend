@@ -3,9 +3,10 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import { type Locale, localePrefix } from "@/i18n/config";
-import { reachGoalThen } from "@/components/analytics/YandexMetrika";
+import { reachGoalsThen } from "@/components/analytics/YandexMetrika";
 import { forgetReturnAfterAuth, keepReturn, returnAfterAuth } from "@/lib/authSession";
 import { API_URL } from "@/lib/browserApi";
+import { signupGoals } from "@/lib/signupIntent";
 
 import { AuthInput } from "./AuthInput";
 import { AuthToast } from "./AuthToast";
@@ -130,7 +131,8 @@ export function SignUpForm({ locale, signInHref, resetHref, privacyHref, confirm
             });
             if (response.ok) {
                 storageSet(REGISTER_EMAIL_KEY, email, "session");
-                reachGoalThen("signup", undefined, () => {
+                // «signup» и цель роли, если пришли с кнопки «Стать организатором/волонтёром»
+                reachGoalsThen(signupGoals("email"), () => {
                     window.location.href = confirmHref;
                 });
                 return;
