@@ -137,9 +137,10 @@ export function Footer({ locale, t }: { locale: Locale; t: Translate }) {
                     © GoodSurfing, 2017-
                     {new Date().getFullYear()}
                 </p>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap justify-center gap-x-4">
                     <NavAnchor className={copyrightLinkClass} href={routes.rules(locale)}>{t(`${h}.about-project.rules`)}</NavAnchor>
                     <NavAnchor className={copyrightLinkClass} href={routes.privacyPolicy(locale)}>{t(`${h}.about-project.privacy-policy`)}</NavAnchor>
+                    <NavAnchor className={copyrightLinkClass} href={routes.deleteAccount(locale)}>{t(`${h}.about-project.delete-account`)}</NavAnchor>
                 </div>
             </div>
         </>
