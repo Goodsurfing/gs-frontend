@@ -49,6 +49,8 @@ test.describe('Новый фронт: бургер-меню гостя на те
             test.setTimeout(60_000);
             const context = await browser.newContext({
                 baseURL: BASE_URL,
+                // Раннер подставляет в newContext вход проекта (vol) — гостю нужен пустой
+                storageState: { cookies: [], origins: [] },
                 ignoreHTTPSErrors: true,
                 viewport: { width, height },
                 isMobile: true,
