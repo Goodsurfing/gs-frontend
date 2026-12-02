@@ -1,13 +1,14 @@
 /**
  * Общее для входа через внешние аккаунты (VK ID, Яндекс ID): ответ входа
  * бэкенда одинаковый (как у GET /api/v1/vk/jwt-token), дальше — сохранить
- * вход, засчитать регистрацию в Метрике и вернуть туда, откуда пришли
+ * вход, засчитать регистрацию в Метрике (с целью роли — lib/signupIntent) и вернуть туда, откуда пришли
  * (возврат — returnAfterAuth из authSession, PR #979).
  */
-import { reachGoalThen } from "@/components/analytics/YandexMetrika";
+import { reachGoalsThen } from "@/components/analytics/YandexMetrika";
 import { type Locale, localePrefix } from "@/i18n/config";
 import { forgetReturnAfterAuth, returnAfterAuth, saveSession, storedAuthHeaders, type TokenResponse } from "@/lib/authSession";
 import { API_URL } from "@/lib/browserApi";
+import { signupGoals } from "@/lib/signupIntent";
 
 /** Ответ входа через внешний аккаунт: токены, пользователь, isNew — аккаунт создан этим входом */
 export type SocialLoginResponse = TokenResponse & { user?: { email?: string; roles?: string[] }; isNew?: boolean };
@@ -20,7 +21,8 @@ export type SocialLoginResponse = TokenResponse & { user?: { email?: string; rol
 export function completeSocialLogin(data: SocialLoginResponse | null | undefined, method: "vk" | "yandex", next: () => void): boolean {
     if (!data?.accessToken) return false;
     saveSession({ ...data, roles: data.user?.roles ?? data.roles }, data.user?.email ?? "");
-    if (data.isNew) reachGoalThen("signup", { method }, next);
+    // Новый аккаунт: «signup» и, если пришли с кнопки «Стать организатором/волонтёром», цель роли (только VK)
+    if (data.isNew) reachGoalsThen(signupGoals(method, { method }), next);
     else next();
     return true;
 }
