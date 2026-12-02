@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { SignupIntentLink } from "@/components/analytics/SignupIntentLink";
 import { CommunityNews } from "@/components/home/CommunityNews";
 import { EventFeed } from "@/components/home/EventFeed";
 import { HeroSlider } from "@/components/home/HeroSlider";
@@ -295,9 +296,9 @@ export async function HomePage({ locale, variant }: { locale: Locale; variant: H
                             </Reveal>
                         ))}
                     </div>
-                    <a href={routes.profileRole(locale)} className="rounded-[10px] border border-host bg-host px-[50px] py-3.5 text-center text-[1rem] leading-[1.375rem] text-white transition-colors hover:bg-white hover:text-host">
+                    <SignupIntentLink role="volunteer" href={routes.profileRole(locale)} className="rounded-[10px] border border-host bg-host px-[50px] py-3.5 text-center text-[1rem] leading-[1.375rem] text-white transition-colors hover:bg-white hover:text-host">
                         {tMain("Начать сейчас")}
-                    </a>
+                    </SignupIntentLink>
                 </div>
             </section>
 
@@ -338,9 +339,9 @@ export async function HomePage({ locale, variant }: { locale: Locale; variant: H
                 <div className="flex max-w-[780px] flex-col items-center">
                     <h2 className="text-center text-[1.625rem] leading-[123%] font-normal text-ink-secondary">{tMain("Прими гудсёрферов")}</h2>
                     <p className="mt-[30px] mb-10 max-w-[95%] text-center text-[0.875rem] leading-[157%] text-ink-secondary">{tMain("Получайте помощь")}</p>
-                    <a href={routes.becomeHost(locale)} className="inline-block rounded-[10px] bg-primary px-[50px] py-3.5 text-center text-[1rem] leading-[1.375rem] text-white transition-colors hover:bg-primary-hover">
+                    <SignupIntentLink role="host" href={routes.becomeHost(locale)} className="inline-block rounded-[10px] bg-primary px-[50px] py-3.5 text-center text-[1rem] leading-[1.375rem] text-white transition-colors hover:bg-primary-hover">
                         {tMain("Стать организатором")}
-                    </a>
+                    </SignupIntentLink>
                 </div>
             </section>
         </PublicShell>
