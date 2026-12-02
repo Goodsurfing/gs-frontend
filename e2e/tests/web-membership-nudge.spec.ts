@@ -42,7 +42,7 @@ test.describe('Новый фронт: предложение членства и
         const menuButton = page.getByRole('button', { name: MENU, exact: true });
         await menuButton.click();
         await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-        const nav = page.getByRole('navigation', { name: MENU, exact: true }).filter({ hasText: 'Выход' });
+        const nav = page.getByRole('navigation', { name: MENU, exact: true }).filter({ hasText: 'Членство' });
         await nav.evaluate((el) => el.scrollTo(0, el.scrollHeight));
 
         // Шапка над меню и непрозрачная: в точке логотипа сверху — сама шапка, а не пункт меню
