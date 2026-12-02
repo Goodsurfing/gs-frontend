@@ -161,6 +161,13 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
                         exit: account.exit,
                     }}
                     labels={{ menu: t("main.welcome.header.menu"), language: t("Язык") }}
+                    accountTexts={{
+                        signIn: t("login.Войти"),
+                        account: h("profile"),
+                        volunteerProfile: h("volunteer-profile"),
+                        hostProfile: h("host-profile"),
+                        messagesHref: account.messages.href,
+                    }}
                 />
             </div>
         </div>

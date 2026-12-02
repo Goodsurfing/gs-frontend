@@ -5,6 +5,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import type { Locale } from "@/i18n/config";
 import { API_URL, browserApi } from "@/lib/browserApi";
+import { rememberSignedIn } from "@/components/layout/header/signedInHint";
 import { forgetReferral, storedReferral } from "@/lib/referral";
 import { forgetPush } from "@/lib/webPush";
 
@@ -98,6 +99,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             cancelled = true;
         };
     }, []);
+
+    // Отметка для мобильной шапки: в следующий раз до загрузки профиля — место под аватар, а не под «Войти»
+    useEffect(() => {
+        if (state.status !== "unknown") rememberSignedIn(state.status === "user");
+    }, [state.status]);
 
     // Счётчик непрочитанных в шапке: раньше брался один раз при входе, и новое сообщение
     // было видно только после перезагрузки (тестировщик, 07.11.2026). Теперь — раз в минуту,
