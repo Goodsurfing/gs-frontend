@@ -35,7 +35,8 @@ test.describe('Новый фронт: главная', () => {
     for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
         test(`лента над шапкой есть на главной, ${viewport.width} px`, async ({ page }) => {
             await page.setViewportSize(viewport);
-            await page.goto('/');
+            // Первый экран GS-292 — вариант B A/B-теста главной (web-ab-home.spec.ts)
+            await page.goto('/?ab_home=b');
             const ribbon = page.locator('aside[aria-label="Тестовая версия"], aside[aria-label="Подписывайтесь на наши соцсети"]').first();
             await expect(ribbon).toBeVisible();
             const box = await ribbon.boundingBox();
