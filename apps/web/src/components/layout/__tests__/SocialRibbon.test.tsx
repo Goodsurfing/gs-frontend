@@ -20,7 +20,7 @@ describe("лента «Подписывайтесь на наши соцсети
     it("главная и каркасы страниц показывают ленту без условий", () => {
         expect(src("components/layout/PublicShell.tsx")).toContain("<SocialRibbon t={t} />");
         expect(src("components/cabinet/CabinetShell.tsx")).toContain("<SocialRibbon t={t} />");
-        expect(src("app/[locale]/page.tsx")).toMatch(/<PublicShell locale=\{locale\}>/);
+        expect(src("components/home/HomePage.tsx")).toMatch(/<PublicShell locale=\{locale\}>/);
         // на фото первого экрана соцсети не дублируются
         expect(src("components/home/PhoneHero.tsx")).not.toContain("SOCIAL_RIBBON_LINKS");
     });

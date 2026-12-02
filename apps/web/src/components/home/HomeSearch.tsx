@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { reachGoalThen } from "@/components/analytics/YandexMetrika";
 import { localeFromPath } from "@/i18n/config";
 import { localizeCard, vacancyLang } from "@/lib/offerLocale";
 import { browserApi } from "@/lib/browserApi";
@@ -15,12 +16,14 @@ interface Suggestion { id: number; title: string; status: string; image?: string
  * полсекунды после ввода — три подходящие вакансии и «Посмотреть все»;
  * «Найти» и Enter ведут в каталог с поиском.
  */
-export function HomeSearch({ catalogHref, offerHref, categories, labels }: {
+export function HomeSearch({ catalogHref, offerHref, categories, labels, goal = false }: {
     catalogHref: string;
     /** Адрес вакансии с {id} */
     offerHref: string;
     categories: Record<string, string>;
     labels: { placeholder: string; search: string; find: string; clear: string; showAll: string; empty: string };
+    /** Цель Метрики «home_search_submit» перед переходом в каталог (главная, A/B-тест — lib/abHome.ts) */
+    goal?: boolean;
 }) {
     const locale = localeFromPath(usePathname() ?? "");
     const [value, setValue] = useState("");
@@ -63,7 +66,9 @@ export function HomeSearch({ catalogHref, offerHref, categories, labels }: {
 
     const submit = () => {
         setOpen(false);
-        window.location.assign(query ? `${catalogHref}?search=${encodeURIComponent(query)}` : catalogHref);
+        const go = () => window.location.assign(query ? `${catalogHref}?search=${encodeURIComponent(query)}` : catalogHref);
+        if (goal) reachGoalThen("home_search_submit", { place: "search", query: query ? "text" : "empty" }, go);
+        else go();
     };
 
     return (
