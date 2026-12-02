@@ -53,10 +53,11 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
     const accountLinks = withVolunteerApplications(account, session.profile);
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
     const menuId = useId();
-    const navRef = useRef<HTMLElement>(null);
-    // Меню отсчитывается от шапки; если над ней что-то есть (полоса стейджа), h-dvh уводит низ меню
-    // за экран и последние пункты не долистать — вычитаем отступ шапки от верха экрана
-    const [menuTop, setMenuTop] = useState(0);
+    const headerRef = useRef<HTMLElement>(null);
+    // Меню закреплено относительно окна (fixed, низ — край окна) и начинается сразу под строкой
+    // с логотипом. Её низ меряем, а не берём константой: над шапкой бывают полосы разной высоты
+    // (соцсети, стенд, баннер), и с меню на весь экран от шапки низ уезжал за экран — «Вход» не долистать
+    const [menuTop, setMenuTop] = useState<number | null>(null);
     const above = open ? "relative z-[1001]" : "";
 
     useEffect(() => {
@@ -73,11 +74,21 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
     }, [open]);
 
     useLayoutEffect(() => {
-        if (!open) return undefined;
-        const measure = () => setMenuTop(Math.max(0, navRef.current?.offsetParent?.getBoundingClientRect().top ?? 0));
+        const header = headerRef.current;
+        if (!open || !header) return undefined;
+        const measure = () => setMenuTop(Math.max(0, Math.round(header.getBoundingClientRect().bottom)));
         measure();
+        // Полоса над шапкой может поменять высоту уже при открытом меню (шрифты, поворот экрана, панель браузера)
+        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+        observer?.observe(header);
+        observer?.observe(document.body);
         window.addEventListener("resize", measure);
-        return () => window.removeEventListener("resize", measure);
+        window.addEventListener("scroll", measure, { passive: true });
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener("resize", measure);
+            window.removeEventListener("scroll", measure);
+        };
     }, [open]);
 
     const toggle = (label: string) => setExpanded((prev) => {
@@ -91,7 +102,7 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
     return (
         <div className="pointer-events-auto hidden px-5 py-4 down-2xl:block">
             {/* При открытом меню строка с логотипом — непрозрачная и над меню: иначе пункты при прокрутке уезжают под логотип */}
-            <header className={`flex w-full items-center justify-between ${open ? "relative z-[1001] -mx-5 -my-4 box-content bg-white px-5 py-4" : ""}`}>
+            <header ref={headerRef} className={`flex w-full items-center justify-between ${open ? "relative z-[1001] -mx-5 -my-4 box-content bg-white px-5 py-4" : ""}`}>
                 <a href={homeHref} className={above}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- svg-логотип */}
                     <img src="/web/icons/header/logo-mobile.svg" alt="GoodSurfing" width={130} height={45} />
@@ -113,10 +124,11 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
 
             <nav
                 id={menuId}
-                ref={navRef}
-                style={menuTop ? { height: `calc(100dvh - ${menuTop}px)` } : undefined}
+                style={menuTop === null ? undefined : { top: menuTop }}
                 aria-label={labels.menu}
-                className={`absolute top-0 left-0 z-[1000] h-dvh w-full flex-col items-center gap-1 overflow-auto overscroll-contain bg-white px-[15px] pt-[92px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] ${open ? "flex" : "hidden"}`}
+                // fixed + top/bottom вместо высоты 100dvh: низ меню — всегда нижний край окна, в том числе
+                // при выезжающей панели браузера и в браузерах без dvh (старые Яндекс.Браузер, WebView)
+                className={`fixed inset-x-0 top-[77px] bottom-0 z-[1000] flex-col items-center gap-1 overflow-y-auto overscroll-contain bg-white px-[15px] pt-[15px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] ${open ? "flex" : "hidden"}`}
             >
                 <a href={navigation.offers.href} className={itemClass}>{navigation.offers.label}</a>
                 {navigation.entries.map((entry) => {
