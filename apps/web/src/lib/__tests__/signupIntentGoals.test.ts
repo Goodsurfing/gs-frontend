@@ -32,7 +32,8 @@ async function load(counter = String(COUNTER)) {
     });
     const intent = await import("@/lib/signupIntent");
     const metrika = await import("@/components/analytics/YandexMetrika");
-    return { ym, session, intent, metrika };
+    const social = await import("@/lib/socialLogin");
+    return { ym, session, intent, metrika, social };
 }
 
 /** Отправленные цели по порядку */
@@ -119,40 +120,46 @@ describe("регистрация по почте", () => {
 });
 
 describe("регистрация через VK", () => {
-    // Новый аккаунт через VK: VkIdButton вызывает reachGoalsThen(signupGoals("vk", { method: "vk" }), …)
-    const vkSignup = ({ metrika, intent }: Awaited<ReturnType<typeof load>>, next: () => void) =>
-        metrika.reachGoalsThen(intent.signupGoals("vk", { method: "vk" }), next);
+    const response = (isNew: boolean) => ({ accessToken: "jwt", refresh_token: "r", user: { email: "a@b.c", roles: ["ROLE_USER"] }, isNew });
 
     it("новый аккаунт, пришёл как организатор — vkontakty", async () => {
-        const ctx = await load();
-        const { ym, intent } = ctx;
+        const { ym, intent, social } = await load();
         intent.rememberSignupIntent("host");
         const next = vi.fn();
-        vkSignup(ctx, next);
+        social.completeSocialLogin(response(true), "vk", next);
         expect(ym).toHaveBeenCalledWith(COUNTER, "reachGoal", "signup", { method: "vk" }, expect.any(Function));
         expect(ym).toHaveBeenCalledWith(COUNTER, "reachGoal", "vkontakty", undefined, expect.any(Function));
         expect(next).toHaveBeenCalledOnce();
     });
 
     it("новый аккаунт, пришёл как волонтёр — vkontaktee", async () => {
-        const ctx = await load();
-        ctx.intent.rememberSignupIntent("volunteer");
-        vkSignup(ctx, vi.fn());
-        const { ym } = ctx;
+        const { ym, intent, social } = await load();
+        intent.rememberSignupIntent("volunteer");
+        social.completeSocialLogin(response(true), "vk", vi.fn());
         expect(sent(ym)).toEqual(["signup", "vkontaktee"]);
     });
 
+    it("повторный вход через VK — ни signup, ни цели роли; намерение остаётся", async () => {
+        const { ym, intent, social } = await load();
+        intent.rememberSignupIntent("host");
+        const next = vi.fn();
+        social.completeSocialLogin(response(false), "vk", next);
+        expect(sent(ym)).toEqual([]);
+        expect(next).toHaveBeenCalledOnce();
+        expect(intent.readSignupIntent()).toBe("host");
+    });
+
     it("новый аккаунт без намерения — только signup", async () => {
-        const ctx = await load();
-        vkSignup(ctx, vi.fn());
-        const { ym } = ctx;
+        const { ym, social } = await load();
+        social.completeSocialLogin(response(true), "vk", vi.fn());
         expect(sent(ym)).toEqual(["signup"]);
     });
 
     it("Яндекс ID — своей цели роли нет, только signup; намерение сброшено", async () => {
-        const { intent } = await load();
+        const { ym, intent, social } = await load();
         intent.rememberSignupIntent("volunteer");
-        expect(intent.signupGoals("yandex").map((g) => g.goal)).toEqual(["signup"]);
+        social.completeSocialLogin(response(true), "yandex", vi.fn());
+        expect(sent(ym)).toEqual(["signup"]);
         expect(intent.readSignupIntent()).toBeNull();
     });
 });

@@ -29,11 +29,15 @@ export const routes = {
     ourTeam: (l: Locale) => path(l, "/our-team"),
     membership: (l: Locale) => path(l, "/membership"),
     achievements: (l: Locale) => path(l, "/achievements"),
+    /** «Гудсёрфинг на телефоне»: Android — сторы, iPhone — сайт на экране «Домой» */
+    app: (l: Locale) => path(l, "/app"),
     people: (l: Locale) => path(l, "/people"),
     /** Приглашение в членство «на двоих» */
     membershipDuo: (l: Locale, token: string) => path(l, `/membership/duo/${token}`),
     rules: (l: Locale) => path(l, "/rules"),
     privacyPolicy: (l: Locale) => path(l, "/privacy-policy"),
+    /** Удаление аккаунта и данных — открывается без входа (требование Google Play) */
+    deleteAccount: (l: Locale) => path(l, "/delete-account"),
     news: (l: Locale) => path(l, "/news"),
     aboutProject: (l: Locale) => path(l, "/about-project"),
     findJob: (l: Locale) => path(l, "/find-job"),

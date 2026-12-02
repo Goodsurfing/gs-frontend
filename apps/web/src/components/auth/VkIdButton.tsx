@@ -4,12 +4,10 @@ import { useEffect, useRef } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { API_URL } from "@/lib/browserApi";
-import { saveSession, type TokenResponse } from "@/lib/authSession";
+import { completeSocialLogin, type SocialLoginResponse } from "@/lib/socialLogin";
 import { muteVkStatsErrors } from "@/lib/vkStatsGuard";
 
-import { reachGoalsThen } from "../analytics/YandexMetrika";
 import { storageGet, storageRemove, storageSet } from "@/lib/safeStorage";
-import { signupGoals } from "@/lib/signupIntent";
 
 const CLIENT_ID = Number(process.env.NEXT_PUBLIC_VKID_CLIENT_ID || "54505769");
 
@@ -78,18 +76,14 @@ export function VkIdButton({ locale, page, onSuccess, onError, deletedText }: {
                     render();
                     return;
                 }
-                const data = await response.json() as TokenResponse & { user?: { email?: string; roles?: string[] }; isNew?: boolean };
+                const data = await response.json() as SocialLoginResponse;
                 if (!data?.accessToken) {
                     render();
                     return;
                 }
-                saveSession({ ...data, roles: data.user?.roles ?? data.roles }, data.user?.email ?? "");
                 storageRemove("vk_code_verifier");
-                // Аккаунт создан этим входом — регистрация, как у формы с почтой (раньше VK, ~40 % регистраций, в Метрике не считался).
-                // Цели успевают уйти до перехода: reachGoalsThen ждёт ответа счётчика (не дольше секунды).
-                // «signup» и, если пришли с кнопки «Стать организатором/волонтёром», цель роли (lib/signupIntent)
-                if (data.isNew) reachGoalsThen(signupGoals("vk", { method: "vk" }), onSuccess);
-                else onSuccess();
+                // Сохранение входа и цель «регистрация» при isNew (раньше VK, ~40 % регистраций, в Метрике не считался) — общие с Яндекс ID
+                completeSocialLogin(data, "vk", onSuccess);
             } catch {
                 render();
             }

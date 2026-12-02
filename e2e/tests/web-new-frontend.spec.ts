@@ -106,6 +106,51 @@ test.describe('Новый фронт: правила и политика кон�
     }
 });
 
+test.describe('Новый фронт: удаление аккаунта и данных (Google Play)', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test.beforeEach(async ({ context }, testInfo) => {
+        test.skip(testInfo.project.name !== 'vol', 'проверка без привязки к роли — один раз за прогон');
+        await enableNewFrontend(context);
+    });
+
+    test('/delete-account: открывается без входа, шаги, что удаляется, ссылка в подвале', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const response = await page.goto('/delete-account');
+        expect(response?.status()).toBe(200);
+        await expect(page.getByRole('heading', { level: 1, name: 'Удаление аккаунта и данных' })).toBeVisible();
+        await expect(page).toHaveTitle('Удаление аккаунта и данных — GoodSurfing');
+        await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https?:\/\/[^/]+\/delete-account$/);
+        // Гостя не уводит на вход: адрес тот же, текст страницы на месте (на 390 «Вход» спрятан в меню)
+        await expect(page).toHaveURL(/\/delete-account$/);
+
+        const main = page.locator('main');
+        await expect(main).toContainText('«Гудсёрфинг — добрые путешествия»');
+        await expect(main.getByRole('heading', { level: 2, name: '1. Как удалить аккаунт' })).toBeVisible();
+        await expect(main.getByRole('heading', { level: 2, name: '2. Что удаляется' })).toBeVisible();
+        await expect(main.getByRole('heading', { level: 2, name: '3. Что сохраняется' })).toBeVisible();
+        await expect(main.getByRole('heading', { level: 2, name: '4. Сроки' })).toBeVisible();
+        await expect(main.getByRole('listitem').filter({ hasText: 'Нажмите «Удалить аккаунт».' })).toHaveCount(2);
+        await expect(main.getByRole('link', { name: '«Приватность»' })).toHaveAttribute('href', '/profile/privacy');
+        await expect(main.getByRole('link', { name: 'support@goodsurfing.org' }).first()).toHaveAttribute('href', 'mailto:support@goodsurfing.org');
+
+        // Ссылка в нижней строке подвала, рядом с правилами и политикой (на самой странице — не ссылка)
+        await page.goto('/privacy-policy');
+        await expect(page.locator('footer ~ div').getByRole('link', { name: 'Удаление аккаунта' })).toHaveAttribute('href', '/delete-account');
+    });
+
+    test('/delete-account: en и es — перевод с префиксом языка', async ({ page }) => {
+        for (const [locale, heading] of [['en', 'Account and data deletion'], ['es', 'Eliminación de la cuenta y los datos']]) {
+            const response = await page.goto(`/${locale}/delete-account`);
+            expect(response?.status()).toBe(200);
+            await expect(page.locator('html')).toHaveAttribute('lang', locale);
+            await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+            await expect(page.locator('main').getByRole('link', { name: /Privacy|Privacidad/ }).first()).toHaveAttribute('href', `/${locale}/profile/privacy`);
+        }
+    });
+});
+
 test.describe('Новый фронт: о некоммерческой организации', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 

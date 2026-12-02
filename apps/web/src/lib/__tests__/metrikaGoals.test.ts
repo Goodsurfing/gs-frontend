@@ -146,3 +146,37 @@ describe("цели до загрузки счётчика", () => {
         expect(next).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("A/B-тест главной в Метрике (lib/abHome.ts)", () => {
+    it("withAbHome: вариант из метки в параметры любой цели; без метки — без изменений", async () => {
+        const { withAbHome } = await load("47422282", vi.fn());
+        expect(withAbHome({ id: 5 }, "x=1; gs_ab_home=a")).toEqual({ id: 5, abHome: "a" });
+        expect(withAbHome(undefined, "gs_ab_home=b")).toEqual({ abHome: "b" });
+        expect(withAbHome({ abHome: "b" }, "gs_ab_home=a")).toEqual({ abHome: "b" });
+        expect(withAbHome({ id: 5 }, "x=1")).toEqual({ id: 5 });
+        expect(withAbHome(undefined, undefined)).toBeUndefined();
+    });
+
+    it("reachGoal и reachGoalThen добавляют вариант из document.cookie", async () => {
+        const ym = vi.fn<Ym>((_id, _m, _g, _p, callback) => callback?.());
+        const { reachGoal, reachGoalThen } = await load("47422282", ym);
+        vi.stubGlobal("document", { cookie: "gs_ab_home=a" });
+        reachGoal("vacancy_view", { id: 7 });
+        expect(ym).toHaveBeenCalledWith(47422282, "reachGoal", "vacancy_view", { id: 7, abHome: "a" });
+        reachGoalThen("application_sent", undefined, vi.fn());
+        expect(ym).toHaveBeenCalledWith(47422282, "reachGoal", "application_sent", { abHome: "a" }, expect.any(Function));
+    });
+
+    it("sendVisitParams: параметры визита и посетителя; без счётчика — ничего", async () => {
+        const ym = vi.fn();
+        const { sendVisitParams } = await load("47422282", ym);
+        sendVisitParams({ abHome: "b", abHomeScreen: "phone" });
+        expect(ym).toHaveBeenCalledWith(47422282, "params", { abHome: "b", abHomeScreen: "phone" });
+        expect(ym).toHaveBeenCalledWith(47422282, "userParams", { abHome: "b", abHomeScreen: "phone" });
+
+        const silent = vi.fn();
+        const off = await load("", silent);
+        off.sendVisitParams({ abHome: "a" });
+        expect(silent).not.toHaveBeenCalled();
+    });
+});

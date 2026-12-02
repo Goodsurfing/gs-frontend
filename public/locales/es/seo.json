@@ -42,5 +42,10 @@
     "volunteer": {
         "title": "Perfil de voluntario — GoodSurfing",
         "description": "Perfil de voluntario en GoodSurfing."
+    },
+    "deleteAccount": {
+        "title": "Eliminación de la cuenta y los datos — GoodSurfing",
+        "description": "Cómo eliminar tu cuenta de GoodSurfing en la aplicación y en el sitio web, qué datos se eliminan y cuáles se conservan.",
+        "heading": "Eliminación de la cuenta y los datos"
     }
 }
