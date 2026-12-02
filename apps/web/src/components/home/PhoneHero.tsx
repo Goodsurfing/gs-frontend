@@ -32,7 +32,7 @@ export function PhoneHero({ title, lead, image, catalogHref, picks, labels }: {
             <div className="relative flex flex-col px-4 pt-3 pb-5">
                 <h2 className="mt-[56px] text-[30px] leading-[1.1] font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)]">{title}</h2>
                 <p className="mt-3 text-[16px] leading-[1.35] font-medium text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.45)]">{lead}</p>
-                <form action={catalogHref} method="get" role="search" className="mt-5 flex h-12 gap-2">
+                <form action={catalogHref} method="get" role="search" data-home-search className="mt-5 flex h-12 gap-2">
                     <input
                         type="search"
                         name="search"
@@ -53,7 +53,7 @@ export function PhoneHero({ title, lead, image, catalogHref, picks, labels }: {
                     <ul className="m-0 flex list-none flex-wrap gap-2 px-4">
                         {picks.map((pick) => (
                             <li key={pick.href}>
-                                <a href={pick.href} className="flex h-9 items-center rounded-full border border-white/50 bg-white/15 px-3.5 text-[14px] leading-none font-medium whitespace-nowrap text-white backdrop-blur-[2px] active:bg-white/30">
+                                <a href={pick.href} data-home-collection={pick.label} className="flex h-9 items-center rounded-full border border-white/50 bg-white/15 px-3.5 text-[14px] leading-none font-medium whitespace-nowrap text-white backdrop-blur-[2px] active:bg-white/30">
                                     {pick.label}
                                 </a>
                             </li>
