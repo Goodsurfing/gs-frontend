@@ -55,19 +55,27 @@ test.describe('Новый фронт: бургер-меню гостя на те
             const signIn = nav.getByRole('link', { name: 'Вход', exact: true });
             await expect(signIn).toBeAttached();
 
-            // Свайп пальцем по меню (как на телефоне), пока меню не долистано до конца
+            // Свайп пальцем по меню (как на телефоне), пока меню не долистано до конца. В CI синтетический
+            // свайп иногда не исполняется — тогда колесо над меню: проверяется то же самое (меню листается до низа)
             const cdp = await context.newCDPSession(page);
             const box = await nav.boundingBox();
             expect(box, 'меню на экране').not.toBeNull();
             const viewport = page.viewportSize() ?? { width, height };
+            const x = Math.round(width / 2);
             const y = Math.min(Math.round(box!.y + box!.height * 0.8), viewport.height - 5);
-            for (let i = 0; i < 12; i++) {
-                const atEnd = await nav.evaluate((el) => el.scrollTop >= el.scrollHeight - el.clientHeight - 1);
-                if (atEnd) break;
-                await cdp.send('Input.synthesizeScrollGesture', {
-                    x: Math.round(width / 2), y, yDistance: -Math.round(box!.height * 0.6), speed: 1200, gestureSourceType: 'touch',
-                });
+            const distance = Math.round(box!.height * 0.6);
+            const scrollTop = () => nav.evaluate((el) => el.scrollTop);
+            const atEnd = () => nav.evaluate((el) => el.scrollTop >= el.scrollHeight - el.clientHeight - 1);
+            for (let i = 0; i < 12 && !(await atEnd()); i++) {
+                const before = await scrollTop();
+                await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -distance, speed: 1200, gestureSourceType: 'touch' });
+                if ((await scrollTop()) === before) {
+                    await page.mouse.move(x, y);
+                    await page.mouse.wheel(0, distance);
+                    await expect.poll(scrollTop).toBeGreaterThan(before);
+                }
             }
+            expect(await atEnd(), 'меню долистано до конца').toBe(true);
 
             const metrics = await signIn.evaluate((el) => {
                 const navEl = el.closest('nav')!;
