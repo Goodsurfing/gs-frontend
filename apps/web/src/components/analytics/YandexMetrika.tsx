@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { Suspense, useEffect, useRef } from "react";
+import { readHomeVariantCookie } from "@/lib/abHome";
 import { storageGet, storageSet } from "@/lib/safeStorage";
 
 declare global {
@@ -45,7 +46,14 @@ export type MetrikaGoal =
     | "bebolontuer"
     | "registratione"
     | "vkontaktee"
-    | "Chlenstvo";
+    | "Chlenstvo"
+    /**
+     * A/B-тест главной (lib/abHome.ts, 02.12.2026): отправили поиск с главной и нажали подборку
+     * или плитку направления (параметр collection — название). Цели в кабинете Метрики заводит
+     * владелец; до этого события видны в «Параметрах визитов».
+     */
+    | "home_search_submit"
+    | "home_collection_click";
 
 /** Цель с параметрами — для отправки нескольких перед переходом (reachGoalsThen) */
 export type GoalCall = { goal: MetrikaGoal; params?: Record<string, unknown> };
@@ -78,11 +86,44 @@ export function flushPendingGoals() {
     return true;
 }
 
+/**
+ * Вариант A/B-теста главной (метка gs_ab_home) в параметры цели — чтобы любую цель
+ * (vacancy_view, application_sent, signup, membership_paid…) можно было разделить по вариантам.
+ * Без метки (робот, тест выключен, cookie запрещены) параметры не меняются.
+ */
+export function withAbHome(params?: Record<string, unknown>, cookie: string | undefined = documentCookie()): Record<string, unknown> | undefined {
+    const variant = readHomeVariantCookie(cookie);
+    if (!variant || (params && "abHome" in params)) return params;
+    return { ...params, abHome: variant };
+}
+
+function documentCookie(): string | undefined {
+    try {
+        return typeof document === "undefined" ? undefined : document.cookie;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Параметры визита и посетителя (`params`, `userParams`) — для A/B-теста главной: по ним
+ * в отчётах Метрики визиты делятся на варианты (components/home/HomeAbAnalytics.tsx).
+ */
+export function sendVisitParams(params: Record<string, unknown>) {
+    if (!COUNTER_ID) return;
+    try {
+        send("params", params);
+        send("userParams", params);
+    } catch {
+        // Аналитика не должна ломать интерфейс
+    }
+}
+
 /** Цель Метрики (reachGoal старого фронта); без счётчика — ничего, ошибки аналитики не ломают страницу */
 export function reachGoal(goal: MetrikaGoal, params?: Record<string, unknown>) {
     if (!COUNTER_ID) return;
     try {
-        send("reachGoal", goal, params);
+        send("reachGoal", goal, withAbHome(params));
     } catch {
         // Аналитика не должна ломать интерфейс
     }
@@ -144,7 +185,7 @@ export function reachGoalsThen(goals: GoalCall[], next: () => void) {
                 answered();
             };
             try {
-                window.ym?.(COUNTER_ID, "reachGoal", goal, params, once);
+                window.ym?.(COUNTER_ID, "reachGoal", goal, withAbHome(params), once);
             } catch {
                 once();
             }
