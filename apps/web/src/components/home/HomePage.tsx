@@ -51,10 +51,16 @@ export async function homeMetadata(locale: Locale): Promise<Metadata> {
 }
 
 
-/** Заголовок секции главной (Section + SectionTitle старого фронта) */
+/**
+ * Заголовок секции главной (Section + SectionTitle старого фронта).
+ * overflow-x-clip: секция во всю ширину окна, а «Наши преимущества» до появления
+ * увеличены (Reveal zoom-out, scale 1.2) — на 320–360 px они вылезали за край, и телефон
+ * расширял страницу (прокрутка вбок, 04.12.2026). Обрезается только то, что за краем окна;
+ * по вертикали ничего не режется (clip, в отличие от hidden, не делает overflow-y: auto)
+ */
 function Section({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
     return (
-        <section className="pt-20">
+        <section className="overflow-x-clip pt-20">
             <div className={`mx-auto w-[1180px] max-[1180px]:w-[992px] down-lg:w-[768px] down-md:w-[480px] down-xs:w-[320px] ${className}`}>
                 {title && <h2 className="text-center text-[1.625rem] leading-[123%] font-normal text-ink-secondary">{title}</h2>}
                 <div>{children}</div>
