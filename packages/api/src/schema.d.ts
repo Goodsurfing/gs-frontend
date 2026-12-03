@@ -1455,6 +1455,40 @@ export interface paths {
         patch: operations["patch_app_module_ourteam_admin_v1_ourteam_edit"];
         trace?: never;
     };
+    "/admin/v1/push-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Пуши: последние отправки */
+        get: operations["get_app_admin_v1_pushlog_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/push-log/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Пуши: сводка за 24 часа и 7 дней */
+        get: operations["get_app_admin_v1_pushlog_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/report": {
         parameters: {
             query?: never;
@@ -6236,6 +6270,26 @@ export interface paths {
         head?: never;
         /** Изменить подписку */
         patch: operations["patch_app_api_v1_savedsearch_update"];
+        trace?: never;
+    };
+    "/api/v1/saved-searches/{id}/send-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Прислать подборку сейчас — только на тестовой версии
+         * @description Для проверки тестировщиками: письмо подборки уходит сразу, не дожидаясь 10:00. В письме — новые по подписке, а если их нет — то, что подходит сейчас. Расписание не сдвигает и новые не отмечает отправленными. На проде — 404.
+         */
+        post: operations["post_app_api_v1_savedsearch_sendnow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/saved-searches/unsubscribe/{token}": {
@@ -11679,7 +11733,7 @@ export interface components {
             canReview: boolean;
             condition: components["schemas"]["ConditionResult"];
             /**
-             * @description Все периоды заезда уже закончились (GS-277): плашка «Даты прошли» и похожие актуальные вакансии
+             * @description Все периоды заезда уже закончились (GS-277): плашка «Даты прошли» и похожие актуальные вакансии. У «круглого года» — всегда false
              * @default false
              */
             datesPassed: boolean;
@@ -17882,6 +17936,11 @@ export interface components {
             id: string;
             name: string;
             pushEnabled: boolean;
+            /**
+             * @description Доступна кнопка «Прислать подборку сейчас» (только на тестовой версии)
+             * @default false
+             */
+            sendNow: boolean;
             /** @description Параметры адреса карты вакансий сайта: /offers-map?{siteQuery} */
             siteQuery: string;
         };
@@ -25595,6 +25654,54 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    get_app_admin_v1_pushlog_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                page?: number;
+                /** @description fcm, apple, mozilla, windows, expo или хост */
+                provider?: string;
+                /** @description ok — доставлено, error — ошибка; без параметра — все */
+                result?: "ok" | "error";
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description items (createdAt — МСК d.m.Y H:i:s, user, channel, notificationType, provider, success, statusCode, error), total, page, limit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    get_app_admin_v1_pushlog_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description day, week: since, total, ok, errors, errorsByStatus [{statusCode, count}], byProvider [{provider, total, ok, errors}], byType [{notificationType, total, ok, errors}] */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -34783,6 +34890,41 @@ export interface operations {
             };
         };
     };
+    post_app_api_v1_savedsearch_sendnow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description count — сколько вакансий в подборке; 0 — подходящих нет, письмо не отправлено */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        /** @description Письмо отправлено */
+                        email: boolean;
+                        /** @description true — в письме новые по подписке, false — подходящие сейчас */
+                        fresh: boolean;
+                    };
+                };
+            };
+            /** @description Не тестовая версия или saved_search_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_app_api_v1_savedsearch_unsubscribeinfo: {
         parameters: {
             query?: never;
@@ -36061,9 +36203,9 @@ export interface operations {
                 fields?: "card";
                 /** @description Ids обедов */
                 "foodIds[]"?: number[];
-                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd и hidePassed с ним не применяются */
+                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd с ним не применяются; с hidePassed — только с открытым приёмом заявок */
                 fullYear?: boolean;
-                /** @description Скрыть прошедшие: только вакансии, у которых есть период, ещё не закончившийся (periods.ending >= сегодня). Уже идущие не скрываются */
+                /** @description Скрыть прошедшие: только актуальные — есть период, ещё не закончившийся (periods.ending >= сегодня; уже идущие не скрываются), периодов нет, или «круглый год» с открытым приёмом заявок (старые периоды не учитываются) */
                 hidePassed?: boolean;
                 /** @description Ids жилья */
                 "houseIds[]"?: number[];
@@ -36551,9 +36693,9 @@ export interface operations {
                 endDate?: string;
                 /** @description Ids обедов */
                 "foodIds[]"?: number[];
-                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd и hidePassed с ним не применяются */
+                /** @description Только «круглый год» (isFullYearAcceptable). Периоды не учитываются: startDate, endDate, overlapStart/overlapEnd с ним не применяются; с hidePassed — только с открытым приёмом заявок */
                 fullYear?: boolean;
-                /** @description Скрыть прошедшие: только вакансии, у которых есть период, ещё не закончившийся (periods.ending >= сегодня). Уже идущие не скрываются */
+                /** @description Скрыть прошедшие: только актуальные — есть период, ещё не закончившийся (periods.ending >= сегодня; уже идущие не скрываются), периодов нет, или «круглый год» с открытым приёмом заявок (старые периоды не учитываются) */
                 hidePassed?: boolean;
                 /** @description Ids жилья */
                 "houseIds[]"?: number[];

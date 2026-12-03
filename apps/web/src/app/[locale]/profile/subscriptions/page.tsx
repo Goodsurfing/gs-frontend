@@ -14,7 +14,7 @@ import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
-const KEYS = ["intro", "count", "empty", "toMap", "rename", "save", "email", "weekly", "daily", "off", "push", "open", "delete", "deleteConfirm", "cancel", "saved", "error", "loadError", "retry"] as const;
+const KEYS = ["intro", "count", "empty", "toMap", "rename", "save", "email", "weekly", "daily", "off", "push", "open", "delete", "deleteConfirm", "cancel", "saved", "error", "loadError", "retry", "sendNow", "sendNowHint", "sendNowSending", "sendNowSent", "sendNowNone"] as const;
 const SUMMARY = { all: "sumAll", from: "sumFrom", to: "sumTo", days: "sumDays", kids: "sumKids", fullYear: "sumFullYear", verified: "sumVerified", food: "sumFood", housing: "sumHousing", paidTravel: "sumPaidTravel", passed: "sumPassed" } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

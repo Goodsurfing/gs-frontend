@@ -229,6 +229,11 @@
         "sumFood": "food",
         "sumHousing": "housing",
         "sumPaidTravel": "paid travel",
-        "sumPassed": "including past"
+        "sumPassed": "including past",
+        "sendNow": "Send the digest now",
+        "sendNowHint": "Test version only: the email arrives right away, no need to wait until 10 am.",
+        "sendNowSending": "Sending…",
+        "sendNowSent": "Email sent: {{count}} opportunities in the digest. Check your inbox.",
+        "sendNowNone": "Nothing matches this subscription right now — no email sent."
     }
 }

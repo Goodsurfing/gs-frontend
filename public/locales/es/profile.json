@@ -229,6 +229,11 @@
         "sumFood": "comida",
         "sumHousing": "alojamiento",
         "sumPaidTravel": "viaje pagado",
-        "sumPassed": "incluidas pasadas"
+        "sumPassed": "incluidas pasadas",
+        "sendNow": "Enviar la selección ahora",
+        "sendNowHint": "Solo en la versión de prueba: el correo llega enseguida, sin esperar a las 10 de la mañana.",
+        "sendNowSending": "Enviando…",
+        "sendNowSent": "Correo enviado: {{count}} oportunidades en la selección. Revisa tu correo.",
+        "sendNowNone": "Ahora nada coincide con esta suscripción: no se envió el correo."
     }
 }
