@@ -15,7 +15,8 @@ import { SIGNED_IN_HINT_ATTR, SIGNED_IN_HINT_SCRIPT } from "../signedInHint";
 
 const texts = { signIn: "Войти", account: "Личный кабинет", volunteerProfile: "Профиль волонтёра", hostProfile: "Профиль организатора", messagesHref: "/messenger" };
 const links = [
-    { label: "Моя страница", href: "/profile/info" },
+    { label: "Моя страница", href: "/volunteers/{id}" },
+    { label: "Редактировать профиль", href: "/profile/info" },
     { label: "Сообщения", href: "/messenger" },
     { label: "Панель организатора", href: "/host/host-dashboard" },
     { label: "Панель гудсёрфера", href: "/volunteer/volunteer-dashboard" },
