@@ -7,6 +7,7 @@ import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { yandexProviderHint } from "@/lib/oauthProvidersServer";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 import { yandexButtonLabels } from "@/lib/yandexIdLabels";
 import { pageMetadata } from "@/lib/seo";
 
@@ -54,6 +55,7 @@ export default async function SignInPage({ params }: Props) {
                             deleted: t("login.Пользователь был удален или не создавался"),
                             errors: Object.fromEntries(ERRORS.map((key) => [key, t(`login.${key}`)])),
                             yandex: yandexButtonLabels(t),
+                            mailNote: testMailLabels(t),
                         }}
                     />
                 </div>
