@@ -59,7 +59,7 @@ function SignInPill({ label }: { label: string }) {
 interface MobileAccountProps {
     texts: MobileAccountTexts;
     signIn: NavLink;
-    /** Личные пункты — те же, что раньше были внизу бургера */
+    /** Личные пункты — те же, что раньше были внизу бургера; {id} в адресе заменяется на id профиля */
     links: NavLink[];
     exit: string;
     open: boolean;
@@ -216,7 +216,7 @@ export function MobileAccount({ texts, signIn, links, exit, open, onOpenChange, 
                             {role && <p className="text-[13px] text-caption">{role === "host" ? texts.hostProfile : texts.volunteerProfile}</p>}
                         </div>
                         <div className="mx-2 mb-1 h-px shrink-0 bg-accent-bg" />
-                        {links.map((link) => (
+                        {links.map((link) => ({ ...link, href: link.href.replace("{id}", profile.id) })).map((link) => (
                             <a key={link.href} href={link.href} onClick={() => onOpenChange(false)} className={item}>
                                 <span>{link.label}</span>
                                 {link.href === texts.messagesHref && unread > 0 && (

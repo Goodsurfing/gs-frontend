@@ -23,7 +23,7 @@ interface MobileHeaderProps {
     /** hint — «от 990 ₽/год»; activeHint — «Активно до {{date}}» для вошедшего с членством */
     membership: NavLink & { hint: string; activeHint: string };
     signIn: NavLink;
-    /** Пункты для вошедшего: моя страница, сообщения, дашборды — в шторке аватара */
+    /** Пункты для вошедшего: моя страница, редактирование профиля, сообщения, дашборды — в шторке аватара */
     account: { links: NavLink[]; volunteerApplications?: NavLink; exit: string };
     labels: { menu: string; language: string };
     accountTexts: MobileAccountTexts;
@@ -36,11 +36,13 @@ interface MobileHeaderProps {
 export function withVolunteerApplications(
     account: { links: NavLink[]; volunteerApplications?: NavLink },
     profile: { volunteer?: unknown; hostId?: string | null } | null | undefined,
+    messagesHref: string,
 ): NavLink[] {
     const item = account.volunteerApplications;
     if (!item || !profile?.volunteer || profile.hostId) return account.links;
     const links = [...account.links];
-    links.splice(Math.min(2, links.length), 0, item);
+    const messages = links.findIndex((link) => link.href === messagesHref);
+    links.splice(messages >= 0 ? messages + 1 : links.length, 0, item);
     return links;
 }
 
@@ -57,7 +59,7 @@ export function MobileHeader({ locale, homeHref, navigation, membership, signIn,
     const accountButtonRef = useRef<HTMLButtonElement>(null);
     const session = useSession();
     const regular = activeMembership(session.memberships, "REGULAR");
-    const accountLinks = withVolunteerApplications(account, session.profile);
+    const accountLinks = withVolunteerApplications(account, session.profile, accountTexts.messagesHref);
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
     const menuId = useId();
     const headerRef = useRef<HTMLElement>(null);

@@ -145,11 +145,17 @@ test.describe('Новый фронт: аватар и шторка в шапке
 
             const isVol = testInfo.project.name === 'vol';
             await expect(sheet).toContainText(isVol ? 'Профиль волонтёра' : 'Профиль организатора');
+            // «Моя страница» — публичная страница, как в меню профиля на компьютере; кабинет — отдельным пунктом
+            const myPage = sheet.getByRole('link', { name: 'Моя страница', exact: true });
+            await expect(myPage).toHaveAttribute('href', /^\/volunteers\/[0-9a-f-]+$/);
+            const editProfile = sheet.getByRole('link', { name: 'Редактировать профиль', exact: true });
+            await expect(editProfile).toHaveAttribute('href', '/profile/info');
             // «Избранное» — единственный вход на список избранного (раньше туда не вела ни одна ссылка)
             const favorites = sheet.getByRole('link', { name: 'Избранное', exact: true });
             await expect(favorites).toHaveAttribute('href', '/favorite-offers');
             const items = [
-                sheet.getByRole('link', { name: 'Моя страница', exact: true }),
+                myPage,
+                editProfile,
                 sheet.getByRole('link', { name: /^Сообщения/ }),
                 favorites,
                 sheet.getByRole('link', { name: 'Панель организатора', exact: true }),
@@ -217,6 +223,23 @@ test.describe('Новый фронт: аватар и шторка в шапке
         // Переход по пункту
         await sheet.getByRole('link', { name: /^Сообщения/ }).click();
         await expect(page).toHaveURL(/\/messenger/);
+    });
+
+    test('«Моя страница» ведёт на свою публичную страницу, оттуда — «Редактировать профиль» в кабинет', async ({ page }) => {
+        // Тестеры не находили на телефоне свою публичную страницу (раньше пункт вёл в кабинет, 03.12.2026)
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/');
+        const { sheet } = await openSheet(page);
+        const myPage = sheet.getByRole('link', { name: 'Моя страница', exact: true });
+        const href = await myPage.getAttribute('href');
+        expect(href).toMatch(/^\/volunteers\/[0-9a-f-]+$/);
+        await myPage.click();
+        await expect(page).toHaveURL(new RegExp(`${href}$`));
+        const edit = page.getByRole('link', { name: 'Редактировать профиль', exact: true });
+        await expect(edit).toBeVisible({ timeout: 15_000 });
+        await expect(edit).toHaveAttribute('href', '/profile/info');
+        // Своей странице «Написать» не показываем
+        await expect(page.getByRole('link', { name: 'Написать', exact: true })).toHaveCount(0);
     });
 
     test('с высокой полосой над шапкой (+160 px) нижние пункты шторки в окне', async ({ page }) => {
