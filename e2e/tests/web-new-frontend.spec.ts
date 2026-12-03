@@ -311,7 +311,8 @@ test.describe('Новый фронт: шапка вошедшего пользо
         const profileButton = header.getByRole('button', { name: shown });
         await expect(profileButton).toBeVisible({ timeout: 15_000 });
         await profileButton.click();
-        await expect(page.getByRole('menuitem', { name: 'Обо мне' })).toHaveAttribute('href', '/profile/info');
+        await expect(page.getByRole('menuitem', { name: 'Моя страница' })).toHaveAttribute('href', `/volunteers/${profile.id}`);
+        await expect(page.getByRole('menuitem', { name: 'Редактировать профиль' })).toHaveAttribute('href', '/profile/info');
 
         await page.getByRole('menuitem', { name: 'Выход' }).click();
         await expect(header.getByRole('link', { name: 'Вход' })).toBeVisible({ timeout: 15_000 });
