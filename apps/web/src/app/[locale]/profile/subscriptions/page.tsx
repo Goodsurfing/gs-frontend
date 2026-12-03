@@ -9,6 +9,8 @@ import { serverApi } from "@/lib/api";
 import { authMetadata } from "@/lib/authPages";
 import { profileMenu } from "@/lib/cabinetMenus";
 import { routes } from "@/lib/routes";
+import { TestMailNote } from "@/components/layout/TestMailNote";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -43,6 +45,7 @@ export default async function ProfileSubscriptionsPage({ params }: Props) {
         <CabinetShell locale={locale} items={profileMenu(locale, t)}>
             <main className="w-full">
                 <h2 className="text-[1.625rem] font-normal">{label("title")}</h2>
+                <TestMailNote labels={testMailLabels(t)} className="mt-4" />
                 <SavedSearches
                     mapHref={routes.offersMap(locale)}
                     categoryNames={categories}

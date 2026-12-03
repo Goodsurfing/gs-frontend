@@ -609,5 +609,11 @@
             "linkedOk": "Yandex ID vinculado",
             "unlinkedOk": "Yandex ID desvinculado"
         }
+    },
+    "testMail": {
+        "title": "Esta es la versión de prueba.",
+        "text": "El correo no llegará a tu buzón: llegará al bot de Telegram del club.",
+        "note": "El bot reenvía los correos enviados a las direcciones de prueba que te dio para entrar.",
+        "open": "Abrir el bot"
     }
 }

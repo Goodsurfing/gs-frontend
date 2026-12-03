@@ -11,6 +11,7 @@ import { authMetadata } from "@/lib/authPages";
 import { profileMenu } from "@/lib/cabinetMenus";
 import { emailChangeLabels } from "@/lib/emailChangeLabels";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -37,7 +38,7 @@ export default async function ProfileInfoPage({ params }: Props) {
                     volunteerHref={routes.volunteerPublicTemplate(locale)}
                     preferencesHref={routes.profilePreferences(locale)}
                     verifyHref={routes.verifyEmail(locale)}
-                    emailChange={<EmailChangeButton signInHref={routes.signIn(locale)} labels={emailChangeLabels(t)} />}
+                    emailChange={<EmailChangeButton signInHref={routes.signIn(locale)} labels={emailChangeLabels(t)} mailNote={testMailLabels(t)} />}
                     aside={(
                         <MembershipBanner
                             locale={locale}

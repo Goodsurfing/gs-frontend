@@ -2,9 +2,11 @@
 
 import { type FormEvent, useRef, useState } from "react";
 
+import { TestMailNote } from "@/components/layout/TestMailNote";
 import { useHydrated } from "@/components/ui/useHydrated";
 
 import { API_URL } from "@/lib/browserApi";
+import type { TestMailLabels } from "@/lib/testMail";
 
 import { AuthInput } from "./AuthInput";
 import { AuthToast } from "./AuthToast";
@@ -13,7 +15,7 @@ import { apiErrorText } from "./SignInForm";
 const blueButton = "flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-primary bg-primary px-[100px] py-3 text-center text-[16px] leading-[120%] text-white transition-all duration-300 hover:bg-white hover:text-primary disabled:cursor-default disabled:opacity-70 down-lg:px-[15px]";
 
 /** Восстановление пароля, шаги 1–2 (ResetPasswordContainer старого фронта): почта → «письмо отправлено» */
-export function ResetPasswordRequest({ labels }: { labels: { send: string; sentBefore: string; sentAfter: string; spam: string; error: string } }) {
+export function ResetPasswordRequest({ labels }: { labels: { send: string; sentBefore: string; sentAfter: string; spam: string; error: string; mailNote?: TestMailLabels | null } }) {
     // Поле неконтролируемое, кнопка — после гидратации: введённое до загрузки скриптов не пропадёт (GS-335)
     const emailRef = useRef<HTMLInputElement>(null);
     const ready = useHydrated();
@@ -49,6 +51,7 @@ export function ResetPasswordRequest({ labels }: { labels: { send: string; sentB
                 <div className="text-[1.125rem] leading-[144%] text-[#0e1d27]">
                     {labels.sentBefore} <span className="font-medium text-primary">{sentTo}</span> {labels.sentAfter}
                 </div>
+                <TestMailNote labels={labels.mailNote} className="mt-10" />
                 <p className="mt-10 text-[0.875rem] leading-[143%] text-ink-secondary opacity-50">{labels.spam}</p>
             </div>
         );

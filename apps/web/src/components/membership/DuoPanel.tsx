@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/components/session/SessionProvider";
 import { Spinner } from "@/components/ui/Spinner";
 import { browserApi } from "@/lib/browserApi";
+import { TestMailNote } from "@/components/layout/TestMailNote";
+import type { TestMailLabels } from "@/lib/testMail";
 
 import { atomDate, type DuoLabels, type DuoState, fill, personName } from "./duo";
 
@@ -16,10 +18,12 @@ const button = "inline-flex cursor-pointer items-center justify-center rounded-[
  * второй участник — кто его пригласил. Нет «на двоих» — ничего не рисуем.
  * Данные личные, поэтому запрашиваются в браузере (страница общая для всех).
  */
-export function DuoPanel({ inviteBase, labels, className = "", onRole }: {
+export function DuoPanel({ inviteBase, labels, mailNote, className = "", onRole }: {
     /** Начало пути приглашения с языком: /membership/duo/ или /en/membership/duo/ — сайт подставляется свой (стейдж или прод) */
     inviteBase: string;
     labels: DuoLabels;
+    /** Подсказка «письмо придёт в бот клуба» у приглашения письмом — только на стейдже (testMailLabels), иначе null */
+    mailNote?: TestMailLabels | null;
     className?: string;
     /** Роль в «на двоих», как только узнали: null — нет членства на двоих */
     onRole?: (role: DuoState["role"]) => void;
@@ -129,6 +133,7 @@ export function DuoPanel({ inviteBase, labels, className = "", onRole }: {
                     <button type="submit" disabled={busy || (state.emailsLeft ?? 0) <= 0} className={`${button} border-primary bg-primary text-white hover:bg-white hover:text-primary`}>{labels["panel-email-send"]}</button>
                 </div>
                 {state.emailsLeft != null && <p className="mt-1 text-[12px] text-[#86909a]">{fill(labels["panel-email-left"], { count: state.emailsLeft })}</p>}
+                <TestMailNote labels={mailNote} className="mt-3" />
             </form>
             {note && <p role="status" className={`mb-3 text-[14px] ${note.ok ? "text-cta" : "text-error"}`}>{note.text}</p>}
             <button type="button" disabled={busy} className="cursor-pointer text-[13px] text-[#86909a] underline disabled:opacity-60" title={labels["panel-regenerate-hint"]} onClick={() => act(() => api.POST("/api/v1/membership/duo/regenerate"), () => labels["panel-regenerate-hint"])}>

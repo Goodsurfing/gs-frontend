@@ -608,5 +608,11 @@
             "linkedOk": "Yandex ID linked",
             "unlinkedOk": "Yandex ID unlinked"
         }
+    },
+    "testMail": {
+        "title": "This is the test version.",
+        "text": "The email will not reach your inbox — it will arrive in the club's Telegram bot.",
+        "note": "The bot forwards emails sent to the test addresses it gave you for signing in.",
+        "open": "Open the bot"
     }
 }
