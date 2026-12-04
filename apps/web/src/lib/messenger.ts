@@ -26,6 +26,15 @@ const timeOf = (chat: Chat) => (chat.lastMessage?.createdAt ? new Date(chat.last
 /** Сначала чаты с самым свежим сообщением; без сообщений — по номеру чата */
 export const sortChats = (chats: Chat[]): Chat[] => [...chats].sort((a, b) => timeOf(b) - timeOf(a));
 
+/** Статусы заявок, поставленные в браузере (решение организатора), поверх списка с сервера */
+export const withApplicationStatuses = (chats: Chat[], statuses: ReadonlyMap<number, ApplicationStatus>): Chat[] =>
+    statuses.size === 0
+        ? chats
+        : chats.map((chat) => {
+            const status = chat.id === undefined ? undefined : statuses.get(chat.id);
+            return status && chat.application ? { ...chat, applicationStatus: status, application: { ...chat.application, status } } : chat;
+        });
+
 /**
  * Новое сообщение из Mercure в списке чатов: точечно меняем последнее
  * сообщение и счётчик непрочитанных, без перезапроса всего списка (иначе
