@@ -5,6 +5,7 @@
             "namespace": "android_app",
             "package_name": "org.goodsurfing.app",
             "sha256_cert_fingerprints": [
+                "42:C6:D5:90:C5:AD:FA:E8:F2:25:A8:C9:B5:6F:0B:92:D8:90:60:2C:E4:47:FE:9A:09:E1:81:67:D8:BA:96:A6",
                 "08:C9:3A:C8:8C:C3:2C:64:BF:1A:D8:DC:22:97:67:A2:54:F2:2A:78:1E:5F:15:18:1A:70:D1:67:7B:2A:A7:43"
             ]
         }
