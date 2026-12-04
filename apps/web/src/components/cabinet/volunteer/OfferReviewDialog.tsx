@@ -124,8 +124,10 @@ export function OfferReviewDialog({ open, offer, trip = null, initialRating = nu
         <Dialog.Root open={open} onOpenChange={(value) => !value && close()}>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-[999] flex animate-fade-in justify-center overflow-y-auto bg-black/50 py-10">
-                    {/* Описание окна — поездка (если есть); без него — явно без описания, чтобы Radix не предупреждал */}
-                    <Dialog.Content {...(trip && !sent ? {} : { "aria-describedby": undefined })} className="relative self-center">
+                    {/* Описание окна — поездка (если есть); без него — явно без описания, чтобы Radix не предупреждал.
+                        my-auto, а не self-center: окно выше экрана (четыре вопроса) начинается сверху и листается,
+                        иначе его верх с заголовком уходил за край без прокрутки */}
+                    <Dialog.Content {...(trip && !sent ? {} : { "aria-describedby": undefined })} className="relative my-auto">
                         <Dialog.Close aria-label={labels.close} className="absolute top-0 -right-10 cursor-pointer text-white down-md:top-[-12%] down-md:right-[5%] down-md:bottom-[110%]">
                             <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" className="block fill-current">
                                 <path fillRule="evenodd" clipRule="evenodd" d="M14 1.41 12.59 0 7 5.59 1.41 0 0 1.41 5.59 7 0 12.59 1.41 14 7 8.41 12.59 14 14 12.59 8.41 7 14 1.41Z" />
