@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
 import { Toast } from "@/components/ui/Toast";
 import { browserApi } from "@/lib/browserApi";
+import { sendNowMessage } from "@/lib/savedSearch";
 import { savedSearchSummary, type SummaryLabels } from "@/lib/savedSearchSummary";
 
 interface Search {
@@ -15,6 +16,8 @@ interface Search {
     siteQuery: string;
     emailFrequency: "weekly" | "daily" | "off";
     pushEnabled: boolean;
+    /** Кнопка «Прислать подборку сейчас» — только на тестовой версии */
+    sendNow?: boolean;
 }
 
 export interface SavedSearchesLabels {
@@ -37,6 +40,11 @@ export interface SavedSearchesLabels {
     error: string;
     loadError: string;
     retry: string;
+    sendNow: string;
+    sendNowHint: string;
+    sendNowSending: string;
+    sendNowSent: string;
+    sendNowNone: string;
     summary: SummaryLabels;
 }
 
@@ -102,6 +110,23 @@ export function SavedSearches({ mapHref, categoryNames, labels }: { mapHref: str
             })
             .catch(() => setToast({ text: labels.error, ok: false }))
             .finally(() => setToDelete(null));
+    };
+
+    const [sending, setSending] = useState<string | null>(null);
+    const [sendResult, setSendResult] = useState<{ id: string; text: string; error: boolean } | null>(null);
+
+    /** «Прислать подборку сейчас» — проверка письма тестировщиками, не дожидаясь 10:00 */
+    const sendNow = (item: Search) => {
+        if (session.status !== "user" || sending) return;
+        setSending(item.id);
+        setSendResult(null);
+        browserApi(session.token).POST("/api/v1/saved-searches/{id}/send-now", { params: { path: { id: item.id } } })
+            .then(({ data, error }) => {
+                if (error || !data) throw new Error();
+                setSendResult({ id: item.id, text: sendNowMessage(data, labels), error: false });
+            })
+            .catch(() => setSendResult({ id: item.id, text: labels.error, error: true }))
+            .finally(() => setSending(null));
     };
 
     const saveName = (item: Search) => {
@@ -209,6 +234,17 @@ export function SavedSearches({ mapHref, categoryNames, labels }: { mapHref: str
                                     {labels.delete}
                                 </button>
                             </div>
+                            {item.sendNow && (
+                                <div className="mt-4 flex flex-col gap-2 rounded-[10px] border border-dashed border-accent-bg px-4 py-3">
+                                    <p className="text-[14px] leading-[140%] text-caption">{labels.sendNowHint}</p>
+                                    <div>
+                                        <button type="button" disabled={sending !== null} onClick={() => sendNow(item)} className="cursor-pointer rounded-[10px] border border-primary bg-white px-4 py-2 text-[14px] text-primary transition-colors hover:bg-primary hover:text-white disabled:cursor-default disabled:opacity-60 down-sm:w-full">
+                                            {sending === item.id ? labels.sendNowSending : labels.sendNow}
+                                        </button>
+                                    </div>
+                                    {sendResult?.id === item.id && <p role={sendResult.error ? "alert" : "status"} className={`text-[14px] ${sendResult.error ? "text-error" : ""}`}>{sendResult.text}</p>}
+                                </div>
+                            )}
                         </li>
                     );
                 })}
