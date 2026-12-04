@@ -15,6 +15,10 @@ export interface OfferReview {
     createdAt?: string | null;
     images: components["schemas"]["ImageResultDto"][];
     author: OfferPerson;
+    /** Ответы на вопросы («Отзывы v2»); у старых отзывов пусто */
+    answers: components["schemas"]["AnswerResult"][];
+    /** Опубликованная история в блоге (/blog/{slug}) */
+    storySlug: string | null;
 }
 
 export interface Page<T> {
@@ -31,5 +35,7 @@ export function toReviewClient(review: components["schemas"]["ListByVacancyResul
         createdAt: review.createdAt,
         images: review.images ?? [],
         author: review.author as OfferPerson,
+        answers: review.answers ?? [],
+        storySlug: review.storySlug ?? null,
     };
 }

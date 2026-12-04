@@ -10,6 +10,10 @@ import { ReportButton } from "@/components/report/ReportButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { API_URL, browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
+import { ReviewAnswersFields, type ReviewAnswersFieldsLabels } from "@/components/reviews/ReviewAnswersFields";
+import { ReviewBody, type ReviewBodyLabels } from "@/components/reviews/ReviewBody";
+import { StoryDialog, type StoryDialogLabels } from "@/components/reviews/StoryDialog";
+import { answersBody, EMPTY_ANSWERS, hasAnswer, type ReviewAnswerValues, tooLong } from "@/lib/reviewAnswers";
 
 const DATE_LOCALE = { ru: "ru-RU", en: "en-US", es: "es-ES" } as const;
 
@@ -38,12 +42,17 @@ export interface ReviewsLabels {
     showNext: string;
     anonymous: string;
     write: string;
-    placeholder: string;
     rating: string;
     addPhoto: string;
     removePhoto: string;
     tooMany: string;
     gallery: { close: string; prev: string; next: string; photo: string };
+    /** «Отзывы v2»: вопросы формы, показ ответов, «история в журнал» */
+    answers: ReviewAnswersFieldsLabels;
+    needAnswer: string;
+    tooLong: string;
+    body: ReviewBodyLabels;
+    story: StoryDialogLabels;
 }
 
 const PER_PAGE = 5;
@@ -59,10 +68,14 @@ interface Uploaded { id: string; url: string }
  * дальше по пять. Кто может оставить отзыв (участник) — оценка, текст и до
  * десяти фото; свой отзыв можно удалить в течение суток.
  */
-export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
+export function OfferReviews({ offerId, initial, volunteerHref, storyHref, storyEditHref, labels }: {
     offerId: number;
     initial: Page<OfferReview> | null;
     volunteerHref: string;
+    /** Статья блога с {slug} — «Читать историю целиком» */
+    storyHref: string;
+    /** Редактор статьи волонтёра с {id} — черновик истории */
+    storyEditHref: string;
     labels: ReviewsLabels;
 }) {
     const locale = localeFromPath(usePathname() ?? "");
@@ -73,7 +86,8 @@ export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
     const [error, setError] = useState<string | null>(initial === null ? labels.loadError : null);
     const [loading, setLoading] = useState(false);
     const [rating, setRating] = useState<number | null>(null);
-    const [text, setText] = useState("");
+    const [answers, setAnswers] = useState<ReviewAnswerValues>(EMPTY_ANSWERS);
+    const [story, setStory] = useState<string | null>(null);
     const [photos, setPhotos] = useState<Uploaded[]>([]);
     const [uploading, setUploading] = useState(0);
     const [sent, setSent] = useState(false);
@@ -133,17 +147,21 @@ export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
         }));
     };
 
+    const answered = hasAnswer(answers);
+    const long = tooLong(answers);
     const send = async () => {
-        if (!viewer.canReview || !text.trim() || rating === null) return;
+        if (!viewer.canReview || !answered || long || rating === null) return;
         try {
-            const { error: apiError } = await api().POST("/api/v1/review-vacancy", {
-                body: { vacancyId: offerId, description: text.trim(), rating, imageIds: photos.map((photo) => photo.id) } as never,
+            // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
+            const { data, error: apiError } = await api().POST("/api/v1/review-vacancy", {
+                body: { vacancyId: offerId, answers: answersBody(answers), description: "", rating: rating as never, imageIds: photos.map((photo) => photo.id) },
             });
             if (apiError) throw new Error("review");
             setSent(true);
-            setText("");
+            setAnswers(EMPTY_ANSWERS);
             setRating(null);
             setPhotos([]);
+            if (data?.storySuggested && data.id) setStory(data.id);
             await load(1);
         } catch {
             setError(labels.sendError);
@@ -182,20 +200,21 @@ export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
                             </button>
                         ))}
                     </div>
-                    <div>
-                        <textarea
-                            aria-label={labels.placeholder}
-                            value={text}
-                            onChange={(event) => setText(event.target.value)}
-                            placeholder={labels.placeholder}
+                    <div className="mt-2 flex flex-col gap-3">
+                        <ReviewAnswersFields
+                            values={answers}
+                            onChange={(key, value) => setAnswers((prev) => ({ ...prev, [key]: value }))}
+                            labels={labels.answers}
                             disabled={sent}
-                            className="mt-2 box-border h-[7.375rem] w-full resize-none rounded-[10px] border border-[#82949F] p-3.5 text-[16px] outline-none disabled:cursor-not-allowed disabled:bg-disabled"
                         />
+                        {!sent && rating !== null && (!answered || long) && (
+                            <p className={`text-[14px] ${long ? "text-error" : "text-caption"}`}>{long ? labels.tooLong : labels.needAnswer}</p>
+                        )}
                         <button
                             type="button"
                             onClick={send}
-                            disabled={!text.trim() || rating === null || uploading > 0}
-                            className="mt-4 rounded-[10px] border border-primary px-[100px] py-3 text-label text-primary transition-all duration-300 hover:bg-primary hover:text-white disabled:opacity-70 disabled:hover:bg-transparent disabled:hover:text-primary down-lg:w-full down-lg:px-[15px]"
+                            disabled={!answered || long || rating === null || uploading > 0 || sent}
+                            className="mt-1 w-fit rounded-[10px] border border-primary px-[100px] py-3 text-label text-primary transition-all duration-300 hover:bg-primary hover:text-white disabled:opacity-70 disabled:hover:bg-transparent disabled:hover:text-primary down-lg:w-full down-lg:px-[15px]"
                         >
                             {labels.write}
                         </button>
@@ -260,7 +279,12 @@ export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
                                     <img src="/web/icons/offer/delete.svg" alt="" className="h-4 w-4" />
                                 </button>
                             )}
-                            <p className="text-[14px] font-medium whitespace-pre-line">{review.description}</p>
+                            <ReviewBody
+                                description={review.description}
+                                answers={review.answers}
+                                storyHref={review.storySlug ? storyHref.replace("{slug}", review.storySlug) : null}
+                                labels={labels.body}
+                            />
                             {review.images.length > 0 && (
                                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                                     {review.images.slice(0, 4).map((image, index) => (
@@ -302,6 +326,7 @@ export function OfferReviews({ offerId, initial, volunteerHref, labels }: {
                 <ShowNext onClick={() => load(page + 1)} disabled={loading} label={labels.showNext} />
             )}
             <GalleryLightbox images={gallery?.images ?? []} index={gallery?.index ?? null} onClose={() => setGallery(null)} labels={labels.gallery} />
+            <StoryDialog reviewId={story} token={viewer.token} editHref={storyEditHref} labels={labels.story} onClose={() => setStory(null)} />
         </div>
     );
 }

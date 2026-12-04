@@ -72,10 +72,13 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await expect(send).toBeDisabled();
         await dialog.getByRole('radio', { name: '5' }).click();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличный проект');
+        // Отзывы v2: без ответа ни на один вопрос отправить нельзя
+        await expect(dialog.getByText('Ответьте хотя бы на один вопрос')).toBeVisible();
+        await expect(send).toBeDisabled();
+        await dialog.getByLabel('Чем вы занимались?').fill('Отличный проект');
         await send.click();
         await expect(dialog.getByText('Ваш отзыв был отправлен')).toBeVisible();
-        expect(reviews[0]).toMatchObject({ vacancyId: 101, rating: 5, description: 'Отличный проект', imageIds: [] });
+        expect(reviews[0]).toMatchObject({ vacancyId: 101, rating: 5, answers: { what_did: 'Отличный проект' }, imageIds: [] });
     });
 
     test('отзывы: звезда из письма «Как всё прошло?» открывает окно с оценкой', async ({ page }) => {
@@ -111,7 +114,7 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const dialog = page.getByRole('dialog');
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await dialog.getByRole('radio', { name: '5' }).click();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличный проект');
+        await dialog.getByLabel('Чем вы занимались?').fill('Отличный проект');
         await expect(send).toBeEnabled();
 
         const file = dialog.locator('input[type=file]');

@@ -48,7 +48,7 @@ const STATUS_BG: Record<string, string> = { new: "bg-primary", accepted: "bg-hos
 
 /**
  * Отзыв о волонтёре (HostModalReview старого фронта): карточка волонтёра со
- * статусом заявки, звёзды 1–5, текст до 500 знаков и до 10 фото. Отправить
+ * статусом заявки, звёзды 1–5, текст до 1000 знаков и до 10 фото. Отправить
  * можно одной оценкой — текст необязателен (короткий отзыв); после отправки — «Ваш отзыв был отправлен».
  * В старом при ошибке форма стиралась — здесь введённое остаётся.
  */
@@ -166,7 +166,7 @@ export function HostReviewDialog({ volunteer, volunteerHref, title, photos: with
                                 )}
                                 {/* Rating MUI был на 5 px ниже строки — до поля 10 px, а не 15 */}
                                 <div className="-mb-[5px]"><StarRating value={rating} size={30} label={labels.rating} onChange={setRating} /></div>
-                                <NotesTextAreaField label={labels.write} maxLength={500} value={text} onChange={(event) => setText(event.target.value)} />
+                                <NotesTextAreaField label={labels.write} maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} />
                                 {withPhotos && (
                                     <PhotoUploader
                                         photos={photos.map((photo) => ({ key: photo.id, src: photo.src }))}

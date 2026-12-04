@@ -26,7 +26,16 @@ export default async function VolunteerArticleEditPage({ params }: Props) {
         <CabinetShell locale={locale} items={volunteerMenu(locale, t)} need="volunteer">
             <main className="w-full max-w-[630px]">
                 <h2 className="text-[1.5em] font-bold">{tv("volunteer-create-article.Редактировать статью")}</h2>
-                <VolunteerArticleEditor locale={locale} articleId={Number(id)} listHref={routes.volunteerArticles(locale)} labels={volunteerArticleLabels(tv)} />
+                <VolunteerArticleEditor locale={locale} articleId={Number(id)} listHref={routes.volunteerArticles(locale)} labels={{
+                    ...volunteerArticleLabels(tv),
+                    story: {
+                        moderation: t("reviewsV2.articles.moderation"),
+                        note: t("reviewsV2.articles.storyNote"),
+                        awaitingNote: t("reviewsV2.articles.awaitingNote"),
+                        send: t("reviewsV2.articles.send"),
+                        sent: t("reviewsV2.articles.sent"),
+                    },
+                }} />
             </main>
         </CabinetShell>
     );

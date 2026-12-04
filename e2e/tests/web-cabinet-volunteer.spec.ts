@@ -174,12 +174,13 @@ test.describe('Новый фронт: кабинет волонтёра', () => 
         await expect(send).toBeDisabled();
         await expect(dialog.getByText('Поставьте оценку, чтобы оставить отзыв')).toBeVisible();
         await dialog.getByRole('radio', { name: '4' }).click();
-        // Текст необязателен: одной оценки достаточно
+        // Отзывы v2: одной оценки мало — нужен ответ хотя бы на один вопрос
+        await expect(send).toBeDisabled();
+        await dialog.getByLabel('Совет тем, кто поедет').fill('Отличная поездка');
         await expect(send).toBeEnabled();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличная поездка');
         await send.click();
         await expect(dialog.getByText('Ваш отзыв был отправлен')).toBeVisible();
-        expect(review).toMatchObject({ vacancyId: 102, rating: 4, description: 'Отличная поездка' });
+        expect(review).toMatchObject({ vacancyId: 102, rating: 4, answers: { advice: 'Отличная поездка' } });
         await dialog.getByRole('button', { name: 'Закрыть' }).click();
         await expect(page.getByRole('dialog')).toHaveCount(0);
     });

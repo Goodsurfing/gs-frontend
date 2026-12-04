@@ -47,6 +47,7 @@ export default async function VolunteerArticlesPage({ params }: Props) {
                         create: a("Создать статью"),
                         loadError: a("Не удалось загрузить статьи. Попробуйте обновить страницу"),
                         pagination: { prev: t("pagination.prev"), next: t("pagination.next"), page: t("pagination.label") },
+                        story: { badge: t("reviewsV2.articles.story"), moderation: t("reviewsV2.articles.moderation"), send: t("reviewsV2.articles.send"), sent: t("reviewsV2.articles.sent") },
                     }}
                 />
             </main>

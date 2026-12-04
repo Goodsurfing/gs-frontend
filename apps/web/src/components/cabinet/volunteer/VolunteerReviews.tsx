@@ -138,7 +138,7 @@ function Thumbs({ images, label, onOpen }: { images: Image[]; label: string; onO
  * Обе панели листаются и догружают по 20 при прокрутке.
  */
 export function VolunteerReviews({ hrefs, categories, labels }: {
-    hrefs: { offer: string; volunteer: string };
+    hrefs: { offer: string; volunteer: string; articleEdit: string };
     categories: Record<string, string>;
     labels: VolunteerReviewsLabels;
 }) {
@@ -355,18 +355,20 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                         </a>
                     </div>
                 )}
-                onSend={async ({ rating: stars, text, imageIds }) => {
-                    if (!selected) return labels.sendError;
-                    const { error } = await api().POST("/api/v1/review-vacancy", {
-                        body: { vacancyId: selected.id, rating: stars as never, description: text, imageIds },
-                    }).catch(() => ({ error: true }));
+                storyEditHref={hrefs.articleEdit}
+                onSend={async ({ rating: stars, answers, imageIds }) => {
+                    if (!selected) return { error: labels.sendError };
+                    // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
+                    const { data, error } = await api().POST("/api/v1/review-vacancy", {
+                        body: { vacancyId: selected.id, rating: stars as never, answers, description: "", imageIds },
+                    }).catch(() => ({ data: undefined, error: true }));
                     if (error) {
                         const { detail, message } = (typeof error === "object" ? error : {}) as { detail?: unknown; message?: unknown };
-                        return typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError;
+                        return { error: typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError };
                     }
                     setPendingVersion((value) => value + 1);
                     void mine.reload();
-                    return null;
+                    return { id: data?.id ?? null, storySuggested: !!data?.storySuggested };
                 }}
             />
             <GalleryLightbox images={gallery?.images ?? []} index={gallery?.index ?? null} onClose={() => setGallery(null)} labels={labels.gallery} />
