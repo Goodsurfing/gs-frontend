@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applicationDates, applicationHref, applicationStatus, fillTemplate, sortApplications, type VolunteerApplication } from "../volunteerApplications";
+import { applicationDates, applicationHref, applicationStatus, fillTemplate, sortApplications, tripFinished, type VolunteerApplication } from "../volunteerApplications";
 
 const app = (id: number, status: string, chatId = 0) => ({ id, status, chatId, startDate: "", endDate: "", vacancy: { id: 100 + id } }) as unknown as VolunteerApplication;
 
@@ -31,5 +31,21 @@ describe("отклики волонтёра на телефоне", () => {
 
     it("подставляет значения в подпись", () => {
         expect(fillTemplate("Бесплатных откликов: {{left}} из {{ total }}", { left: 2, total: 3 })).toBe("Бесплатных откликов: 2 из 3");
+    });
+});
+
+describe("tripFinished", () => {
+    const today = new Date(2026, 11, 4);
+    it("поездка закончилась вчера — можно оставить отзыв", () => {
+        expect(tripFinished("03.12.2026", today)).toBe(true);
+        expect(tripFinished("20.06.2024", today)).toBe(true);
+    });
+    it("сегодня и позже — ещё нет", () => {
+        expect(tripFinished("04.12.2026", today)).toBe(false);
+        expect(tripFinished("01.01.2027", today)).toBe(false);
+    });
+    it("без даты (перенесённые заявки) — завершена", () => {
+        expect(tripFinished("", today)).toBe(true);
+        expect(tripFinished(null, today)).toBe(true);
     });
 });

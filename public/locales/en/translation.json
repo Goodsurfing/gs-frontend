@@ -658,6 +658,12 @@
             "awaitingNote": "The story is under review — we'll publish it after the check. You can still edit the text.",
             "send": "Send for review",
             "sent": "The story has been sent for review"
-        }
+        },
+        "trips_one": "{{count}} trip",
+        "trips_few": "{{count}} trips",
+        "trips_many": "{{count}} trips",
+        "trips_other": "{{count}} trips",
+        "trip": "Trip {{year}}",
+        "tripDates": "Trip {{dates}}"
     }
 }

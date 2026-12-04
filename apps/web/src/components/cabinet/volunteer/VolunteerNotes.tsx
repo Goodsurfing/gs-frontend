@@ -14,7 +14,7 @@ import type { Locale } from "@/i18n/config";
 import { applicationsListQuery, type ApplicationTab, VOLUNTEER_APPLICATION_TABS } from "@/lib/applicationsView";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
-import { applicationHref, applicationStatus, type VolunteerApplication } from "@/lib/volunteerApplications";
+import { applicationHref, applicationStatus, tripFinished, type VolunteerApplication } from "@/lib/volunteerApplications";
 
 import { ApplicationSummary, type ApplicationSummaryLabels } from "./ApplicationSummary";
 import { OfferReviewDialog, type OfferReviewDialogLabels } from "./OfferReviewDialog";
@@ -134,7 +134,8 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                                     <div className="flex flex-wrap gap-2">
                                         <a href={hrefs.offer.replace("{id}", String(application.vacancy.id))} className={secondaryButton}>{labels.openOffer}</a>
                                         {accepted && <button type="button" onClick={() => openShare(String(application.vacancy.id))} className={secondaryButton}>{labels.share}</button>}
-                                        {accepted && !application.isHasReview && (
+                                        {/* Отзыв — на каждую поездку: у каждой завершённой заявки свой */}
+                                        {accepted && !application.isHasReview && tripFinished(application.endDate) && (
                                             <button type="button" onClick={() => setSelected(application)} className={secondaryButton}>{labels.review}</button>
                                         )}
                                     </div>
@@ -177,7 +178,7 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                     if (!selected) return { error: labels.sendError };
                     // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
                     const { data, error, response } = await browserApi(session.token).POST("/api/v1/review-vacancy", {
-                        body: { vacancyId: selected.vacancy.id, rating: rating as never, answers, description: "", imageIds: [] },
+                        body: { vacancyId: selected.vacancy.id, applicationId: selected.id, rating: rating as never, answers, description: "", imageIds: [] },
                     }).catch(() => ({ data: undefined, error: true, response: undefined }));
                     // Текст ошибки бэкенда (getErrorText старого фронта), иначе общий. Ошибка
                     // с пустым телом приходит без error — поэтому ещё и response.ok

@@ -4778,7 +4778,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Redirect URI для приложения: передаёт code/state/error в приложение по его схеме */
+        /** Redirect URI для приложения: передаёт code/state/device_id/error в приложение по его схеме */
         get: operations["get_app_api_v1_oauth_appcallback"];
         put?: never;
         post?: never;
@@ -7598,6 +7598,8 @@ export interface components {
             deviceId: string;
             /** @description Редирект url */
             redirectUri: string;
+            /** @description state ссылки входа (необязательно: приложение присылает, сайт — нет) */
+            state?: string | null;
         };
         AccessTokenResult: {
             accessToken: string;
@@ -9696,6 +9698,11 @@ export interface components {
                 memorable?: string;
                 what_did?: string;
             } | null;
+            /**
+             * @description Поездка (id заявки), о которой отзыв. Без него — последняя поездка на вакансию без отзыва
+             * @example 0
+             */
+            applicationId?: number | null;
             /**
              * @description Старый формат одним текстом (старые версии приложения). Если переданы answers — не используется.
              * @example
@@ -13905,6 +13912,7 @@ export interface components {
             rating: Record<string, never>;
             /** @description Slug опубликованной статьи блога «история целиком» (ссылка /blog/{slug}); null — истории нет или она ещё на модерации */
             storySlug?: string | null;
+            trip: components["schemas"]["TripResult"];
             /**
              * @default false
              * @example false
@@ -13979,10 +13987,16 @@ export interface components {
             id: string;
             /** @default [] */
             images: components["schemas"]["ImageResultDto"][];
+            /**
+             * @description Отзывы того же автора о прежних поездках на эту вакансию, свежие первыми (у вложенных — пустой массив)
+             * @default []
+             */
+            otherReviews: components["schemas"]["ListByVacancyResult"][];
             /** @example 4.5 */
             rating: Record<string, never>;
             /** @description Slug опубликованной статьи блога «история целиком» (ссылка /blog/{slug}); null — истории нет или она ещё на модерации */
             storySlug?: string | null;
+            trip: components["schemas"]["TripResult"];
         };
         /**
          * ApplicationListByVacancyResult
@@ -14153,6 +14167,7 @@ export interface components {
             /** @example 0 */
             id: number;
             /**
+             * @description Есть ли отзыв волонтёра об этой поездке (отзыв — на каждую поездку)
              * @default true
              * @example true
              */
@@ -15277,6 +15292,7 @@ export interface components {
             images: components["schemas"]["ImageResultDto"][];
             /** @example 0 */
             rating: Record<string, never>;
+            trip: components["schemas"]["TripResult"];
             vacancy: components["schemas"]["VacancyResult4"];
         };
         /**
@@ -15287,12 +15303,22 @@ export interface components {
             /** @example  */
             address: string;
             /**
+             * @description Поездка (id заявки) — передаётся в POST /review-vacancy
+             * @example 0
+             */
+            applicationId: number;
+            /**
              * @example
              * @enum {string}
              */
             applicationStatus: string;
             /** @default [] */
             categories: components["schemas"]["CategoryResult9"][];
+            /**
+             * @description Дата отъезда, d.m.Y
+             * @example 30.06.2025
+             */
+            endDate?: string | null;
             /**
              * @description Id вакансии
              * @example 0
@@ -15301,6 +15327,11 @@ export interface components {
             image: components["schemas"]["ImageResultDto"];
             /** @example  */
             name: string;
+            /**
+             * @description Дата приезда, d.m.Y
+             * @example 01.06.2025
+             */
+            startDate?: string | null;
         };
         /**
          * ApiMyReviewVolunteerListResult
@@ -17761,6 +17792,12 @@ export interface components {
             } | null;
             /**
              * Format: iri-reference
+             * @description Поездка (заявка), о которой отзыв; null — старый отзыв, перенесённый без заявки.
+             * @example https://example.com/
+             */
+            application?: string | null;
+            /**
+             * Format: iri-reference
              * @example https://example.com/
              */
             author?: string;
@@ -17798,6 +17835,12 @@ export interface components {
             } | null;
             /**
              * Format: iri-reference
+             * @description Поездка (заявка), о которой отзыв; null — старый отзыв, перенесённый без заявки.
+             * @example https://example.com/
+             */
+            application?: string | null;
+            /**
+             * Format: iri-reference
              * @example https://example.com/
              */
             author?: string;
@@ -17833,6 +17876,12 @@ export interface components {
             answers?: {
                 [key: string]: string;
             } | null;
+            /**
+             * Format: iri-reference
+             * @description Поездка (заявка), о которой отзыв; null — старый отзыв, перенесённый без заявки.
+             * @example https://example.com/
+             */
+            application?: string | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -18759,6 +18808,29 @@ export interface components {
              */
             source: "auto" | "host";
             title: string;
+        };
+        /**
+         * ReviewTripResult
+         * @description Поездка, о которой отзыв
+         */
+        TripResult: {
+            /** @description Id заявки; null — старый отзыв без заявки */
+            applicationId?: number | null;
+            /**
+             * @description Дата отъезда d.m.Y; null — даты поездки неизвестны
+             * @example 30.06.2025
+             */
+            endDate?: string | null;
+            /**
+             * @description Дата приезда d.m.Y; null — даты поездки неизвестны
+             * @example 01.06.2025
+             */
+            startDate?: string | null;
+            /**
+             * @description Год поездки (по дате отъезда, а без дат — по дате отзыва)
+             * @example 2025
+             */
+            year?: number | null;
         };
         User: {
             aboutMe?: string | null;
@@ -32225,7 +32297,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description goodsurfing://oauth/{provider}?code=…&state=… */
+            /** @description goodsurfing://oauth/{provider}?code=…&state=…[&device_id=…] */
             302: {
                 headers: {
                     [name: string]: unknown;
@@ -32250,6 +32322,12 @@ export interface operations {
                     code: string;
                     /** @description PKCE code_verifier (code_challenge = S256) */
                     codeVerifier: string;
+                    /** @description VK ID: device_id из возврата VK (обязателен для vk) */
+                    deviceId?: string;
+                    /** @description redirect_uri ссылки входа; по умолчанию — app-callback этого API */
+                    redirectUri?: string;
+                    /** @description VK ID: state ссылки входа (клиент уже сверил его со своим) */
+                    state?: string;
                 };
             };
         };
@@ -32265,7 +32343,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Нет code или codeVerifier */
+            /** @description Нет code или codeVerifier (bad_request — для vk нет deviceId) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -32365,6 +32443,12 @@ export interface operations {
                     code: string;
                     /** @description PKCE code_verifier (code_challenge = S256) */
                     codeVerifier: string;
+                    /** @description VK ID: device_id из возврата VK (обязателен для vk) */
+                    deviceId?: string;
+                    /** @description redirect_uri ссылки входа; по умолчанию — app-callback этого API */
+                    redirectUri?: string;
+                    /** @description VK ID: state ссылки входа (клиент уже сверил его со своим) */
+                    state?: string;
                 };
             };
         };
@@ -32392,7 +32476,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Нет code или codeVerifier */
+            /** @description Нет code или codeVerifier (bad_request — для vk нет deviceId) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -32447,7 +32531,10 @@ export interface operations {
     };
     get_app_api_v1_oauth_accounts: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description app — список для мобильного приложения (с VK ID); без параметра — для сайта */
+                client?: "app";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -32464,8 +32551,11 @@ export interface operations {
                             /** @description false — нет пароля и других способов входа */
                             canUnlink: boolean;
                             linked: boolean;
-                            /** @example yandex */
-                            provider: string;
+                            /**
+                             * @example yandex
+                             * @enum {string}
+                             */
+                            provider: "yandex" | "vk";
                         }[];
                     };
                 };
@@ -32474,7 +32564,10 @@ export interface operations {
     };
     get_app_api_v1_oauth_providers: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description app — список для мобильного приложения (с VK ID); без параметра — для сайта */
+                client?: "app";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -32491,8 +32584,11 @@ export interface operations {
                             /** @example https://oauth.yandex.ru/authorize */
                             authorizeUrl: string;
                             clientId: string;
-                            /** @example yandex */
-                            name: string;
+                            /**
+                             * @example yandex
+                             * @enum {string}
+                             */
+                            name: "yandex" | "vk";
                             /** @example login:email login:info login:avatar */
                             scope: string;
                         }[];

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { localeFromPath } from "@/i18n/config";
 
@@ -24,7 +24,8 @@ export function reviewDate(iso: string | null | undefined, locale: keyof typeof 
     const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
     return date.toLocaleDateString(DATE_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }).replace(/\s?г\.$/, "");
 }
-import { type OfferReview, type Page, toReviewClient } from "@/lib/offerReview";
+import { pluralText, type PluralText } from "@/lib/applicationsView";
+import { type OfferReview, type Page, toReviewClient, tripYears } from "@/lib/offerReview";
 
 import { personName } from "./OfferParticipants";
 import { useOfferViewer } from "./OfferViewer";
@@ -53,6 +54,9 @@ export interface ReviewsLabels {
     tooLong: string;
     body: ReviewBodyLabels;
     story: StoryDialogLabels;
+    /** Отзывы одного автора о нескольких поездках: «{count} поездки» и «Поездка {year}» */
+    trips: PluralText;
+    trip: string;
 }
 
 const PER_PAGE = 5;
@@ -92,6 +96,8 @@ export function OfferReviews({ offerId, initial, volunteerHref, storyHref, story
     const [uploading, setUploading] = useState(0);
     const [sent, setSent] = useState(false);
     const [gallery, setGallery] = useState<{ images: string[]; index: number } | null>(null);
+    // Раскрытые группы «несколько поездок одного автора» (id последнего отзыва)
+    const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
     const fileInput = useRef<HTMLInputElement>(null);
     // Момент открытия страницы — для окна удаления своего отзыва
     const [now] = useState(() => Date.now());
@@ -173,10 +179,66 @@ export function OfferReviews({ offerId, initial, volunteerHref, storyHref, story
         try {
             const { error: apiError } = await api().DELETE("/api/v1/review-vacancy/{id}", { params: { path: { id } } });
             if (apiError) throw new Error("delete");
-            setReviews((prev) => prev.filter((review) => review.id !== id));
+            setReviews((prev) => prev
+                .filter((review) => review.id !== id)
+                .map((review) => ({ ...review, otherTrips: review.otherTrips.filter((other) => other.id !== id) })));
         } catch {
             setError(labels.deleteError);
         }
+    };
+
+    /** Отзыв: текст, фото, оценка, дата; author — аватар и имя (у прежних поездок автора не повторяем) */
+    const renderReview = (review: OfferReview, author: ReactNode) => {
+        const canDelete = viewer.profileId === review.author.id
+            && !!review.createdAt
+            && now - new Date(review.createdAt).getTime() < DELETE_WINDOW_MS;
+        const images = review.images.map((image) => mediaUrl(image, "large")).filter((url): url is string => !!url);
+        return (
+            <div className="relative flex w-full flex-col gap-2">
+                {canDelete && (
+                    <button type="button" onClick={() => remove(review.id)} aria-label={labels.delete} className="absolute top-0 right-0 cursor-pointer p-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
+                        <img src="/web/icons/offer/delete.svg" alt="" className="h-4 w-4" />
+                    </button>
+                )}
+                <ReviewBody
+                    description={review.description}
+                    answers={review.answers}
+                    storyHref={review.storySlug ? storyHref.replace("{slug}", review.storySlug) : null}
+                    labels={labels.body}
+                />
+                {review.images.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {review.images.slice(0, 4).map((image, index) => (
+                            <button
+                                key={image.id}
+                                type="button"
+                                onClick={() => setGallery({ images, index })}
+                                className="relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[6px]"
+                            >
+                                {/* eslint-disable-next-line @next/next/no-img-element -- превью из хранилища */}
+                                <img loading="lazy" decoding="async" src={mediaUrl(image, "small")} alt="" className="block h-full w-full object-cover" />
+                                {index === 3 && review.images.length > 4 && (
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-[14px] font-semibold text-white">
+                                        {`+${review.images.length - 4}`}
+                                    </span>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                <div className="flex items-center">
+                    <div className="flex items-center gap-1.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
+                        <img src="/web/icons/offer/star.svg" alt="" />
+                        <span className="text-[14px] font-bold">{review.rating}</span>
+                    </div>
+                    {author}
+                    {review.createdAt && <time dateTime={review.createdAt} className="ml-3 text-[13px] text-caption">{reviewDate(review.createdAt, locale)}</time>}
+                    <ReportButton target={{ type: "review", id: review.id }} authorId={review.author.id} className="ml-auto pl-3" />
+                </div>
+            </div>
+        );
     };
 
     return (
@@ -267,57 +329,49 @@ export function OfferReviews({ offerId, initial, volunteerHref, storyHref, story
                 {!error && reviews.map((review) => {
                     const name = personName(review.author, labels.anonymous);
                     const href = volunteerHref.replace("{id}", review.author.id);
-                    const canDelete = viewer.profileId === review.author.id
-                        && !!review.createdAt
-                        && now - new Date(review.createdAt).getTime() < DELETE_WINDOW_MS;
-                    const images = review.images.map((image) => mediaUrl(image, "large")).filter((url): url is string => !!url);
+                    const trips = review.otherTrips.length + 1;
+                    const open = expanded.has(review.id);
                     return (
-                        <div key={review.id} className="relative flex w-full flex-col gap-2">
-                            {canDelete && (
-                                <button type="button" onClick={() => remove(review.id)} aria-label={labels.delete} className="absolute top-0 right-0 cursor-pointer p-1">
-                                    {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
-                                    <img src="/web/icons/offer/delete.svg" alt="" className="h-4 w-4" />
-                                </button>
+                        <div key={review.id} className="flex w-full flex-col gap-2">
+                            {renderReview(review, (
+                                <>
+                                    <a href={href} className="ml-3 flex" aria-hidden tabIndex={-1}>
+                                        <Avatar src={mediaUrl(review.author.image, "small")} name={name} size={22} />
+                                    </a>
+                                    <a href={href} className="ml-2 text-primary">{name}</a>
+                                </>
+                            ))}
+                            {trips > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-expanded={open}
+                                        aria-controls={`trips-${review.id}`}
+                                        onClick={() => setExpanded((prev) => {
+                                            const next = new Set(prev);
+                                            if (next.has(review.id)) next.delete(review.id);
+                                            else next.add(review.id);
+                                            return next;
+                                        })}
+                                        className="flex w-fit cursor-pointer items-center gap-1.5 text-[14px] text-primary"
+                                    >
+                                        {`${pluralText(locale, trips, labels.trips)}: ${tripYears(review).join(", ")}`}
+                                        <span aria-hidden className={`inline-block transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+                                    </button>
+                                    {open && (
+                                        <div id={`trips-${review.id}`} className="ml-2 flex flex-col gap-5 border-l-2 border-accent-bg pl-4">
+                                            {review.otherTrips.map((other) => (
+                                                <div key={other.id} className="flex flex-col gap-2">
+                                                    {other.tripYear !== null && (
+                                                        <span className="text-[13px] font-medium text-caption">{labels.trip.replace("{year}", String(other.tripYear))}</span>
+                                                    )}
+                                                    {renderReview(other, null)}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
                             )}
-                            <ReviewBody
-                                description={review.description}
-                                answers={review.answers}
-                                storyHref={review.storySlug ? storyHref.replace("{slug}", review.storySlug) : null}
-                                labels={labels.body}
-                            />
-                            {review.images.length > 0 && (
-                                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                    {review.images.slice(0, 4).map((image, index) => (
-                                        <button
-                                            key={image.id}
-                                            type="button"
-                                            onClick={() => setGallery({ images, index })}
-                                            className="relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[6px]"
-                                        >
-                                            {/* eslint-disable-next-line @next/next/no-img-element -- превью из хранилища */}
-                                            <img loading="lazy" decoding="async" src={mediaUrl(image, "small")} alt="" className="block h-full w-full object-cover" />
-                                            {index === 3 && review.images.length > 4 && (
-                                                <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-[14px] font-semibold text-white">
-                                                    {`+${review.images.length - 4}`}
-                                                </span>
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            <div className="flex items-center">
-                                <div className="flex items-center gap-1.5">
-                                    {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
-                                    <img src="/web/icons/offer/star.svg" alt="" />
-                                    <span className="text-[14px] font-bold">{review.rating}</span>
-                                </div>
-                                <a href={href} className="ml-3 flex" aria-hidden tabIndex={-1}>
-                                    <Avatar src={mediaUrl(review.author.image, "small")} name={name} size={22} />
-                                </a>
-                                <a href={href} className="ml-2 text-primary">{name}</a>
-                                {review.createdAt && <time dateTime={review.createdAt} className="ml-3 text-[13px] text-caption">{reviewDate(review.createdAt, locale)}</time>}
-                                <ReportButton target={{ type: "review", id: review.id }} authorId={review.author.id} className="ml-auto pl-3" />
-                            </div>
                         </div>
                     );
                 })}

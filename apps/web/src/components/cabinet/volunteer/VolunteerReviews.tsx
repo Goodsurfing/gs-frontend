@@ -41,6 +41,8 @@ export interface VolunteerReviewsLabels {
     noAddress: string;
     sendError: string;
     statuses: Record<string, string>;
+    /** «Поездка {dates}» — даты поездки, о которой отзыв */
+    trip: string;
     slider: { prev: string; next: string };
     gallery: ImagesUploaderLabels["gallery"];
     dialog: OfferReviewDialogLabels;
@@ -114,6 +116,15 @@ function usePaged<T>(load: (page: number) => Promise<T[] | null>, enabled: boole
     return { items, onScroll, reload: () => fetchPage(true) };
 }
 
+/** Ключ строки «проект без отзыва»: поездка (у одной вакансии их может быть несколько) */
+const tripKey = (item: Pending) => (item.applicationId ? `a${item.applicationId}` : `v${item.id}`);
+
+/** Даты поездки «01.06.2025 – 20.06.2025» (бэкенд отдаёт d.m.Y); у перенесённых поездок дат нет */
+function tripDates(trip: { startDate?: string | null; endDate?: string | null } | null | undefined): string | null {
+    if (!trip?.startDate || !trip.endDate) return null;
+    return trip.startDate === trip.endDate ? trip.startDate : `${trip.startDate} – ${trip.endDate}`;
+}
+
 function Thumbs({ images, label, onOpen }: { images: Image[]; label: string; onOpen: (index: number) => void }) {
     if (images.length === 0) return null;
     return (
@@ -176,7 +187,8 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                 const link = parseReviewLink(window.location.search);
                 if (!link) return;
                 clearReviewLink();
-                const target = list.find((item) => item.id === link.vacancyId);
+                // Ссылка с поездкой — окно об этой поездке, без неё (старое письмо) — о первой поездке на вакансию
+                const target = list.find((item) => (link.applicationId ? item.applicationId === link.applicationId : item.id === link.vacancyId));
                 if (target) {
                     setLinkRating(link.rating);
                     setSelected(target);
@@ -195,12 +207,14 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
     const h3 = "text-[1.17em] font-bold";
 
     const miniCard = (item: Pending) => (
-        <div key={item.id} className="box-border flex w-full max-w-[380px] items-center justify-between gap-[5px] rounded-[3px] border border-[gray] px-[15px] py-3 down-lg:max-w-none down-lg:flex-wrap down-lg:gap-y-2.5">
+        <div key={tripKey(item)} className="box-border flex w-full max-w-[380px] items-center justify-between gap-[5px] rounded-[3px] border border-[gray] px-[15px] py-3 down-lg:max-w-none down-lg:flex-wrap down-lg:gap-y-2.5">
             <a href={hrefs.offer.replace("{id}", String(item.id))} className="flex min-w-0 cursor-pointer gap-x-2 overflow-hidden text-inherit no-underline">
                 <Avatar src={mediaUrl(item.image, "small")} name={item.name || labels.anonymousOrganization} size={30} />
                 <span className="flex min-w-0 flex-col overflow-hidden whitespace-nowrap">
                     <span className="truncate text-[14px] text-primary">{item.name || labels.anonymousOrganization}</span>
                     <span className="truncate text-[12px] text-caption">{item.address}</span>
+                    {/* Отзыв — на каждую поездку: у повторных поездок на ту же вакансию видно, о какой речь */}
+                    {tripDates(item) && <span className="truncate text-[12px] text-caption">{labels.trip.replace("{dates}", tripDates(item) ?? "")}</span>}
                 </span>
             </a>
             <button type="button" onClick={() => setSelected(item)} className="flex h-8 max-w-[140px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-primary bg-primary px-4 py-[7px] text-[12px] text-white transition-all duration-300 hover:bg-white hover:text-primary">
@@ -253,7 +267,7 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                             <div className="w-full overflow-hidden">
                                 <div className="flex flex-col transition-transform duration-300" style={{ gap: SLIDER_GAP, transform: `translateY(-${slide * (sliderSlideHeight + SLIDER_GAP)}px)` }}>
                                     {slides.map((item) => (
-                                        <div key={item.id} className="flex shrink-0 items-center justify-center" style={{ height: sliderSlideHeight }}>{miniCard(item)}</div>
+                                        <div key={tripKey(item)} className="flex shrink-0 items-center justify-center" style={{ height: sliderSlideHeight }}>{miniCard(item)}</div>
                                     ))}
                                 </div>
                             </div>
@@ -277,6 +291,7 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                                                 : <span className="h-10 w-10 rounded-[3px] bg-accent-bg" />}
                                         </span>
                                         <span className="text-[12px] text-caption">{textSlice(review.created, 30, "")}</span>
+                                        {tripDates(review.trip) && <span className="text-[12px] text-caption">{labels.trip.replace("{dates}", tripDates(review.trip) ?? "")}</span>}
                                     </a>
                                     <p className="text-[14px] font-medium text-ink-secondary">{review.description}</p>
                                     <Thumbs images={review.images ?? []} label={labels.gallery.photo} onOpen={(index) => openGallery(review.images ?? [], index)} />
@@ -360,7 +375,7 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                     if (!selected) return { error: labels.sendError };
                     // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
                     const { data, error } = await api().POST("/api/v1/review-vacancy", {
-                        body: { vacancyId: selected.id, rating: stars as never, answers, description: "", imageIds },
+                        body: { vacancyId: selected.id, ...(selected.applicationId ? { applicationId: selected.applicationId } : {}), rating: stars as never, answers, description: "", imageIds },
                     }).catch(() => ({ data: undefined, error: true }));
                     if (error) {
                         const { detail, message } = (typeof error === "object" ? error : {}) as { detail?: unknown; message?: unknown };

@@ -34,6 +34,40 @@ const openReviewDialog = async (page: Page, created: Record<string, unknown>) =>
     return { dialog, sent };
 };
 
+test.describe('Отзыв на каждую поездку: кабинет', () => {
+    test.beforeEach(async ({ context }, testInfo) => {
+        test.skip(testInfo.project.name !== 'vol', 'проверка кабинета волонтёра');
+        await enableNewFrontend(context);
+    });
+
+    test('две поездки в один проект — две строки с датами, отзыв уходит о выбранной поездке', async ({ page }) => {
+        const base = { id: 101, name: 'E2E: проект двух поездок', address: 'Москва', applicationStatus: 'accepted', categories: [], image: null };
+        await page.route('**/api/v1/volunteer/vacancy/without-review/list**', (route) => route.fulfill({ json: [
+            { ...base, applicationId: 501, startDate: '01.06.2025', endDate: '20.06.2025' },
+            { ...base, applicationId: 502, startDate: '01.07.2024', endDate: '15.07.2024' },
+        ] }));
+        await page.route('**/api/v1/volunteer/vacancy/review/list**', (route) => route.fulfill({ json: EMPTY_PAGE }));
+        await page.route(/\/api\/v1\/review-volunteer(\?.*)?$/, (route) => route.fulfill({ json: EMPTY_PAGE }));
+        const sent: unknown[] = [];
+        await page.route('**/api/v1/review-vacancy', (route) => {
+            if (route.request().method() !== 'POST') return route.fallback();
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ json: { applicationId: 502, id: 'e2e-trip-review', storySuggested: false } });
+        });
+
+        // Ссылка из письма о второй поездке — окно именно о ней
+        await page.goto('/volunteer/review?vacancy=101&application=502&rating=4');
+        await expect(page.getByText('Поездка 01.06.2025 – 20.06.2025')).toBeVisible();
+        await expect(page.getByText('Поездка 01.07.2024 – 15.07.2024')).toBeVisible();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByRole('radio', { name: '4' })).toBeChecked();
+        await dialog.getByLabel('Совет тем, кто поедет').fill('Приезжайте летом');
+        await dialog.getByRole('button', { name: 'Оставить отзыв' }).click();
+        await expect(dialog.getByText('Ваш отзыв был отправлен')).toBeVisible();
+        expect(sent[0]).toMatchObject({ vacancyId: 101, applicationId: 502, rating: 4 });
+    });
+});
+
 test.describe('Отзывы v2: форма, история в журнал, статьи', () => {
     test.beforeEach(async ({ context }, testInfo) => {
         test.skip(testInfo.project.name !== 'vol', 'проверка кабинета волонтёра');
@@ -192,5 +226,37 @@ test.describe('Отзывы v2: показ на странице ваканси�
         await expect(card.getByRole('heading', { name: 'Совет тем, кто поедет' })).toBeVisible();
         await expect(card.getByRole('button', { name: 'Свернуть' })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    });
+    test('отзыв на каждую поездку: отзывы одного автора вместе, «3 поездки: 2023, 2024, 2025» раскрывается (390 px)', async ({ page, context }, testInfo) => {
+        test.skip(testInfo.project.name !== 'vol', 'проверка без привязки к роли — один раз за прогон');
+        await enableNewFrontend(context);
+        const id = await findOffer();
+        test.skip(!id, 'нет вакансии с отзывами');
+        await page.setViewportSize({ width: 390, height: 844 });
+        const author = { id: 'e2e-trips', firstName: 'E2E', lastName: 'Поездок', image: null };
+        const trip = (key: string, year: number, extra: Record<string, unknown> = {}) => ({
+            id: `e2e-trip-${key}`, rating: 5, createdAt: `${year}-08-01T10:00:00+03:00`, images: [], author,
+            description: `E2E: поездка ${year}`, answers: [], storySlug: null,
+            trip: { applicationId: null, startDate: null, endDate: null, year }, otherReviews: [], ...extra,
+        });
+        const grouped = trip('2025', 2025, { otherReviews: [trip('2024', 2024), trip('2023', 2023)] });
+        await page.route(/\/api\/v1\/review-vacancy\/list\/\d+\?.*page=2/, (route) => route.fulfill({ json: { data: [grouped], pagination: { total: 6, page: 2, limit: 5 } } }));
+
+        await page.goto(`/offers/${id}`);
+        await page.locator('#review').getByRole('button', { name: 'Посмотреть следующие' }).click();
+        await expect(page.getByText('E2E: поездка 2025')).toBeVisible();
+        // Имя автора — один раз, прежние поездки свёрнуты
+        await expect(page.locator('#review').getByRole('link', { name: 'E2E Поездок' })).toHaveCount(1);
+        await expect(page.getByText('E2E: поездка 2024')).toHaveCount(0);
+        const toggle = page.getByRole('button', { name: '3 поездки: 2023, 2024, 2025' });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByText('E2E: поездка 2024')).toBeVisible();
+        await expect(page.getByText('E2E: поездка 2023')).toBeVisible();
+        await expect(page.getByText('Поездка 2023', { exact: true })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+        await toggle.click();
+        await expect(page.getByText('E2E: поездка 2024')).toHaveCount(0);
     });
 });

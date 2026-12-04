@@ -10,7 +10,7 @@ import { OfferOrganization } from "@/components/offer/OfferOrganization";
 import { OfferParticipants } from "@/components/offer/OfferParticipants";
 import { OfferPhotoStack } from "@/components/offer/OfferPhotoStack";
 import { OfferReviews } from "@/components/offer/OfferReviews";
-import { reviewAnswersFieldsLabels, reviewBodyLabels, reviewFormErrors, storyDialogLabels } from "@/lib/reviewV2Labels";
+import { reviewAnswersFieldsLabels, reviewBodyLabels, reviewTripLabels, reviewFormErrors, storyDialogLabels } from "@/lib/reviewV2Labels";
 import { ReportProvider } from "@/components/report/ReportContext";
 import {
     OfferDescription, OfferExtraConditions, OfferFinishing, OfferLanguages, OfferPayment, OfferTerms,
@@ -389,6 +389,7 @@ function OfferBody({ locale, offer, participants, reviews, banner, svgs, badges,
                         ...reviewFormErrors(t),
                         body: reviewBodyLabels(t),
                         story: storyDialogLabels(t),
+                        ...reviewTripLabels(t),
                     }}
                 />
                 {description && (
