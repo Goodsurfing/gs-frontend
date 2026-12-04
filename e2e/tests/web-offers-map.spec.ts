@@ -90,4 +90,18 @@ test.describe('Новый фронт: каталог вакансий', () => {
         await expect(page.getByRole('button', { name: 'Направление деятельности' }).last()).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     });
+
+    test('телефон: «Применить» во вкладке «Фильтр» применяет направление', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/offers-map');
+        await expect(page.getByText(/^\d+ вариант/)).toBeVisible();
+        await page.getByRole('button', { name: 'Фильтр', exact: true }).click();
+        await page.getByRole('button', { name: 'Направление деятельности' }).last().click();
+        await page.getByRole('button', { name: 'Археология', exact: true }).click();
+        await page.getByRole('button', { name: 'Применить' }).click();
+        await expect(page).toHaveURL(/[?&]category=\d+/);
+        // Вернулись на список, и в нём только выбранное направление
+        await expect(page.getByRole('button', { name: 'Список вакансий' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByText(/^\d+ вариант/)).toBeVisible();
+    });
 });
