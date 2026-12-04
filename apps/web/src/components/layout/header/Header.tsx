@@ -68,6 +68,7 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
         hostDashboard: { label: h("host-dashboard"), href: routes.hostDashboard(locale) },
         volunteerDashboard: { label: h("volunteer-dashboard"), href: routes.volunteerDashboard(locale) },
         messages: { label: h("messages"), href: routes.messenger(locale) },
+        favorites: { label: h("favorite"), href: routes.favoriteOffers(locale) },
         exit: h("exit"),
     };
 
@@ -155,6 +156,7 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
                             account.myPage,
                             account.aboutMe,
                             account.messages,
+                            account.favorites,
                             account.hostDashboard,
                             account.volunteerDashboard,
                         ],

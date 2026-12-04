@@ -150,10 +150,14 @@ test.describe('Новый фронт: аватар и шторка в шапке
             await expect(myPage).toHaveAttribute('href', /^\/volunteers\/[0-9a-f-]+$/);
             const editProfile = sheet.getByRole('link', { name: 'Редактировать профиль', exact: true });
             await expect(editProfile).toHaveAttribute('href', '/profile/info');
+            // «Избранное» — единственный вход на список избранного (раньше туда не вела ни одна ссылка)
+            const favorites = sheet.getByRole('link', { name: 'Избранное', exact: true });
+            await expect(favorites).toHaveAttribute('href', '/favorite-offers');
             const items = [
                 myPage,
                 editProfile,
                 sheet.getByRole('link', { name: /^Сообщения/ }),
+                favorites,
                 sheet.getByRole('link', { name: 'Панель организатора', exact: true }),
                 sheet.getByRole('link', { name: 'Панель гудсёрфера', exact: true }),
                 sheet.getByRole('button', { name: 'Выход', exact: true }),
