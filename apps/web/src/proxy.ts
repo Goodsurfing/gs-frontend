@@ -16,7 +16,7 @@ import {
 import { isUuid } from "@/lib/entityId";
 import { CLUB_ADMIN_ENABLED, isClubAdminPath } from "@/lib/admin/menu";
 import { legacyOffersListTarget } from "@/lib/legacyOffersLink";
-import { legacyBackendPath, legacyRedirect } from "@/lib/legacyRedirects";
+import { isLegacyGonePath, legacyBackendPath, legacyBlogArticle, legacyRedirect } from "@/lib/legacyRedirects";
 import { routes } from "@/lib/routes";
 
 /**
@@ -50,6 +50,10 @@ export function proxy(request: NextRequest) {
         return new NextResponse("Bad Request", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
 
+    // Адреса старого сайта без аналога в новом — 410 (lib/legacyRedirects.ts). До пропуска
+    // файлов: картинки старого сайта /images/media_storage/*.jpg попадают сюда отдельным правилом matcher
+    if (isLegacyGonePath(pathname)) return goneResponse();
+
     // Сюда попадают и файлы с «%» в адресе (второе правило matcher) — их отдаём как есть
     if (/^\/(_next|web)\//.test(pathname) || /\.[a-z0-9]+$/i.test(pathname)) {
         return NextResponse.next();
@@ -67,6 +71,14 @@ export function proxy(request: NextRequest) {
         // Адрес на стороне сервера (внутри Docker), иначе публичный API
         const api = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "https://api-staging.goodsurfing.org";
         return NextResponse.rewrite(new URL(`${backendPath}${search}`, api));
+    }
+
+    const blogArticle = legacyBlogArticle(pathname, request.nextUrl.searchParams);
+    if (blogArticle) {
+        const target = request.nextUrl.clone();
+        target.pathname = blogArticle;
+        target.search = "";
+        return NextResponse.redirect(target, 301);
     }
 
     const legacy = legacyRedirect(pathname);
@@ -164,6 +176,14 @@ export function homeRoute(locale: Locale, variant: HomeVariant): string {
     return variant === "a" ? `/${locale}/${AB_HOME_A_SEGMENT}` : `/${locale}`;
 }
 
+/** 410 Gone: страницы больше нет и не будет — роботы перестают её запрашивать */
+function goneResponse(): NextResponse {
+    return new NextResponse("410 Gone: страницы больше нет", {
+        status: 410,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400", "X-Robots-Tag": "noindex" },
+    });
+}
+
 /** Путь не раскодируется: неверные %-последовательности или не UTF-8 */
 export function isMalformedPath(pathname: string): boolean {
     try {
@@ -201,5 +221,6 @@ export const config = {
     // Только страницы: ассеты Next, статика нового фронта и /healthz идут мимо
     // Второе правило — любые адреса с «%»: испорченная кодировка в адресе «файла»
     // (/..%C0%AF.env) иначе шла мимо proxy и роняла страницу с 500
-    matcher: ["/((?!_next/|web/|healthz|.*\\.[a-z0-9]+$).*)", "/(.*%.*)"],
+    // Третье — картинки старого сайта: у них расширение, но ответ им — 410 (isLegacyGonePath)
+    matcher: ["/((?!_next/|web/|healthz|.*\\.[a-z0-9]+$).*)", "/(.*%.*)", "/images/media_storage/(.*)"],
 };
