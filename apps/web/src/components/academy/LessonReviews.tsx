@@ -5,11 +5,14 @@ import { useState } from "react";
 import { ShowNext } from "@/components/offer/ShowNext";
 import { useSession } from "@/components/session/SessionProvider";
 import { Avatar } from "@/components/ui/Avatar";
+import type { Locale } from "@/i18n/config";
+import { countWithWord, type PluralWords } from "@/i18n/plural";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
 
 export interface LessonReviewsLabels {
-    count: string;
+    /** «N комментариев» во всех формах числа */
+    count: PluralWords;
     loginToReview: string;
     signIn: string;
     write: string;
@@ -35,7 +38,8 @@ const PER_PAGE = 5;
  * Отзывы к уроку (LessonReview старого фронта): по пять, «Посмотреть
  * следующие»; вошедший, которому можно, ставит оценку и пишет отзыв один раз.
  */
-export function LessonReviews({ lessonId, initial, canReview, signInHref, volunteerHref, labels }: {
+export function LessonReviews({ locale, lessonId, initial, canReview, signInHref, volunteerHref, labels }: {
+    locale: Locale;
     lessonId: string;
     /** Первая страница с сервера; null — не загрузилась */
     initial: { items: LessonReview[]; total: number } | null;
@@ -94,7 +98,7 @@ export function LessonReviews({ lessonId, initial, canReview, signInHref, volunt
 
     return (
         <div className="mb-5 flex flex-col pt-[30px] down-sm:mt-10 down-sm:pt-5">
-            <span className="mb-2.5 text-[14px] font-bold">{total ?? 0} {labels.count}</span>
+            <span className="mb-2.5 text-[14px] font-bold">{countWithWord(locale, total ?? 0, labels.count)}</span>
             {session.status === "guest" && (
                 <div className="flex flex-col gap-2.5">
                     <p>{labels.loginToReview}</p>

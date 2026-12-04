@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { ShowNext } from "@/components/offer/ShowNext";
 import { useSession } from "@/components/session/SessionProvider";
+import type { Locale } from "@/i18n/config";
+import { countWithWord, type PluralWords } from "@/i18n/plural";
 import { type ArticleComment, type ArticleKind, loadComments, sendComment, toggleLike } from "@/lib/articleActions";
 
 export interface ArticleTexts {
@@ -11,7 +13,9 @@ export interface ArticleTexts {
     loginToComment: string;
     error: string;
     loadError: string;
-    comments: string;
+    /** Язык страницы — для форм числа в «N комментариев» */
+    locale: Locale;
+    comments: PluralWords;
     write: string;
     showNext: string;
     anonymous: string;
@@ -121,7 +125,7 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
     return (
         <div>
             <Toast text={toast} onClose={() => setToast(null)} />
-            <div className="text-[.875rem] font-bold">{count} {texts.comments}</div>
+            <div className="text-[.875rem] font-bold">{countWithWord(texts.locale, total ?? count, texts.comments)}</div>
             <div>
                 <textarea
                     aria-label={texts.write}
