@@ -4,33 +4,49 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { type ReactNode, useRef, useState } from "react";
 
 import { ImagesUploader, type ImagesUploaderLabels } from "@/components/cabinet/ImagesUploader";
-import { TextAreaField } from "@/components/form/fields";
+import { ReviewAnswersFields, type ReviewAnswersFieldsLabels } from "@/components/reviews/ReviewAnswersFields";
+import { type StoryDialogLabels, StoryPrompt } from "@/components/reviews/StoryDialog";
 import type { UploadedMedia } from "@/lib/mediaUpload";
+import { answersBody, EMPTY_ANSWERS, hasAnswer, type ReviewAnswerValues, tooLong } from "@/lib/reviewAnswers";
 
-import { type ReviewAssistantLabels, ReviewAssistant } from "./ReviewAssistant";
+import { type ReviewAssistantLabels, ReviewAssistant, useReviewAssistant } from "./ReviewAssistant";
 import { STAR, STAR_BORDER } from "./StarRating";
 
 export interface OfferReviewDialogLabels {
     title: string;
     rating: string;
-    text: string;
     hint: string;
     send: string;
     sent: string;
     close: string;
+    /** Вопросы отзыва («Отзывы v2») */
+    answers: ReviewAnswersFieldsLabels;
+    /** Нет ни одного ответа / ответ длиннее лимита */
+    needAnswer: string;
+    tooLong: string;
+    /** «История в журнал» после длинного отзыва */
+    story: StoryDialogLabels;
     /** Помощник отзыва (GS-256) */
     assistant?: ReviewAssistantLabels;
 }
 
+export interface OfferReviewDraft {
+    rating: number;
+    answers: Partial<ReviewAnswerValues>;
+    imageIds: string[];
+}
+
+/** Итог отправки: текст ошибки или созданный отзыв (id и предлагать ли историю) */
+export type OfferReviewSendResult = { error: string } | { id: string | null; storySuggested: boolean };
+
 /**
- * Окно «Оставьте отзыв» о вакансии (VolunteerModalReview + ModalReview
- * старого фронта): карточка вакансии, оценка звёздами, текст до 500 знаков.
- * Отправить можно одной оценкой — текст необязателен; после отправки в окне —
- * только сообщение об успехе. С photos — ещё фото к отзыву (до 10), как на
- * странице «Отзывы»: пока фото загружаются, отправить нельзя; при закрытии окна
- * загрузки отменяются и в следующее окно не попадают.
+ * Окно «Оставьте отзыв» о вакансии («Отзывы v2»): карточка вакансии, оценка
+ * звёздами, четыре вопроса по 600 знаков (хотя бы один ответ). С photos — ещё
+ * фото к отзыву (до 10): пока фото загружаются, отправить нельзя; при закрытии
+ * окна загрузки отменяются. После отправки — сообщение об успехе, а если
+ * бэкенд предложил историю (storySuggested) — «Хотите опубликовать в журнале?».
  */
-export function OfferReviewDialog({ open, offer, initialRating = null, labels, photos, onSend, onClose, assistant }: {
+export function OfferReviewDialog({ open, offer, initialRating = null, labels, photos, onSend, onClose, assistant, storyEditHref }: {
     open: boolean;
     /** Помощник отзыва: для какой вакансии и с каким входом */
     assistant?: { token: string | undefined; vacancyId: number };
@@ -41,12 +57,14 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
     labels: OfferReviewDialogLabels;
     /** Фото к отзыву: токен для загрузки, подписи загрузчика и текст ошибки загрузки */
     photos?: { token: string | undefined; labels: ImagesUploaderLabels; error: string };
-    /** Отправка; вернуть текст ошибки или null */
-    onSend: (review: { rating: number; text: string; imageIds: string[] }) => Promise<string | null>;
+    /** Отправка */
+    onSend: (review: OfferReviewDraft) => Promise<OfferReviewSendResult>;
     onClose: () => void;
+    /** Редактор статьи волонтёра с {id} — для «истории в журнал» */
+    storyEditHref: string;
 }) {
     const [rating, setRating] = useState<number | null>(open ? initialRating : null);
-    const [text, setText] = useState("");
+    const [answers, setAnswers] = useState<ReviewAnswerValues>(EMPTY_ANSWERS);
     // При открытии окна — оценка из письма (если пришли по ссылке)
     const [wasOpen, setWasOpen] = useState(open);
     if (open !== wasOpen) {
@@ -54,7 +72,7 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
         if (open) setRating(initialRating);
     }
     const [busy, setBusy] = useState(false);
-    const [sent, setSent] = useState(false);
+    const [sent, setSent] = useState<{ id: string | null; storySuggested: boolean } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [images, setImages] = useState<UploadedMedia[]>([]);
     const [uploading, setUploading] = useState(false);
@@ -62,6 +80,11 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
     const [round, setRound] = useState(0);
     // Номер «сеанса» окна: ответ отправки, пришедший после закрытия, не должен попасть в следующее окно
     const session = useRef(0);
+    const helper = useReviewAssistant({ token: assistant?.token, vacancyId: assistant?.vacancyId ?? null, rating, labels: labels.assistant });
+
+    const answered = hasAnswer(answers);
+    const long = tooLong(answers);
+    const formError = !answered ? labels.needAnswer : long ? labels.tooLong : null;
 
     const close = () => {
         session.current += 1;
@@ -69,26 +92,30 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
         setUploading(false);
         setBusy(false);
         setRating(null);
-        setText("");
+        setAnswers(EMPTY_ANSWERS);
         setImages([]);
-        setSent(false);
+        setSent(null);
         setError(null);
         onClose();
     };
 
     const send = async () => {
-        if (!rating || busy || uploading) return;
+        if (!rating || busy || uploading || formError) return;
         setBusy(true);
         setError(null);
         const current = session.current;
-        const failure = await onSend({ rating, text, imageIds: images.map((image) => image.id) });
+        const result = await onSend({ rating, answers: answersBody(answers), imageIds: images.map((image) => image.id) });
         if (current !== session.current) return;
         setBusy(false);
+        if ("error" in result) {
+            // Ответы не стираем — их можно поправить и отправить снова
+            setError(result.error);
+            return;
+        }
         setRating(null);
-        setText("");
+        setAnswers(EMPTY_ANSWERS);
         setImages([]);
-        if (failure) setError(failure);
-        else setSent(true);
+        setSent(result);
     };
 
     return (
@@ -101,8 +128,10 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
                                 <path fillRule="evenodd" clipRule="evenodd" d="M14 1.41 12.59 0 7 5.59 1.41 0 0 1.41 5.59 7 0 12.59 1.41 14 7 8.41 12.59 14 14 12.59 8.41 7 14 1.41Z" />
                             </svg>
                         </Dialog.Close>
-                        <div className="flex max-w-[600px] flex-col gap-[15px] rounded-[20px] bg-white p-[25px]">
-                            {sent ? <Dialog.Title className="text-[1.5em] font-bold">{labels.sent}</Dialog.Title> : (
+                        <div className="box-border flex w-[min(600px,calc(100vw-30px))] flex-col gap-[15px] rounded-[20px] bg-white p-[25px] down-sm:p-4">
+                            {sent?.storySuggested && sent.id ? (
+                                <StoryPrompt reviewId={sent.id} token={assistant?.token ?? photos?.token} editHref={storyEditHref} labels={labels.story} onDecline={close} />
+                            ) : sent ? <Dialog.Title className="text-[1.5em] font-bold">{labels.sent}</Dialog.Title> : (
                                 <>
                                     <Dialog.Title className="text-[1.5em] font-bold">{labels.title}</Dialog.Title>
                                     {offer}
@@ -121,11 +150,13 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
                                             </button>
                                         ))}
                                     </div>
-                                    {/* Отступ 5 px снизу — как у строчной textarea с <br> в старом Textarea */}
-                                    {assistant && labels.assistant && (
-                                        <ReviewAssistant token={assistant.token} vacancyId={assistant.vacancyId} rating={rating} onText={(value) => setText(value.slice(0, 500))} labels={labels.assistant} />
-                                    )}
-                                    <TextAreaField className="pb-[5px]" label={labels.text} value={text} maxLength={500} onChange={(event) => setText(event.target.value)} />
+                                    {assistant && labels.assistant && <ReviewAssistant state={helper} labels={labels.assistant} />}
+                                    <ReviewAnswersFields
+                                        values={answers}
+                                        onChange={(key, text) => setAnswers((prev) => ({ ...prev, [key]: text }))}
+                                        labels={labels.answers}
+                                        assistant={assistant && labels.assistant ? helper : undefined}
+                                    />
                                     {photos && (
                                         <ImagesUploader
                                             key={round}
@@ -140,10 +171,12 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
                                     )}
                                     {error && <p role="alert" className="text-[0.875rem] text-error">{error}</p>}
                                     {!rating && <p className="text-[14px] text-error">{labels.hint}</p>}
+                                    {/* Пока нет ни одного ответа — подсказка, ответ длиннее лимита — ошибка; кнопка выключена */}
+                                    {rating && formError && <p className={`text-[14px] ${long ? "text-error" : "text-caption"}`}>{formError}</p>}
                                     <button
                                         type="button"
                                         onClick={send}
-                                        disabled={!rating || busy || uploading}
+                                        disabled={!rating || busy || uploading || !!formError}
                                         className="flex cursor-pointer items-center justify-center rounded-[10px] border border-primary bg-primary px-[100px] py-3 text-center text-label text-white transition-all duration-300 hover:bg-white hover:text-primary disabled:cursor-default disabled:opacity-70 disabled:hover:bg-primary disabled:hover:text-white down-lg:w-full down-lg:px-[15px]"
                                     >
                                         {labels.send}

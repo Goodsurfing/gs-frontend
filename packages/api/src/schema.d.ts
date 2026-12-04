@@ -5682,7 +5682,7 @@ export interface paths {
         put?: never;
         /**
          * Зарегистрировать устройство
-         * @description Запомнить устройство вошедшего для пушей. Тот же токен у другого пользователя переходит к вошедшему.
+         * @description Запомнить устройство вошедшего для пушей (токен, сервис пушей, язык приложения). Тот же токен у другого пользователя переходит к вошедшему.
          */
         post: operations["post_app_api_v1_pushdevice_register"];
         delete?: never;
@@ -6024,6 +6024,26 @@ export interface paths {
          * @description Удаление своего отзыва (только автором, в течение 24 часов после публикации)
          */
         delete: operations["delete_app_api_v1_reviewvacancy_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review-vacancy/{id}/story": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Черновик истории из отзыва
+         * @description «История в журнал»: черновик статьи блога из ответов и фото отзыва (только автор, только отзыв с ответами). Повторный вызов возвращает тот же черновик. Публикует модератор.
+         */
+        post: operations["post_app_api_v1_reviewvacancy_story"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6869,7 +6889,7 @@ export interface paths {
         };
         /**
          * Похожие актуальные вакансии (GS-277)
-         * @description Для страницы вакансии, у которой даты прошли: та же категория, другие организации, приём заявок открыт, даты не прошли. До 4 штук; вошедшему волонтёру — без тех, куда он уже откликался.
+         * @description Для страницы вакансии, у которой даты прошли. Кандидаты — опубликованные вакансии других активных организаций (не «спящих», не заблокированных), приём заявок открыт, даты не прошли. Порядок — по сходству: общие категории (главное), близость места и та же страна, тип проживания, сезон; при равенстве — отзывчивость организатора, рейтинг, свежесть. Не больше одной от организации; если в категории мало — добор вакансиями рядом (до 300 км). До 4 штук; вошедшему волонтёру — без тех, куда он уже откликался.
          */
         get: operations["get_app_api_v1_vacancy_similar"];
         put?: never;
@@ -7747,6 +7767,19 @@ export interface components {
             /** @description Сколько человек по одной оплате */
             seats: number;
         };
+        /**
+         * ReviewVacancyAnswerResult
+         * @description Ответ на вопрос отзыва; заголовок вопроса — в словаре клиента по ключу
+         */
+        AnswerResult: {
+            /**
+             * @example what_did
+             * @enum {string}
+             */
+            key: "what_did" | "living" | "memorable" | "advice";
+            /** @example  */
+            text: string;
+        };
         "Application-application-form.create": {
             /** Format: date-time */
             endDate: string;
@@ -8614,6 +8647,8 @@ export interface components {
              * @example https://example.com/
              */
             author?: string | null;
+            /** @default false */
+            awaitingModeration: boolean;
             blogCategories?: components["schemas"]["BlogCategory"][];
             blogReviews?: components["schemas"]["BlogReview"][];
             /** Format: date-time */
@@ -8632,10 +8667,17 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isGudserfing: boolean;
+            /**
+             * @description «История в журнал» из отзыва о вакансии (Отзывы v2): автор не публикует её сам —
+             *     «Опубликовать» отправляет на модерацию, выпускает администратор.
+             * @default false
+             */
+            isStory: boolean;
             likes?: components["schemas"]["User"][];
             name?: string;
             slug?: string | null;
             readonly slugSource?: string;
+            readonly story?: boolean;
         };
         "Blog.jsonld": {
             readonly active?: boolean;
@@ -8651,6 +8693,8 @@ export interface components {
              * @example https://example.com/
              */
             author?: string | null;
+            /** @default false */
+            awaitingModeration: boolean;
             blogCategories?: components["schemas"]["BlogCategory.jsonld"][];
             blogReviews?: components["schemas"]["BlogReview.jsonld"][];
             /** Format: date-time */
@@ -8669,10 +8713,17 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isGudserfing: boolean;
+            /**
+             * @description «История в журнал» из отзыва о вакансии (Отзывы v2): автор не публикует её сам —
+             *     «Опубликовать» отправляет на модерацию, выпускает администратор.
+             * @default false
+             */
+            isStory: boolean;
             likes?: components["schemas"]["User.jsonld"][];
             name?: string;
             slug?: string | null;
             readonly slugSource?: string;
+            readonly story?: boolean;
         };
         "Blog.multipart": {
             readonly active?: boolean;
@@ -8688,6 +8739,8 @@ export interface components {
              * @example https://example.com/
              */
             author?: string | null;
+            /** @default false */
+            awaitingModeration: boolean;
             blogCategories?: components["schemas"]["BlogCategory.multipart"][];
             blogReviews?: components["schemas"]["BlogReview.multipart"][];
             /** Format: date-time */
@@ -8706,10 +8759,17 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isGudserfing: boolean;
+            /**
+             * @description «История в журнал» из отзыва о вакансии (Отзывы v2): автор не публикует её сам —
+             *     «Опубликовать» отправляет на модерацию, выпускает администратор.
+             * @default false
+             */
+            isStory: boolean;
             likes?: components["schemas"]["User.multipart"][];
             name?: string;
             slug?: string | null;
             readonly slugSource?: string;
+            readonly story?: boolean;
         };
         BlogCategory: {
             blogs?: components["schemas"]["Blog"][];
@@ -9626,7 +9686,20 @@ export interface components {
          * @description Коментарии на вакансию
          */
         CreateCommand6: {
-            /** @example  */
+            /**
+             * Ответы на вопросы {ключ: текст}; null — клиент прислал старый формат (description).
+             * @description Ответы на вопросы: what_did, living, memorable, advice — до 600 знаков, хотя бы один непустой
+             */
+            answers?: {
+                advice?: string;
+                living?: string;
+                memorable?: string;
+                what_did?: string;
+            } | null;
+            /**
+             * @description Старый формат одним текстом (старые версии приложения). Если переданы answers — не используется.
+             * @example
+             */
             description: string;
             /** @default [] */
             imageIds: string[];
@@ -10111,10 +10184,30 @@ export interface components {
             id: string;
         };
         /**
-         * ApiReviewVolunteerCreateResult
+         * ApiReviewVacancyCreateResult
          * @description Создание отзыва
          */
         CreateResult3: {
+            /** @example 0 */
+            applicationId: number;
+            /**
+             * @description Id созданного отзыва
+             * @default
+             * @example
+             */
+            id: string;
+            /**
+             * @description Предложить «историю в журнал»: ответы длиннее 1 500 знаков в сумме или 5+ фото
+             * @default false
+             * @example false
+             */
+            storySuggested: boolean;
+        };
+        /**
+         * ApiReviewVolunteerCreateResult
+         * @description Создание отзыва
+         */
+        CreateResult4: {
             /** @example 0 */
             applicationId: number;
         };
@@ -11418,6 +11511,12 @@ export interface components {
          */
         ElementResult: {
             author: components["schemas"]["AuthorResult"];
+            /**
+             * @description Автор отправил историю на публикацию, ждёт модератора
+             * @default false
+             * @example false
+             */
+            awaitingModeration: boolean;
             blogCategoryResults: components["schemas"]["BlogCategoryResult2"][];
             /** @example  */
             created: string;
@@ -11438,6 +11537,12 @@ export interface components {
              * @example true
              */
             isHasLike: boolean;
+            /**
+             * @description История из отзыва о вакансии: публикует модератор
+             * @default false
+             * @example false
+             */
+            isStory: boolean;
             /** @example 0 */
             likeCount: number;
             /** @example  */
@@ -11898,6 +12003,12 @@ export interface components {
          */
         ElementResult14: {
             author: components["schemas"]["AuthorResult15"];
+            /**
+             * @description Автор отправил историю на публикацию, ждёт модератора
+             * @default false
+             * @example false
+             */
+            awaitingModeration: boolean;
             categories: components["schemas"]["CategoryResult10"][];
             /** @example  */
             created: string;
@@ -11910,6 +12021,12 @@ export interface components {
             isActive: boolean;
             /** @example false */
             isGudserfing: boolean;
+            /**
+             * @description История из отзыва о вакансии: публикует модератор
+             * @default false
+             * @example false
+             */
+            isStory: boolean;
             /** @example  */
             name: string;
             /** @example 0 */
@@ -12186,6 +12303,11 @@ export interface components {
          * @description Детальная отзыва на вакансию
          */
         ElementResult27: {
+            /**
+             * @description Ответы на вопросы (новый формат); у старых отзывов — пустой массив, текст в description
+             * @default []
+             */
+            answers: components["schemas"]["AnswerResult"][];
             /** @example Иван */
             authorFirstName: string;
             /** @example Иванов */
@@ -13759,6 +13881,11 @@ export interface components {
          * @description Список отзывов на вакансию по организации
          */
         ListByOrganizationIdResult: {
+            /**
+             * @description Ответы на вопросы (новый формат); у старых отзывов — пустой массив, текст в description
+             * @default []
+             */
+            answers: components["schemas"]["AnswerResult"][];
             /** @example  */
             description: string;
             /**
@@ -13776,6 +13903,8 @@ export interface components {
             lastName: string;
             /** @example 4.5 */
             rating: Record<string, never>;
+            /** @description Slug опубликованной статьи блога «история целиком» (ссылка /blog/{slug}); null — истории нет или она ещё на модерации */
+            storySlug?: string | null;
             /**
              * @default false
              * @example false
@@ -13836,6 +13965,11 @@ export interface components {
          * @description Отзывы на вакансию
          */
         ListByVacancyResult: {
+            /**
+             * @description Ответы на вопросы (новый формат); у старых отзывов — пустой массив, текст в description
+             * @default []
+             */
+            answers: components["schemas"]["AnswerResult"][];
             author: components["schemas"]["AuthorResult9"];
             /** @example 2026-08-06T12:00:00+00:00 */
             createdAt: string;
@@ -13847,6 +13981,8 @@ export interface components {
             images: components["schemas"]["ImageResultDto"][];
             /** @example 4.5 */
             rating: Record<string, never>;
+            /** @description Slug опубликованной статьи блога «история целиком» (ссылка /blog/{slug}); null — истории нет или она ещё на модерации */
+            storySlug?: string | null;
         };
         /**
          * ApplicationListByVacancyResult
@@ -14045,6 +14181,12 @@ export interface components {
          * @description Список новостей
          */
         ListResult2: {
+            /**
+             * @description Автор отправил историю на публикацию, ждёт модератора
+             * @default false
+             * @example false
+             */
+            awaitingModeration: boolean;
             blogCategories: components["schemas"]["BlogCategoryResult"][];
             /** @example  */
             created: string;
@@ -14055,6 +14197,12 @@ export interface components {
             image: components["schemas"]["ImageResultDto"];
             /** @example false */
             isActive: boolean;
+            /**
+             * @description История из отзыва о вакансии: публикует модератор
+             * @default false
+             * @example false
+             */
+            isStory: boolean;
             /** @example 0 */
             likeCount: number;
             /** @example  */
@@ -14337,6 +14485,11 @@ export interface components {
          * @description Список отзывов на вакансию
          */
         ListResult15: {
+            /**
+             * @description Ответы на вопросы (новый формат); у старых отзывов — пустой массив, текст в description
+             * @default []
+             */
+            answers: components["schemas"]["AnswerResult"][];
             author: components["schemas"]["AuthorResult8"];
             /** @example 01 января 2020 */
             created: string;
@@ -14348,6 +14501,8 @@ export interface components {
             images: components["schemas"]["ImageResultDto"][];
             /** @example 4.5 */
             rating: Record<string, never>;
+            /** @description Slug опубликованной статьи блога «история целиком» (ссылка /blog/{slug}); null — истории нет или она ещё на модерации */
+            storySlug?: string | null;
             vacancy: components["schemas"]["VacancyResult3"];
         };
         /**
@@ -14499,6 +14654,12 @@ export interface components {
          */
         ListResult24: {
             author: components["schemas"]["AuthorResult14"];
+            /**
+             * @description Автор отправил историю на публикацию, ждёт модератора
+             * @default false
+             * @example false
+             */
+            awaitingModeration: boolean;
             /** @example  */
             categoryName: string;
             /** @example  */
@@ -14507,6 +14668,12 @@ export interface components {
             id: number;
             /** @example  */
             isActive: boolean;
+            /**
+             * @description История из отзыва о вакансии: публикует модератор
+             * @default false
+             * @example false
+             */
+            isStory: boolean;
             /** @example  */
             name: string;
             /** @example 0 */
@@ -17588,6 +17755,10 @@ export interface components {
             volunteerName: string;
         };
         ReviewVacancy: {
+            /** @description Ответы на вопросы отзыва {ключ: текст} (ReviewAnswers::KEYS); null — старый отзыв одним текстом. */
+            answers?: {
+                [key: string]: string;
+            } | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -17605,7 +17776,11 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isFeatured: boolean;
+            /** @description Адрес опубликованной истории (slug статьи блога) — только когда статья вышла. */
+            readonly publishedStorySlug?: string | null;
             rating?: number;
+            /** @description Статья блога («история в журнал»), созданная из отзыва. */
+            storyBlog?: components["schemas"]["Blog"] | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -17617,6 +17792,10 @@ export interface components {
         "ReviewVacancy-vacancy.read_vacancy_gallery_item.read_media_object.read_organization.short": Record<string, never>;
         "ReviewVacancy-vacancy.status_vacancy.read": Record<string, never>;
         "ReviewVacancy.jsonld": {
+            /** @description Ответы на вопросы отзыва {ключ: текст} (ReviewAnswers::KEYS); null — старый отзыв одним текстом. */
+            answers?: {
+                [key: string]: string;
+            } | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -17634,7 +17813,11 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isFeatured: boolean;
+            /** @description Адрес опубликованной истории (slug статьи блога) — только когда статья вышла. */
+            readonly publishedStorySlug?: string | null;
             rating?: number;
+            /** @description Статья блога («история в журнал»), созданная из отзыва. */
+            storyBlog?: components["schemas"]["Blog.jsonld"] | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -17646,6 +17829,10 @@ export interface components {
         "ReviewVacancy.jsonld-vacancy.read_vacancy_gallery_item.read_media_object.read_organization.short": Record<string, never>;
         "ReviewVacancy.jsonld-vacancy.status_vacancy.read": Record<string, never>;
         "ReviewVacancy.multipart": {
+            /** @description Ответы на вопросы отзыва {ключ: текст} (ReviewAnswers::KEYS); null — старый отзыв одним текстом. */
+            answers?: {
+                [key: string]: string;
+            } | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -17663,7 +17850,11 @@ export interface components {
             isActive: boolean;
             /** @default false */
             isFeatured: boolean;
+            /** @description Адрес опубликованной истории (slug статьи блога) — только когда статья вышла. */
+            readonly publishedStorySlug?: string | null;
             rating?: number;
+            /** @description Статья блога («история в журнал»), созданная из отзыва. */
+            storyBlog?: components["schemas"]["Blog.multipart"] | null;
             /**
              * Format: iri-reference
              * @example https://example.com/
@@ -18095,6 +18286,28 @@ export interface components {
             id: number;
             /** @example  */
             name: string;
+        };
+        /**
+         * ApiReviewVacancyStoryResult
+         * @description Черновик статьи блога «история целиком», созданный из отзыва
+         */
+        StoryResult: {
+            /**
+             * @description Отправлена на модерацию
+             * @example false
+             */
+            awaitingModeration: boolean;
+            /**
+             * @description Id статьи блога — редактор /volunteer/articles/{blogId}
+             * @example 1
+             */
+            blogId: number;
+            /**
+             * @description Статья опубликована
+             * @example false
+             */
+            isActive: boolean;
+            slug?: string | null;
         };
         TariffNotActiveException: {
             /** @default 0 */
@@ -23042,6 +23255,8 @@ export interface operations {
     get_app_admin_v1_blog_list: {
         parameters: {
             query?: {
+                /** @description Только истории из отзывов, ждущие модерации */
+                awaitingModeration?: boolean;
                 /** @description Поиск имени автора */
                 firstName?: string;
                 /** @description Поиск фамилии автора */
@@ -28714,6 +28929,11 @@ export interface operations {
                     comment?: string;
                     /** @enum {string} */
                     lang?: "ru" | "en" | "es";
+                    /**
+                     * @description Ответ на вопрос отзыва (Отзывы v2): what_did, living, memorable, advice. Без него — отзыв одним текстом
+                     * @enum {string}
+                     */
+                    question?: "what_did" | "living" | "memorable" | "advice";
                     rating: number;
                     tags?: string[];
                     vacancy: number;
@@ -33905,8 +34125,18 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    /**
+                     * @description Язык приложения
+                     * @enum {string|null}
+                     */
+                    locale?: "ru" | "en" | "es" | null;
                     /** @enum {string} */
                     platform: "ios" | "android";
+                    /**
+                     * @description Сервис пушей, выдавший токен; по умолчанию expo
+                     * @example expo
+                     */
+                    provider?: string;
                     /** @example ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx] */
                     token: string;
                 };
@@ -34404,7 +34634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["CreateResult3"];
                 };
             };
         };
@@ -34427,6 +34657,45 @@ export interface operations {
                 content?: never;
             };
             /** @description Отзыв не найден или срок самостоятельного удаления истёк */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Отзыв принадлежит другому пользователю */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    post_app_api_v1_reviewvacancy_story: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryResult"];
+                };
+            };
+            /** @description Отзыв не найден, старого формата или без фото */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -34685,7 +34954,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateResult3"];
+                    "application/json": components["schemas"]["CreateResult4"];
                 };
             };
         };

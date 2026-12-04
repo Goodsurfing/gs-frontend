@@ -65,7 +65,7 @@ const secondaryButton = "flex min-h-10 cursor-pointer items-center justify-cente
  */
 export function VolunteerNotes({ locale, hrefs, labels }: {
     locale: Locale;
-    hrefs: { offer: string; chat: string; catalog: string };
+    hrefs: { offer: string; chat: string; catalog: string; articleEdit: string };
     labels: VolunteerNotesLabels;
 }) {
     const session = useSession();
@@ -172,19 +172,21 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                         <span className="text-[14px] font-medium text-ink">{selected.vacancy.title?.trim() || labels.card.noTitle}</span>
                     </div>
                 )}
-                onSend={async ({ rating, text }) => {
-                    if (!selected) return labels.sendError;
-                    const { error, response } = await browserApi(session.token).POST("/api/v1/review-vacancy", {
-                        body: { vacancyId: selected.vacancy.id, rating: rating as never, description: text, imageIds: [] },
-                    }).catch(() => ({ error: true, response: undefined }));
+                storyEditHref={hrefs.articleEdit}
+                onSend={async ({ rating, answers }) => {
+                    if (!selected) return { error: labels.sendError };
+                    // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
+                    const { data, error, response } = await browserApi(session.token).POST("/api/v1/review-vacancy", {
+                        body: { vacancyId: selected.vacancy.id, rating: rating as never, answers, description: "", imageIds: [] },
+                    }).catch(() => ({ data: undefined, error: true, response: undefined }));
                     // Текст ошибки бэкенда (getErrorText старого фронта), иначе общий. Ошибка
                     // с пустым телом приходит без error — поэтому ещё и response.ok
                     if (error || !response?.ok) {
                         const { detail, message } = (typeof error === "object" ? error : {}) as { detail?: unknown; message?: unknown };
-                        return typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError;
+                        return { error: typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError };
                     }
                     view.reload();
-                    return null;
+                    return { id: data?.id ?? null, storySuggested: !!data?.storySuggested };
                 }}
             />
         </div>

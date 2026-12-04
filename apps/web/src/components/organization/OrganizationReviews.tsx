@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { ShowNext } from "@/components/offer/ShowNext";
 import { ReportButton } from "@/components/report/ReportButton";
+import { ReviewBody, type ReviewBodyLabels } from "@/components/reviews/ReviewBody";
 import { Avatar } from "@/components/ui/Avatar";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
@@ -16,10 +17,12 @@ const PER_PAGE = 5;
  * «Посмотреть следующие». Ссылки на автора нет: API не отдаёт его id (старый
  * фронт подставлял id отзыва и вёл на несуществующую страницу).
  */
-export function OrganizationReviews({ organizationId, initial, labels }: {
+export function OrganizationReviews({ organizationId, initial, storyHref, labels }: {
     organizationId: string;
     initial: { items: OrganizationReview[]; total: number };
-    labels: { error: string; showNext: string; anonymous: string };
+    /** Статья блога с {slug} — «Читать историю целиком» */
+    storyHref: string;
+    labels: { error: string; showNext: string; anonymous: string; body: ReviewBodyLabels };
 }) {
     const [reviews, setReviews] = useState(initial.items);
     const [page, setPage] = useState(1);
@@ -49,7 +52,12 @@ export function OrganizationReviews({ organizationId, initial, labels }: {
                     const name = `${review.firstName || ""} ${review.lastName || ""}`.trim() || labels.anonymous;
                     return (
                         <div key={review.id} className="relative flex w-full flex-col gap-2">
-                            <p className="text-[14px] font-medium whitespace-pre-line">{review.description}</p>
+                            <ReviewBody
+                                description={review.description}
+                                answers={review.answers}
+                                storyHref={review.storySlug ? storyHref.replace("{slug}", review.storySlug) : null}
+                                labels={labels.body}
+                            />
                             <div className="flex items-center">
                                 <div className="flex items-center gap-1.5">
                                     {/* eslint-disable-next-line @next/next/no-img-element -- иконка */}
