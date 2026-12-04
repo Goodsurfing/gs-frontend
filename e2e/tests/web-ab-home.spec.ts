@@ -216,6 +216,37 @@ test.describe('Новый фронт: A/B-тест главной', () => {
     // Медленная сеть (правило 04.11). До GS-292 строка поиска на 390 px появлялась через 7,0 с, после — через
     // 4,1 с (замер в PR #974): разрыв ~3 с. Вариант A (как до GS-292) не должен отставать от B больше этого,
     // а сдвиги вёрстки (CLS) — не расти. Цифры — во вложении к отчёту теста.
+    test('320 и 360 px: в обоих вариантах страница не шире экрана (нет прокрутки вбок)', async ({ browser }) => {
+        // «Наши преимущества» до появления увеличены (Reveal zoom-out, scale 1.2) и на 320–360 px
+        // вылезали за край: телефон расширял страницу до 352 px (04.12.2026). Блок ниже первого
+        // экрана — проверяем до и после прокрутки, на телефонном окне (isMobile: окно растёт по содержимому)
+        for (const width of [320, 360]) {
+            for (const variant of ['a', 'b'] as const) {
+                const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width, height: 700 }, userAgent: IPHONE_UA, isMobile: true, hasTouch: true });
+                await enableNewFrontend(context);
+                await context.addCookies([{ name: COOKIE, value: variant, url: BASE_URL }]);
+                const page = await context.newPage();
+                await page.goto('/');
+                await page.waitForLoadState('networkidle');
+                if (variant === 'a') await expectPhoneA(page);
+                else await expectPhoneB(page);
+                const widths = () => page.evaluate(() => ({ inner: window.innerWidth, scroll: document.documentElement.scrollWidth }));
+                expect(await widths(), `${width} px, вариант ${variant}, первый экран`).toEqual({ inner: width, scroll: width });
+                // Прокрутка вниз до конца: блоки с появлением при прокрутке оживают по очереди
+                await page.evaluate(async () => {
+                    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+                        window.scrollTo(0, y);
+                        await new Promise((resolve) => setTimeout(resolve, 60));
+                    }
+                });
+                expect(await widths(), `${width} px, вариант ${variant}, после прокрутки`).toEqual({ inner: width, scroll: width });
+                await page.evaluate(() => window.scrollBy(200, 0));
+                expect(await page.evaluate(() => window.scrollX), `${width} px, вариант ${variant}: вбок не листается`).toBe(0);
+                await context.close();
+            }
+        }
+    });
+
     test('медленная сеть 390 px: A не медленнее B больше, чем до GS-292, CLS не растёт', async ({ browser }, testInfo) => {
         test.setTimeout(420_000);
         const measure = async (variant: 'a' | 'b') => {
