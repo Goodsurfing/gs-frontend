@@ -55,6 +55,7 @@
             "profileDone": "Profile complete",
             "profileHint": "Hosts accept complete profiles more often",
             "complete": "Complete",
+            "fill": "Fill in",
             "open": "Open",
             "quota": "Free applications: {{left}} of {{total}}",
             "quotaMember": "Membership: unlimited applications",

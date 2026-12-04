@@ -79,7 +79,7 @@ export interface MessengerHrefs {
     organization: string;
     /** «Найти вакансию» из пустых «Сообщений» */
     catalog: string;
-    /** Список заблокированных (настройки приватности, #blocked) */
+    /** Список заблокированных (/profile/blocked) */
     blocked?: string;
 }
 
