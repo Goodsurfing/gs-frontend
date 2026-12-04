@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     applyIncomingMessage, type Chat, chatInTab, companionTarget, formatDateRange, formatDayLabel, formatListTime, formatMessageDate, idFromIri, isImageAttachment, linkify,
-    mergeMessages, readByOthers, sameGroup, setArrival, setDeparture, sortChats, statusChip,
+    mergeMessages, readByOthers, sameGroup, setArrival, setDeparture, sortChats, statusChip, withApplicationStatuses,
 } from "../messenger";
 
 const chat = (id: number, createdAt?: string, unread = 0): Chat => ({
@@ -160,5 +160,21 @@ describe("мессенджер как в Worldpackers", () => {
         const before = [withApp(null, "me")];
         const after = applyIncomingMessage(before, { id: 2, text: "ответ", chat: "/api/v1/chats/1", author: "/api/v1/users/other" });
         expect(after[0]?.lastMessage?.author?.id).toBe("other");
+    });
+});
+
+describe("withApplicationStatuses", () => {
+    const withApp = (id: number, status: "new" | "accepted" | "canceled"): Chat => ({ ...chat(id), applicationStatus: status, application: { id: id * 100, status } } as unknown as Chat);
+
+    it("решение организатора — поверх устаревшего ответа сервера, только у переписок с заявкой", () => {
+        const result = withApplicationStatuses([withApp(1, "new"), withApp(2, "new"), chat(3)], new Map([[1, "accepted"], [3, "canceled"]]));
+        expect(result[0]).toMatchObject({ applicationStatus: "accepted", application: { status: "accepted" } });
+        expect(result[1]).toMatchObject({ applicationStatus: "new", application: { status: "new" } });
+        expect(result[2]?.application).toBeFalsy();
+    });
+
+    it("без локальных решений список не копируется", () => {
+        const list = [withApp(1, "new")];
+        expect(withApplicationStatuses(list, new Map())).toBe(list);
     });
 });
