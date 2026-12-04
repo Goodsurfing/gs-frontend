@@ -37,3 +37,15 @@ export const reviewFormErrors = (t: T) => ({
     needAnswer: t("reviewsV2.needAnswer"),
     tooLong: t("reviewsV2.tooLong", { count: MAX_ANSWER_LENGTH }),
 });
+
+/** Несколько поездок одного автора: «3 поездки» (формы по числу, {count}) и «Поездка 2024» ({year}) */
+export const reviewTripLabels = (t: T) => ({
+    trips: {
+        one: t("reviewsV2.trips_one", { count: "{count}" }),
+        few: t("reviewsV2.trips_few", { count: "{count}" }),
+        many: t("reviewsV2.trips_many", { count: "{count}" }),
+        other: t("reviewsV2.trips_other", { count: "{count}" }),
+    },
+    trip: t("reviewsV2.trip", { year: "{year}" }),
+    tripDates: t("reviewsV2.tripDates", { dates: "{dates}" }),
+});

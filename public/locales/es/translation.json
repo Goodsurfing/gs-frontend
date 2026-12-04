@@ -659,6 +659,12 @@
             "awaitingNote": "La historia está en moderación: la publicaremos tras la revisión. Aún puedes editar el texto.",
             "send": "Enviar a moderación",
             "sent": "La historia se ha enviado a moderación"
-        }
+        },
+        "trips_one": "{{count}} viaje",
+        "trips_few": "{{count}} viajes",
+        "trips_many": "{{count}} viajes",
+        "trips_other": "{{count}} viajes",
+        "trip": "Viaje {{year}}",
+        "tripDates": "Viaje {{dates}}"
     }
 }

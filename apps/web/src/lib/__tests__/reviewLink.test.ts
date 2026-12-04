@@ -4,11 +4,16 @@ import { isReminderHidden, parseReviewLink, reviewLinkHref } from "../reviewLink
 
 describe("parseReviewLink", () => {
     it("волонтёр: вакансия и оценка", () => {
-        expect(parseReviewLink("?vacancy=12&rating=4")).toEqual({ vacancyId: 12, volunteerId: null, rating: 4 });
+        expect(parseReviewLink("?vacancy=12&rating=4")).toEqual({ vacancyId: 12, applicationId: null, volunteerId: null, rating: 4 });
     });
 
     it("организатор: волонтёр, вакансия и оценка", () => {
-        expect(parseReviewLink("?volunteer=0190-ab&vacancy=7&rating=5")).toEqual({ vacancyId: 7, volunteerId: "0190-ab", rating: 5 });
+        expect(parseReviewLink("?volunteer=0190-ab&vacancy=7&rating=5")).toEqual({ vacancyId: 7, applicationId: null, volunteerId: "0190-ab", rating: 5 });
+    });
+
+    it("волонтёр: поездка из письма — отзыв о ней (у каждой поездки свой)", () => {
+        expect(parseReviewLink("?vacancy=12&application=345&rating=5")).toEqual({ vacancyId: 12, applicationId: 345, volunteerId: null, rating: 5 });
+        expect(parseReviewLink("?vacancy=12&application=x")?.applicationId).toBeNull();
     });
 
     it("без вакансии или с мусором — ничего не открывать", () => {
@@ -28,9 +33,11 @@ describe("reviewLinkHref", () => {
     it("волонтёру — вакансия, организатору — ещё и волонтёр; разбирается обратно", () => {
         const volunteer = reviewLinkHref("/volunteer/review", { side: "volunteer", vacancyId: 5, volunteerId: "u1" });
         expect(volunteer).toBe("/volunteer/review?vacancy=5");
+        const trip = reviewLinkHref("/volunteer/review", { side: "volunteer", vacancyId: 5, volunteerId: "u1", applicationId: 77 });
+        expect(trip).toBe("/volunteer/review?vacancy=5&application=77");
         const host = reviewLinkHref("/en/host/review", { side: "host", vacancyId: 5, volunteerId: "u1" });
         expect(host).toBe("/en/host/review?volunteer=u1&vacancy=5");
-        expect(parseReviewLink(host.slice(host.indexOf("?")))).toEqual({ vacancyId: 5, volunteerId: "u1", rating: null });
+        expect(parseReviewLink(host.slice(host.indexOf("?")))).toEqual({ vacancyId: 5, applicationId: null, volunteerId: "u1", rating: null });
     });
 });
 
