@@ -151,7 +151,10 @@ export function OffersCatalog({ locale, basePath, filters, page, offerHref, paym
             languages={languages}
             labels={labels.filters}
             stacked={stacked}
-            onApplied={stacked ? () => changeTab("list") : undefined}
+            // Только вкладка, без changeTab: его replaceState со старым адресом перебивал
+            // router.push из «Применить», и фильтры на телефоне не применялись. Новый адрес
+            // без ?view — и так вкладка «Список».
+            onApplied={stacked ? () => setTab("list") : undefined}
             search={stacked ? undefined : searchForm("min-w-[180px] flex-1")}
         />
     );

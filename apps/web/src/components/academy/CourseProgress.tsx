@@ -38,10 +38,14 @@ export function CourseProgress({ courseId, total, title, lessonLabel, doneLabel 
     }, [session.status, session.token, courseId, total]);
 
     const step = 100 / total;
+    // На телефоне шкала узкая (около 300 px): только номера и не больше шести подписей
+    const mobileEvery = Math.ceil(total / 6);
     const marks = Array.from({ length: total }, (_, index) => ({
         value: (index + 0.5) * step,
+        number: index + 1,
         // Длинные курсы — подпись у каждого пятого урока
-        label: total <= 15 || (index + 1) % 5 === 0 ? `${index + 1} ${lessonLabel}` : "",
+        desktop: total <= 15 || (index + 1) % 5 === 0,
+        mobile: index === 0 || (index + 1) % mobileEvery === 0,
     }));
     const value = finished === 0 ? 0 : finished === total ? 100 : marks[finished - 1]?.value ?? 0;
     const word = finished % 10 === 1 && finished % 100 !== 11 ? doneLabel.one
@@ -51,7 +55,7 @@ export function CourseProgress({ courseId, total, title, lessonLabel, doneLabel 
     return (
         <div className="w-full rounded-[10px] border border-caption py-5">
             <h2 className="text-center text-[26px] leading-[120%] font-normal">{title}</h2>
-            <div className="px-[60px]">
+            <div className="px-8 sm:px-[60px]">
                 <div
                     role="progressbar"
                     aria-label={title}
@@ -67,12 +71,14 @@ export function CourseProgress({ courseId, total, title, lessonLabel, doneLabel 
                     {marks.map((mark) => (
                         <span key={mark.value}>
                             <span className="absolute top-1/2 h-0.5 w-0.5 -translate-x-px -translate-y-1/2 rounded-[1px] bg-current" style={{ left: `${mark.value}%` }} />
-                            {mark.label && (
+                            {(mark.desktop || mark.mobile) && (
                                 <span
-                                    className={`absolute top-[30px] -translate-x-1/2 text-[0.875rem] leading-[1.43] tracking-[0.01071em] whitespace-nowrap ${mark.value <= value ? "text-black/87" : "text-black/60"}`}
+                                    data-testid="course-progress-label"
+                                    className={`absolute top-[30px] -translate-x-1/2 text-[0.875rem] leading-[1.43] tracking-[0.01071em] whitespace-nowrap ${mark.mobile ? "" : "max-sm:hidden"} ${mark.desktop ? "" : "sm:hidden"} ${mark.value <= value ? "text-black/87" : "text-black/60"}`}
                                     style={{ left: `${mark.value}%` }}
                                 >
-                                    {mark.label}
+                                    {mark.number}
+                                    <span className="max-sm:hidden"> {lessonLabel}</span>
                                 </span>
                             )}
                         </span>
