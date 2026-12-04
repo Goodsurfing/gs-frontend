@@ -125,7 +125,7 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
     return (
         <div>
             <Toast text={toast} onClose={() => setToast(null)} />
-            <div className="text-[.875rem] font-bold">{countWithWord(texts.locale, count, texts.comments)}</div>
+            <div className="text-[.875rem] font-bold">{countWithWord(texts.locale, total ?? count, texts.comments)}</div>
             <div>
                 <textarea
                     aria-label={texts.write}
