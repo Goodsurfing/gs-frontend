@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useSession } from "@/components/session/SessionProvider";
 import { VideoEmbed } from "@/components/video/VideoEmbed";
+import type { Locale } from "@/i18n/config";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
 
@@ -51,7 +52,8 @@ const card = "mt-[30px] rounded-[20px] bg-white shadow-[0_5px_20px_0_rgba(14,29,
  * вошедшим, поэтому весь загружается в браузере с токеном: гость видит
  * приглашение войти. Открытие урока засчитывается в прогресс курса.
  */
-export function LessonView({ lessonId, reviews, coursesHref, courseHref, lessonHref, signInHref, volunteerHref, labels }: {
+export function LessonView({ locale, lessonId, reviews, coursesHref, courseHref, lessonHref, signInHref, volunteerHref, labels }: {
+    locale: Locale;
     lessonId: string;
     /** Первая страница отзывов с сервера */
     reviews: { items: LessonReview[]; total: number } | null;
@@ -154,7 +156,7 @@ export function LessonView({ lessonId, reviews, coursesHref, courseHref, lessonH
                 )}
             </article>
             <div className={`${card} px-[120px] py-10`}>
-                <LessonReviews lessonId={lessonId} initial={reviews} canReview={!!lesson?.isCanReview} signInHref={signInHref} volunteerHref={volunteerHref} labels={labels} />
+                <LessonReviews locale={locale} lessonId={lessonId} initial={reviews} canReview={!!lesson?.isCanReview} signInHref={signInHref} volunteerHref={volunteerHref} labels={labels} />
             </div>
         </div>
     );
