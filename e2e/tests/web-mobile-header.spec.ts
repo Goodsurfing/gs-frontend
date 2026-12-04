@@ -145,9 +145,13 @@ test.describe('Новый фронт: аватар и шторка в шапке
 
             const isVol = testInfo.project.name === 'vol';
             await expect(sheet).toContainText(isVol ? 'Профиль волонтёра' : 'Профиль организатора');
+            // «Избранное» — единственный вход на список избранного (раньше туда не вела ни одна ссылка)
+            const favorites = sheet.getByRole('link', { name: 'Избранное', exact: true });
+            await expect(favorites).toHaveAttribute('href', '/favorite-offers');
             const items = [
                 sheet.getByRole('link', { name: 'Моя страница', exact: true }),
                 sheet.getByRole('link', { name: /^Сообщения/ }),
+                favorites,
                 sheet.getByRole('link', { name: 'Панель организатора', exact: true }),
                 sheet.getByRole('link', { name: 'Панель гудсёрфера', exact: true }),
                 sheet.getByRole('button', { name: 'Выход', exact: true }),

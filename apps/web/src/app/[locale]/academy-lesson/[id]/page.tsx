@@ -6,6 +6,7 @@ import { NotFoundStatus } from "@/components/errors/NotFoundStatus";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
+import { pluralWords } from "@/i18n/plural";
 import { getLessonReviews } from "@/lib/academy";
 import { isUuid } from "@/lib/entityId";
 import { routes } from "@/lib/routes";
@@ -52,6 +53,7 @@ export default async function AcademyLessonPage({ params }: Props) {
     return (
         <PublicShell locale={locale} headerVariant="static">
             <LessonView
+                locale={locale}
                 lessonId={id}
                 reviews={reviews}
                 coursesHref={routes.academy(locale)}
@@ -69,7 +71,7 @@ export default async function AcademyLessonPage({ params }: Props) {
                     noVideo: t("Видео не было найдено"),
                     unsupported: tCommon("Неподдерживаемая ссылка на видео"),
                     loadError: tCommon("Произошла ошибка"),
-                    count: t("комментариев"),
+                    count: pluralWords(t, "comments"),
                     loginToReview: t("Чтобы оставить отзыв на курс нужно авторизоваться"),
                     write: t("Написать отзыв"),
                     placeholder: t("Ваш отзыв"),

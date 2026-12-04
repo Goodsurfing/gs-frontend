@@ -57,5 +57,17 @@
     "Goodsurfing — способ путешествовать недорого, занимаясь интересным и важным делом с помощью волонтёрства или экспедиций": "Goodsurfing is a way to travel on a budget while doing something interesting and meaningful through volunteering or expeditions",
     "Выбрать курс": "Choose a course",
     "видео": "videos",
-    "Пройти курс": "Take the course"
+    "Пройти курс": "Take the course",
+    "comments_one": "comment",
+    "comments_few": "comments",
+    "comments_many": "comments",
+    "comments_other": "comments",
+    "lessons_one": "lesson",
+    "lessons_few": "lessons",
+    "lessons_many": "lessons",
+    "lessons_other": "lessons",
+    "videos_one": "video",
+    "videos_few": "videos",
+    "videos_many": "videos",
+    "videos_other": "videos"
 }

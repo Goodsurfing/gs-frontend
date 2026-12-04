@@ -1,3 +1,6 @@
+import type { Locale } from "@/i18n/config";
+import { countWithWord, type PluralWords } from "@/i18n/plural";
+
 /**
  * Карточки академии (CourseCard и LessonCard старого фронта): обложка слева,
  * справа название, показатели, описание и кнопка; уже 992 px — столбиком.
@@ -18,7 +21,7 @@ function Rating({ value }: { value: number }) {
     );
 }
 
-export function CourseCard({ href, title, cover, videos, duration, rating, author, description, labels }: {
+export function CourseCard({ locale, href, title, cover, videos, duration, rating, author, description, labels }: {
     href: string;
     title: string;
     cover?: string;
@@ -27,7 +30,8 @@ export function CourseCard({ href, title, cover, videos, duration, rating, autho
     rating: number;
     author: string;
     description: string;
-    labels: { videos: string; author: string; open: string };
+    labels: { videos: PluralWords; author: string; open: string };
+    locale: Locale;
 }) {
     return (
         <a href={href} className="group flex w-full gap-[30px] text-inherit no-underline down-lg:max-w-[575px] down-lg:flex-col">
@@ -37,7 +41,7 @@ export function CourseCard({ href, title, cover, videos, duration, rating, autho
                 <div className="flex flex-col gap-2">
                     <h3 className="text-[18px] leading-[130%] font-medium">{title}</h3>
                     <div className={`flex gap-4 ${text14}`}>
-                        <div className="text-caption">{videos} {labels.videos}</div>
+                        <div className="text-caption">{countWithWord(locale, videos, labels.videos)}</div>
                         <div className="text-caption">•</div>
                         {duration !== "" && (
                             <>

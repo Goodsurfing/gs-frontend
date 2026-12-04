@@ -16,6 +16,7 @@ export function volunteerMenu(locale: Locale, t: Translate): CabinetMenuItem[] {
         { text: t("main.sidebar.Навыки"), href: routes.volunteerSkills(locale), icon: "volunteer-skills" },
         { text: t("main.sidebar.Отзывы"), href: routes.volunteerReview(locale), icon: "volunteer-reviews" },
         { text: t("main.sidebar.Заявки"), href: routes.volunteerNotes(locale), icon: "mail" },
+        { text: t("main.sidebar.Избранное"), href: routes.favoriteOffers(locale), icon: "favorite" },
         { text: t("main.sidebar.Поддержать"), href: routes.volunteerDonations(locale), icon: "support" },
         { text: t("main.sidebar.Фото и видео"), href: routes.volunteerGallery(locale), icon: "volunteer-photo-gallery" },
         { text: t("main.sidebar.Написать в блог"), href: routes.createArticle(locale), icon: "volunteer-blog" },
