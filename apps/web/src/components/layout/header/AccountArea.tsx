@@ -17,6 +17,8 @@ export interface AccountLinks {
     hostDashboard: NavLink;
     volunteerDashboard: NavLink;
     messages: NavLink;
+    /** Избранные вакансии: на /favorite-offers иначе не вела ни одна ссылка */
+    favorites: NavLink;
     exit: string;
 }
 
@@ -104,6 +106,7 @@ export function AccountArea({ signIn, signUp, links }: { signIn: NavLink; signUp
                         {[
                             { label: links.myPage.label, href: links.myPage.href.replace("{id}", profile.id) },
                             links.aboutMe,
+                            links.favorites,
                             links.hostDashboard,
                             links.volunteerDashboard,
                         ].map((link) => (
