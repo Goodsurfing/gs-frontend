@@ -30,7 +30,12 @@ test.describe('Новый фронт: страницы материалов', ()
             await expect(page.getByRole('link', { name: kind.crumb, exact: true }).first()).toHaveAttribute('href', kind.path);
             await page.getByRole('button', { name: /likes/ }).click();
             await expect(page.getByRole('alert').filter({ hasText: 'нужно авторизоваться' })).toBeVisible();
-            await expect(page.getByText(/\d+ комментариев/)).toBeVisible();
+            // Счётчик в нужной форме: «1 комментарий», «3 комментария», «5 комментариев»
+            const counter = page.getByText(/^\d+ комментари(й|я|ев)$/);
+            await expect(counter).toBeVisible();
+            const [num = '', word = ''] = (await counter.innerText()).split(' ');
+            const forms = { one: 'комментарий', few: 'комментария', many: 'комментариев', other: 'комментария' } as const;
+            expect(word).toBe(forms[new Intl.PluralRules('ru').select(Number(num)) as keyof typeof forms]);
         });
     }
 

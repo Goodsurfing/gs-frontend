@@ -33,6 +33,8 @@ test.describe('Новый фронт: академия', () => {
             await page.locator('a[href^="/academy-course/"]').first().click();
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
             await expect(page.getByRole('heading', { level: 2, name: 'Видео' })).toBeVisible();
+            // Число уроков в нужной форме: «1 урок», «3 урока», «5 уроков»
+            await expect(page.getByText(/^\d+ урок(|а|ов)$/).first()).toBeVisible();
             await expect(page.getByRole('progressbar', { name: 'Прогресс по курсу' })).toHaveAttribute('aria-valuenow', '0');
             // Страница курса загружена целиком: на медленной машине клик может прийти
             // до гидратации и потеряться — повторяем, пока раздел не прокрутится
@@ -44,6 +46,12 @@ test.describe('Новый фронт: академия', () => {
             await page.locator('a[href^="/academy-lesson/"]').first().click();
             await expect(page.getByText('Видео доступно только для зарегистрированных пользователей')).toBeVisible();
             await expect(page.getByText('Чтобы оставить отзыв на курс нужно авторизоваться')).toBeVisible();
+            // Счётчик отзывов урока — в нужной форме, не «1 комментариев»
+            const counter = page.getByText(/^\d+ комментари(й|я|ев)$/);
+            await expect(counter).toBeVisible();
+            const [num = '', word = ''] = (await counter.innerText()).split(' ');
+            const forms = { one: 'комментарий', few: 'комментария', many: 'комментариев', other: 'комментария' } as const;
+            expect(word).toBe(forms[new Intl.PluralRules('ru').select(Number(num)) as keyof typeof forms]);
             await expect(page.getByRole('link', { name: 'Авторизоваться' }).first()).toHaveAttribute('href', '/signin');
         });
 
