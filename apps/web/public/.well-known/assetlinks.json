@@ -1,0 +1,12 @@
+[
+    {
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "org.goodsurfing.app",
+            "sha256_cert_fingerprints": [
+                "08:C9:3A:C8:8C:C3:2C:64:BF:1A:D8:DC:22:97:67:A2:54:F2:2A:78:1E:5F:15:18:1A:70:D1:67:7B:2A:A7:43"
+            ]
+        }
+    }
+]
