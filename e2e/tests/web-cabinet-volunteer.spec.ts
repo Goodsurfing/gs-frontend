@@ -7,7 +7,7 @@ const MENU = ['Панель управления', 'Навыки', 'Отзывы
 const APPLICATIONS = {
     data: [
         { id: 9001, chatId: 77, startDate: '01.12.2026', endDate: '15.12.2026', isHasReview: false, status: 'new', volunteer: {}, vacancy: { id: 101, title: 'E2E: новая заявка', address: 'Москва', status: 'active', categories: [], image: null, organization: { id: 'o1', name: 'E2E: Хутор Озёрный' } } },
-        { id: 9002, chatId: 78, startDate: '', endDate: '', isHasReview: false, status: 'accepted', volunteer: {}, vacancy: { id: 102, title: 'E2E: принятая заявка', address: 'Казань', status: 'active', categories: [], image: null, organization: { id: 'o2', name: 'E2E: Школа Волна' } } },
+        { id: 9002, chatId: 78, startDate: '01.06.2025', endDate: '20.06.2025', isHasReview: false, status: 'accepted', volunteer: {}, vacancy: { id: 102, title: 'E2E: принятая заявка', address: 'Казань', status: 'active', categories: [], image: null, organization: { id: 'o2', name: 'E2E: Школа Волна' } } },
         { id: 9003, chatId: 0, startDate: '', endDate: '', isHasReview: true, status: 'canceled', volunteer: {}, vacancy: { id: 103, title: 'E2E: отклонённая заявка', address: '', status: 'active', categories: [], image: null, organization: { id: 'o3', name: 'E2E: Музей' } } },
     ],
     pagination: { total: 3, page: 1, limit: 10 },
@@ -170,7 +170,9 @@ test.describe('Новый фронт: кабинет волонтёра', () => 
         await cards.filter({ hasText: 'E2E: принятая заявка' }).getByRole('button', { name: 'Написать отзыв' }).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('heading', { name: 'Оставьте отзыв' })).toBeVisible();
-        await expect(dialog.getByText('E2E: принятая заявка')).toBeVisible();
+        // Под заголовком — о какой поездке отзыв: вакансия и даты
+        await expect(dialog).toHaveAccessibleDescription('E2E: принятая заявка · Поездка 01.06.2025 – 20.06.2025');
+        await expect(dialog.getByText('E2E: принятая заявка', { exact: true })).toBeVisible();
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await expect(send).toBeDisabled();
         await expect(dialog.getByText('Поставьте оценку, чтобы оставить отзыв')).toBeVisible();

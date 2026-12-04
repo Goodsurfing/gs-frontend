@@ -4,6 +4,7 @@ import type { components } from "@goodsurfing/api";
 import { type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import type { ImagesUploaderLabels } from "@/components/cabinet/ImagesUploader";
+import { ReviewBody, type ReviewBodyLabels } from "@/components/reviews/ReviewBody";
 import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
 import { useSession } from "@/components/session/SessionProvider";
 import { Avatar } from "@/components/ui/Avatar";
@@ -11,6 +12,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
 import { clearReviewLink, parseReviewLink } from "@/lib/reviewLink";
+import { reviewTripSubtitle, tripDates } from "@/lib/reviewTrip";
 import { textSlice } from "@/lib/textSlice";
 
 import { OfferReviewDialog, type OfferReviewDialogLabels } from "./OfferReviewDialog";
@@ -43,6 +45,8 @@ export interface VolunteerReviewsLabels {
     statuses: Record<string, string>;
     /** «Поездка {dates}» — даты поездки, о которой отзыв */
     trip: string;
+    /** Текст отзыва: ответы с заголовками вопросов, как на странице вакансии */
+    body: ReviewBodyLabels;
     slider: { prev: string; next: string };
     gallery: ImagesUploaderLabels["gallery"];
     dialog: OfferReviewDialogLabels;
@@ -118,12 +122,6 @@ function usePaged<T>(load: (page: number) => Promise<T[] | null>, enabled: boole
 
 /** Ключ строки «проект без отзыва»: поездка (у одной вакансии их может быть несколько) */
 const tripKey = (item: Pending) => (item.applicationId ? `a${item.applicationId}` : `v${item.id}`);
-
-/** Даты поездки «01.06.2025 – 20.06.2025» (бэкенд отдаёт d.m.Y); у перенесённых поездок дат нет */
-function tripDates(trip: { startDate?: string | null; endDate?: string | null } | null | undefined): string | null {
-    if (!trip?.startDate || !trip.endDate) return null;
-    return trip.startDate === trip.endDate ? trip.startDate : `${trip.startDate} – ${trip.endDate}`;
-}
 
 function Thumbs({ images, label, onOpen }: { images: Image[]; label: string; onOpen: (index: number) => void }) {
     if (images.length === 0) return null;
@@ -293,7 +291,7 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                                         <span className="text-[12px] text-caption">{textSlice(review.created, 30, "")}</span>
                                         {tripDates(review.trip) && <span className="text-[12px] text-caption">{labels.trip.replace("{dates}", tripDates(review.trip) ?? "")}</span>}
                                     </a>
-                                    <p className="text-[14px] font-medium text-ink-secondary">{review.description}</p>
+                                    <ReviewBody description={review.description} answers={review.answers} labels={labels.body} className="text-[14px] font-medium text-ink-secondary" />
                                     <Thumbs images={review.images ?? []} label={labels.gallery.photo} onOpen={(index) => openGallery(review.images ?? [], index)} />
                                     <div className="flex flex-wrap items-center gap-2.5">
                                         <StarRating value={Number(review.rating) || 0} size={15} />
@@ -347,6 +345,7 @@ export function VolunteerReviews({ hrefs, categories, labels }: {
                 labels={labels.dialog}
                 photos={{ token: session.token, labels: labels.photos, error: labels.sendError }}
                 assistant={selected ? { token: session.token, vacancyId: selected.id } : undefined}
+                trip={selected ? reviewTripSubtitle(selected.name, selected, labels.trip) : null}
                 initialRating={linkRating}
                 onClose={() => {
                     setSelected(null);

@@ -57,9 +57,12 @@ test.describe('Отзыв на каждую поездку: кабинет', () 
 
         // Ссылка из письма о второй поездке — окно именно о ней
         await page.goto('/volunteer/review?vacancy=101&application=502&rating=4');
-        await expect(page.getByText('Поездка 01.06.2025 – 20.06.2025')).toBeVisible();
-        await expect(page.getByText('Поездка 01.07.2024 – 15.07.2024')).toBeVisible();
+        const offers = page.getByRole('region', { name: 'Отзывы о проектах', includeHidden: true });
+        await expect(offers.getByText('Поездка 01.06.2025 – 20.06.2025', { exact: true })).toBeVisible();
+        await expect(offers.getByText('Поездка 01.07.2024 – 15.07.2024', { exact: true })).toBeVisible();
         const dialog = page.getByRole('dialog');
+        // В заголовке окна — о какой поездке отзыв
+        await expect(dialog).toHaveAccessibleDescription('E2E: проект двух поездок · Поездка 01.07.2024 – 15.07.2024');
         await expect(dialog.getByRole('radio', { name: '4' })).toBeChecked();
         await dialog.getByLabel('Совет тем, кто поедет').fill('Приезжайте летом');
         await dialog.getByRole('button', { name: 'Оставить отзыв' }).click();

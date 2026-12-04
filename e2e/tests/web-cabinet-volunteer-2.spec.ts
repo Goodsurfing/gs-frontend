@@ -5,7 +5,7 @@ import { enableNewFrontend } from '../support/newFrontend';
 const PENDING = [
     { id: 101, name: 'E2E: проект без отзыва', address: 'Москва', applicationStatus: 'accepted', categories: [], image: null },
 ];
-const MINE = { data: [{ id: 'm1', created: '01.10.2026', description: 'E2E: мой отзыв о проекте', images: [], rating: 5, vacancy: { id: 102, name: 'E2E: проект с отзывом', image: null } }], pagination: { total: 1, page: 1, limit: 20 } };
+const MINE = { data: [{ id: 'm1', created: '01.10.2026', description: 'E2E: мой отзыв о проекте\n\nБерите сапоги', answers: [{ key: 'what_did', text: 'E2E: мой отзыв о проекте' }, { key: 'advice', text: 'Берите сапоги' }], images: [], rating: 5, vacancy: { id: 102, name: 'E2E: проект с отзывом', image: null } }], pagination: { total: 1, page: 1, limit: 20 } };
 const ABOUT_ME = { data: [{ id: 'a1', created: '', description: 'E2E: отзыв о волонтёре', images: [], rating: 4, author: { id: 'u1', firstName: 'Анна', lastName: 'Петрова', city: 'Казань', country: 'Россия', image: null, isDelete: false } }], pagination: { total: 1, page: 1, limit: 20 } };
 
 /** Справочник навыков: «Фотография» есть всегда, навыков немного — тест не зависит от справочника стейджа */
@@ -62,6 +62,11 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const aboutMe = page.getByRole('region', { name: 'Отзывы о вас' });
         await expect(offers.getByText('Проекты, которые вы недавно посещали')).toBeVisible();
         await expect(offers.getByText('E2E: мой отзыв о проекте')).toBeVisible();
+        // Свой отзыв — ответы с заголовками вопросов, как на странице вакансии
+        await offers.getByRole('button', { name: 'Читать полностью' }).click();
+        await expect(offers.getByRole('heading', { name: 'Чем вы занимались?' })).toBeVisible();
+        await expect(offers.getByRole('heading', { name: 'Совет тем, кто поедет' })).toBeVisible();
+        await expect(offers.getByText('Берите сапоги')).toBeVisible();
         await expect(aboutMe.getByText('E2E: отзыв о волонтёре')).toBeVisible();
         await expect(aboutMe.getByText('Анна Петрова')).toBeVisible();
 

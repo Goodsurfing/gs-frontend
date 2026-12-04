@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/config";
 import { applicationsListQuery, type ApplicationTab, VOLUNTEER_APPLICATION_TABS } from "@/lib/applicationsView";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
+import { reviewTripSubtitle } from "@/lib/reviewTrip";
 import { applicationHref, applicationStatus, tripFinished, type VolunteerApplication } from "@/lib/volunteerApplications";
 
 import { ApplicationSummary, type ApplicationSummaryLabels } from "./ApplicationSummary";
@@ -28,6 +29,8 @@ export interface VolunteerNotesLabels {
     card: ApplicationSummaryLabels;
     openOffer: string;
     review: string;
+    /** «Поездка {dates}» — под заголовком окна отзыва */
+    trip: string;
     share: string;
     loadError: string;
     retry: string;
@@ -167,6 +170,7 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                 labels={labels.dialog}
                 assistant={selected ? { token: session.token, vacancyId: selected.vacancy.id } : undefined}
                 onClose={() => setSelected(null)}
+                trip={selected ? reviewTripSubtitle(selected.vacancy.title, selected, labels.trip) : null}
                 offer={selected && (
                     <div className="flex w-full gap-2 border border-accent-bg bg-white p-3.5 select-none">
                         <Avatar src={mediaUrl(selected.vacancy.image, "small")} name={selected.vacancy.title} size={56} />
