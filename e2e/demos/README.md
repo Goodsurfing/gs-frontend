@@ -38,3 +38,18 @@ e2e/demos/make-video.sh membership-duo
 ## Демо «Поделиться» (`share.demo.ts`)
 
 Нужна открытая вакансия «Волонтёрство с видом на Байкал» у host@test.com — ночной restore стейджа её удаляет. Завести перед записью через API от имени host@test.com: `POST /api/v1/vacancies` → `PATCH /api/v1/vacancies/{id}` (where, when, howNeeds из вакансии 5516) → обложка `POST /api/v1/media_objects` (своя копия: у каждой вакансии своя картинка) → `PATCH /api/v1/vacancy/description/{id}`, `/condition/{id}`, `/what-to-do/{id}` → `PATCH /api/v1/vacancy/{id}/toggle-status` `{"status":"active"}`. Волонтёра и принятую заявку сценарий заводит сам.
+
+## Демо «Новые отзывы» (`reviews.demo.ts`)
+
+Отзыв из четырёх вопросов и «Помочь с ответом», история в журнал → модерация → «Читать историю целиком», отзыв о каждой поездке, показ на странице вакансии (компьютер и телефон 390 px), старые отзывы, отзыв организатора до 1000 знаков.
+
+Данные заводит `reviews-prep.sh`: вакансия «Эко-ферма у Онежского озера» у host@test.com, одноразовые волонтёры Анна (поездка без отзыва), Вера (две поездки без отзыва) и Борис (три поездки с отзывами). Даты поездок в прошлом проставляются в базе стейджа через SSH (`psql`), нужен ключ `~/.ssh/gs_prod_ed25519`. Фото для обложки и отзыва — папка `PHOTOS_DIR` (`p1.jpg`…`p6.jpg`).
+
+```bash
+set -a; . ~/.config/goodsurfing/e2e-token.env; . ~/.config/goodsurfing/e2e-users.env; set +a
+PHOTOS_DIR=~/demo-photos e2e/demos/reviews-prep.sh            # новая вакансия; VID=<id> — дозаполнить существующую
+PHOTOS_DIR=~/demo-photos npx playwright test -c e2e/demos/playwright.demo.config.ts reviews
+e2e/demos/make-video.sh reviews
+```
+
+Отзыв Анны отправляется по-настоящему, поэтому для повторной записи нужна новая Анна: `VID=<id> ONLY_NEW_VOLUNTEERS=1 e2e/demos/reviews-prep.sh`. Страница вакансии обновляется раз в 5 минут — сценарий ждёт, пока на ней появится новый отзыв (между сценами, в видео не попадает).
