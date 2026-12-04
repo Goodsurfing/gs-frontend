@@ -172,7 +172,7 @@ export function HostReviewDialog({ volunteer, volunteerHref, title, photos: with
                                 <div className="flex flex-col">
                                     <NotesTextAreaField label={labels.write} maxLength={MAX_TEXT_LENGTH} aria-describedby="host-review-count" value={text} onChange={(event) => setText(event.target.value)} />
                                     {/* Счётчик, как у ответов волонтёра на вопросы отзыва */}
-                                    <span id="host-review-count" data-testid="host-review-count" className="-mt-4 self-end text-[12px] tabular-nums text-caption">{`${text.length}/${MAX_TEXT_LENGTH}`}</span>
+                                    <span id="host-review-count" data-testid="host-review-count" className="mt-0.5 self-end text-[12px] tabular-nums text-caption">{`${text.length}/${MAX_TEXT_LENGTH}`}</span>
                                 </div>
                                 {withPhotos && (
                                     <PhotoUploader

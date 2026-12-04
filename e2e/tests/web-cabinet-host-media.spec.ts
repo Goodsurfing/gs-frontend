@@ -89,6 +89,10 @@ test.describe('Новый фронт: фото, видео и отзывы ор�
             await expect(dialog.getByTestId('host-review-count')).toHaveText('0/1000');
             await dialog.locator('textarea').fill('Помогала на кухне');
             await expect(dialog.getByTestId('host-review-count')).toHaveText('17/1000');
+            // Счётчик под полем, а не поверх его рамки
+            const field = await dialog.locator('textarea').boundingBox();
+            const counter = await dialog.getByTestId('host-review-count').boundingBox();
+            expect(counter!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
             await page.keyboard.press('Escape');
             await expect(dialog).toHaveCount(0);
         }
