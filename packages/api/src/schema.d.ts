@@ -15282,6 +15282,11 @@ export interface components {
          * @description Список моих отзывов на вакансии
          */
         ListVacancyReviewResult: {
+            /**
+             * @description Ответы на вопросы (новый формат); у старых отзывов — пустой массив, текст в description
+             * @default []
+             */
+            answers: components["schemas"]["AnswerResult"][];
             /** @example 01 января 2020 */
             created: string;
             /** @example  */

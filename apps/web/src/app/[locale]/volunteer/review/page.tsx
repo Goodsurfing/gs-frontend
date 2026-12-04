@@ -6,7 +6,7 @@ import { VolunteerReviews } from "@/components/cabinet/volunteer/VolunteerReview
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { reviewAssistantLabels } from "@/lib/reviewAssistantLabels";
-import { reviewAnswersFieldsLabels, reviewFormErrors, reviewTripLabels, storyDialogLabels } from "@/lib/reviewV2Labels";
+import { reviewAnswersFieldsLabels, reviewBodyLabels, reviewFormErrors, reviewTripLabels, storyDialogLabels } from "@/lib/reviewV2Labels";
 import { authMetadata } from "@/lib/authPages";
 import { galleryLabels, uploaderLabels } from "@/lib/cabinetLabels";
 import { categoryLabels } from "@/lib/categories";
@@ -47,6 +47,7 @@ export default async function VolunteerReviewPage({ params }: Props) {
                         sendError: th("host-dashboard.Ошибка"),
                         statuses: { new: t("notes.new"), accepted: t("notes.accepted"), canceled: t("notes.canceled") },
                         trip: reviewTripLabels(t).tripDates,
+                        body: reviewBodyLabels(t),
                         slider: { prev: t("slider.previous"), next: t("slider.next") },
                         gallery: galleryLabels(t),
                         photos: uploaderLabels(t),

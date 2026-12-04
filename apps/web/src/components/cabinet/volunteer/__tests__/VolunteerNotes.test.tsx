@@ -62,6 +62,7 @@ const labels: VolunteerNotesLabels = {
     card,
     openOffer: "Открыть вакансию",
     review: "Написать отзыв",
+    trip: "Поездка {dates}",
     share: "Поделиться",
     loadError: "Не удалось загрузить заявки",
     retry: "Повторить",

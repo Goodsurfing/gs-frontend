@@ -46,7 +46,7 @@ export type OfferReviewSendResult = { error: string } | { id: string | null; sto
  * окна загрузки отменяются. После отправки — сообщение об успехе, а если
  * бэкенд предложил историю (storySuggested) — «Хотите опубликовать в журнале?».
  */
-export function OfferReviewDialog({ open, offer, initialRating = null, labels, photos, onSend, onClose, assistant, storyEditHref }: {
+export function OfferReviewDialog({ open, offer, trip = null, initialRating = null, labels, photos, onSend, onClose, assistant, storyEditHref }: {
     open: boolean;
     /** Помощник отзыва: для какой вакансии и с каким входом */
     assistant?: { token: string | undefined; vacancyId: number };
@@ -54,6 +54,8 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
     initialRating?: number | null;
     /** Карточка вакансии над оценкой */
     offer: ReactNode;
+    /** О какой поездке отзыв — под заголовком окна: «Ферма · Поездка 01.06.2025 – 20.06.2025» */
+    trip?: string | null;
     labels: OfferReviewDialogLabels;
     /** Фото к отзыву: токен для загрузки, подписи загрузчика и текст ошибки загрузки */
     photos?: { token: string | undefined; labels: ImagesUploaderLabels; error: string };
@@ -122,7 +124,8 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
         <Dialog.Root open={open} onOpenChange={(value) => !value && close()}>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-[999] flex animate-fade-in justify-center overflow-y-auto bg-black/50 py-10">
-                    <Dialog.Content aria-describedby={undefined} className="relative self-center">
+                    {/* Описание окна — поездка (если есть); без него — явно без описания, чтобы Radix не предупреждал */}
+                    <Dialog.Content {...(trip && !sent ? {} : { "aria-describedby": undefined })} className="relative self-center">
                         <Dialog.Close aria-label={labels.close} className="absolute top-0 -right-10 cursor-pointer text-white down-md:top-[-12%] down-md:right-[5%] down-md:bottom-[110%]">
                             <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" className="block fill-current">
                                 <path fillRule="evenodd" clipRule="evenodd" d="M14 1.41 12.59 0 7 5.59 1.41 0 0 1.41 5.59 7 0 12.59 1.41 14 7 8.41 12.59 14 14 12.59 8.41 7 14 1.41Z" />
@@ -133,7 +136,10 @@ export function OfferReviewDialog({ open, offer, initialRating = null, labels, p
                                 <StoryPrompt reviewId={sent.id} token={assistant?.token ?? photos?.token} editHref={storyEditHref} labels={labels.story} onDecline={close} />
                             ) : sent ? <Dialog.Title className="text-[1.5em] font-bold">{labels.sent}</Dialog.Title> : (
                                 <>
-                                    <Dialog.Title className="text-[1.5em] font-bold">{labels.title}</Dialog.Title>
+                                    <div className="flex flex-col gap-1">
+                                        <Dialog.Title className="text-[1.5em] font-bold">{labels.title}</Dialog.Title>
+                                        {trip && <Dialog.Description className="text-[14px] font-medium break-words text-ink-secondary">{trip}</Dialog.Description>}
+                                    </div>
                                     {offer}
                                     <div role="radiogroup" aria-label={labels.rating} className="flex">
                                         {[1, 2, 3, 4, 5].map((value) => (

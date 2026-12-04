@@ -6,7 +6,7 @@ import { VolunteerNotes } from "@/components/cabinet/volunteer/VolunteerNotes";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { reviewAssistantLabels } from "@/lib/reviewAssistantLabels";
-import { reviewAnswersFieldsLabels, reviewFormErrors, storyDialogLabels } from "@/lib/reviewV2Labels";
+import { reviewAnswersFieldsLabels, reviewFormErrors, reviewTripLabels, storyDialogLabels } from "@/lib/reviewV2Labels";
 import { authMetadata } from "@/lib/authPages";
 import { routes } from "@/lib/routes";
 import { offerShareLabels } from "@/lib/shareLabels";
@@ -47,6 +47,7 @@ export default async function VolunteerNotesPage({ params }: Props) {
                         },
                         openOffer: n("openOffer"),
                         review: t("notes.Написать отзыв"),
+                        trip: reviewTripLabels(t).tripDates,
                         share: tOffer("share.button"),
                         loadError: n("loadError"),
                         retry: n("retry"),
