@@ -34,6 +34,23 @@ test.describe('Новый фронт: страницы материалов', ()
         });
     }
 
+    test.describe('вошедший', () => {
+        // Сессия волонтёра — как у проекта vol
+        test.use({ storageState: 'e2e/.auth/vol.json' });
+
+        test('выпуск журнала: пустой комментарий не отправляется (раньше — 400 от API)', async ({ page }) => {
+            const posts: number[] = [];
+            page.on('response', (r) => r.url().includes('/api/v1/review-journal') && r.request().method() === 'POST' && posts.push(r.status()));
+            await page.goto('/journals');
+            await page.locator('a[href^="/journals/"]').first().click();
+            const send = page.getByRole('button', { name: 'Написать комментарий' });
+            await expect(send).toBeDisabled();
+            await page.getByRole('textbox', { name: 'Написать комментарий' }).fill('   ');
+            await expect(send).toBeDisabled();
+            expect(posts).toEqual([]);
+        });
+    });
+
     test('несуществующая статья — 404', async ({ page }) => {
         await page.goto('/blog/net-takoi-stati-123456');
         await expect(page.getByText('404')).toBeVisible();
