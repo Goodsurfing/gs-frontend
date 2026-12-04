@@ -313,6 +313,7 @@ test.describe('Новый фронт: шапка вошедшего пользо
         await profileButton.click();
         await expect(page.getByRole('menuitem', { name: 'Моя страница' })).toHaveAttribute('href', `/volunteers/${profile.id}`);
         await expect(page.getByRole('menuitem', { name: 'Редактировать профиль' })).toHaveAttribute('href', '/profile/info');
+        await expect(page.getByRole('menuitem', { name: 'Избранное' })).toHaveAttribute('href', '/favorite-offers');
 
         await page.getByRole('menuitem', { name: 'Выход' }).click();
         await expect(header.getByRole('link', { name: 'Вход' })).toBeVisible({ timeout: 15_000 });
