@@ -54,7 +54,8 @@ test.describe('Новый фронт: кабинет волонтёра', () => 
         await expect(reminder.getByText('E2E: эко-ферма')).toBeVisible();
         await expect(reminder.getByText('Отъезд: 25.10.2026')).toBeVisible();
         await expect(reminder.getByText('E2E: чужая сторона')).toHaveCount(0);
-        await expect(reminder.getByRole('link', { name: 'Оценить' })).toHaveAttribute('href', '/volunteer/review?vacancy=101');
+        // Отзыв — на каждую поездку: ссылка ведёт на отзыв об этой поездке (заявке)
+        await expect(reminder.getByRole('link', { name: 'Оценить' })).toHaveAttribute('href', '/volunteer/review?vacancy=101&application=1');
 
         await reminder.getByRole('button', { name: 'Скрыть' }).click();
         await expect(reminder).toHaveCount(0);
