@@ -92,8 +92,11 @@ export default async function OffersMapPage({ params, searchParams }: Props) {
                     },
                     favorite: { add: t("Добавить в избранное"), remove: t("Убрать из избранного") },
                     tabs: { list: tMap("Список вакансий"), map: tMap("Карта"), filter: tMap("Фильтр") },
-                    filters: {                        from: tMap("Дата начала"),
+                    filters: {
+                        from: tMap("Дата начала"),
                         to: tMap("Дата окончания"),
+                        fromShort: tMap("dateFromShort"),
+                        toShort: tMap("dateToShort"),
                         notSet: tMap("Не задано"),
                         categories: tMap("Направление деятельности"),
                         duration: tMap("Срок участия"),

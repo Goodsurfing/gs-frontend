@@ -39,6 +39,8 @@
     "days": "días",
     "Дата начала": "Fecha de inicio",
     "Дата окончания": "Fecha de fin",
+    "dateFromShort": "Llegada desde",
+    "dateToShort": "Salida hasta",
     "subscribe": {
         "button": "Avisarme de nuevas vacantes para esta búsqueda",
         "empty": "Aún no hay nada — ¿te avisamos cuando aparezca?",

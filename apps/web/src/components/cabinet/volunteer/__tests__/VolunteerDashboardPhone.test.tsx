@@ -24,6 +24,7 @@ const labels: VolunteerDashboardPhoneLabels = {
     profileDone: "Профиль заполнен",
     profileHint: "Заполненный профиль чаще принимают",
     complete: "Дополнить",
+    fill: "Заполнить",
     open: "Открыть",
     quota: "Бесплатных откликов: {{left}} из {{total}}",
     quotaMember: "Членство: отклики без ограничений",
@@ -71,8 +72,22 @@ describe("кабинет волонтёра на телефоне", () => {
         expect(html).toContain("Анна");
         expect(html).toContain("Профиль заполнен на <!-- -->33<!-- --> %".replace(/<!-- -->/g, ""));
         expect(html).toContain("Дополнить");
+        expect(html).not.toContain("Заполнить");
         expect(html).toContain("Заполненный профиль чаще принимают");
         expect(html).toContain("Бесплатных откликов: 2 из 3");
+    });
+
+    it("пустой профиль (0 %) — «Заполнить», а не «Дополнить»", () => {
+        const html = render({ profile: { name: "Анна", share: 0, completeHref: "/profile/info", publicHref: "/volunteers/1", quota: null } });
+        expect(html).toContain(">Заполнить</a>");
+        expect(html).not.toContain("Дополнить");
+        expect(html).toContain('href="/profile/info"');
+    });
+
+    it("пока заполненность не загружена — кнопка ведёт дополнять, без «Заполнить»", () => {
+        const html = render({ profile: { name: "Анна", share: null, completeHref: "/profile/info", publicHref: "/volunteers/1", quota: null } });
+        expect(html).toContain("Дополнить");
+        expect(html).not.toContain(">Заполнить<");
     });
 
     it("заполненный профиль — «Открыть», без подсказки", () => {
