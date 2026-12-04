@@ -8,8 +8,9 @@ import { ArticleComments, type ArticleTexts } from "../ArticleInteractive";
 
 const texts = {
     loginToLike: "Войдите", loginToComment: "Чтобы оставить комментарий, нужно авторизоваться", error: "Ошибка", loadError: "Ошибка загрузки",
-    comments: "комментариев", write: "Написать комментарий", showNext: "Ещё", anonymous: "Аноним",
-} as ArticleTexts;
+    locale: "ru", comments: { one: "комментарий", few: "комментария", many: "комментариев", other: "комментария" },
+    write: "Написать комментарий", showNext: "Ещё", anonymous: "Аноним",
+} satisfies ArticleTexts;
 
 const button = () => {
     const html = renderToString(<ArticleComments kind="journal" id="1" count={0} volunteerHref="/volunteers/{id}" texts={texts} />);
