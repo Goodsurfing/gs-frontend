@@ -38,6 +38,8 @@
     "days": "days",
     "Дата начала": "Start date",
     "Дата окончания": "End date",
+    "dateFromShort": "Arrive from",
+    "dateToShort": "Leave by",
     "subscribe": {
         "button": "Notify me about new opportunities for this search",
         "empty": "Nothing yet — let you know when something appears?",

@@ -12,9 +12,11 @@ import type { ReportLabels } from "@/lib/report";
  * «Заблокированные» в настройках профиля (GS-282): кого вошедший заблокировал в переписке,
  * с кнопкой «Разблокировать». Загрузка — заглушки строк, ошибка — «Повторить», пусто — одна строка.
  */
-export function BlockedUsers({ volunteerHref, labels }: {
+export function BlockedUsers({ volunteerHref, standalone = false, labels }: {
     /** Шаблон адреса профиля с {id} */
     volunteerHref: string;
+    /** Своя страница (/profile/blocked): заголовок — у страницы, без отступа сверху */
+    standalone?: boolean;
     labels: Pick<ReportLabels, "blockedTitle" | "blockedHint" | "blockedEmpty" | "blockedError" | "retry" | "blockedSince" | "unblock" | "unblockConfirm" | "unblocked" | "blockError" | "cancel">;
 }) {
     const blocks = useBlocks();
@@ -32,8 +34,10 @@ export function BlockedUsers({ volunteerHref, labels }: {
     };
 
     return (
-        <section id="blocked" aria-labelledby="blocked-users-title" className="mt-10 scroll-mt-24 flex max-w-[640px] flex-col gap-3">
-            <h3 id="blocked-users-title" className="text-[20px] font-normal">{labels.blockedTitle}</h3>
+        <section id="blocked" aria-labelledby="blocked-users-title" className={`${standalone ? "mt-4" : "mt-10"} flex max-w-[640px] scroll-mt-24 flex-col gap-3`}>
+            {standalone
+                ? <h2 id="blocked-users-title" className="text-[1.625rem] font-normal">{labels.blockedTitle}</h2>
+                : <h3 id="blocked-users-title" className="text-[20px] font-normal">{labels.blockedTitle}</h3>}
             <p className="text-[14px] text-caption">{labels.blockedHint}</p>
             {blocks.failed ? (
                 <p role="alert" className="flex items-center gap-3 text-[14px]">

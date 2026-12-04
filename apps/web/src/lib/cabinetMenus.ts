@@ -12,6 +12,8 @@ export function profileMenu(locale: Locale, t: Translate): CabinetMenuItem[] {
         { text: t("main.sidebar.Роль"), href: `${p}/profile/role`, icon: "role-icon" },
         { text: t("main.sidebar.Пароль"), href: `${p}/profile/reset-password`, icon: "lock-icon" },
         { text: t("main.sidebar.Приватность"), href: `${p}/profile/privacy`, icon: "shield-icon" },
+        // Отдельным пунктом: внизу «Приватности» список не находили (Оля, 03.12.2026)
+        { text: t("main.sidebar.Заблокированные"), href: `${p}/profile/blocked`, icon: "blocked" },
         { text: t("main.sidebar.Подписки на поиск"), href: `${p}/profile/subscriptions`, icon: "mail" },
         { text: t("main.sidebar.Уведомления"), href: `${p}/profile/notifications`, icon: "bell" },
         { text: t("main.sidebar.Пригласить друга"), href: `${p}/profile/invite`, icon: "support" },

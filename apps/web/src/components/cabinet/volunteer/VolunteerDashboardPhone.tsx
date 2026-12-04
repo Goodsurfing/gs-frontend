@@ -44,7 +44,10 @@ export interface VolunteerDashboardPhoneLabels {
     profileFilled: string;
     profileDone: string;
     profileHint: string;
+    /** Профиль частично заполнен */
     complete: string;
+    /** Профиль пустой (0 %) — «Заполнить» вместо «Дополнить» (Оля, 03.12.2026) */
+    fill: string;
     open: string;
     /** «Бесплатных откликов: {{left}} из {{total}}» */
     quota: string;
@@ -68,7 +71,7 @@ const smallLink = "shrink-0 text-[14px] font-semibold text-primary no-underline"
 /**
  * Кабинет волонтёра на телефоне (GS-291, ширина до 768 px): первым — «Мои отклики»
  * со статусом и тем, что дальше; ниже — 3–5 вакансий для вас (по интересам, без них —
- * свежие); профиль одной строкой с «Дополнить». Карточки и цвета — как в приложении
+ * свежие); профиль одной строкой с «Заполнить» (пустой) или «Дополнить». Карточки и цвета — как в приложении
  * gs-mobile. На компьютере не показывается: там прежняя панель управления.
  */
 export function VolunteerDashboardPhone({ enabled, hrefs, profile, offers, favorites, labels }: {
@@ -248,7 +251,7 @@ function ProfileLine({ profile, membershipHref, labels }: {
                     )}
                 </div>
                 <a href={profile.completeHref ?? profile.publicHref} className="flex h-10 shrink-0 items-center rounded-m-button border border-primary bg-white px-4 text-[14px] font-semibold text-primary no-underline">
-                    {profile.completeHref ? labels.complete : labels.open}
+                    {profile.completeHref ? (percent === 0 ? labels.fill : labels.complete) : labels.open}
                 </a>
             </div>
             {!done && percent !== null && <p className="text-[13px] leading-[140%] text-ink-secondary">{labels.profileHint}</p>}

@@ -87,7 +87,7 @@ test.describe('Новый фронт: сообщения', () => {
         await expect(chats.first()).toBeVisible({ timeout: 15_000 });
         const chatHref = (await chats.first().getAttribute('href'))!;
         // Вход в «Заблокированные» прямо из «Сообщений»
-        await expect(page.getByRole('link', { name: 'Заблокированные' })).toHaveAttribute('href', '/profile/privacy#blocked');
+        await expect(page.getByRole('link', { name: 'Заблокированные' })).toHaveAttribute('href', '/profile/blocked');
         // Вкладки «Все / Непрочитанные / …» листаются только вбок
         const strip = await page.getByRole('tablist').first().evaluate((node) => ({ overflowY: getComputedStyle(node).overflowY, fits: node.scrollHeight <= node.clientHeight }));
         expect(strip).toEqual({ overflowY: 'hidden', fits: true });
