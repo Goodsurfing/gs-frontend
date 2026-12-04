@@ -108,7 +108,7 @@ test.describe('Отзывы v2: форма, история в журнал, ст
         // Черновик в редакторе — подменённый, публикация перехватывается
         await page.route(/\/api\/v1\/blog\/777\?/, (route) => route.fulfill({
             json: {
-                id: 777, slug: 'e2e-story', name: 'E2E: история', description: '<p>Текст истории</p>', isActive: false, isStory: true, awaitingModeration: false,
+                id: 777, slug: 'e2e-story', name: 'E2E: история', description: '<h2>Чем вы занимались?</h2><p>Текст истории</p>', isActive: false, isStory: true, awaitingModeration: false,
                 created: '4 декабря 2026', isHasLike: false, isGudserfing: false, reviewCount: 0, likeCount: 0,
                 image: { id: 'e2e-cover', contentUrl: '/web/images/default-offer.png', thumbnails: null },
                 blogCategoryResults: [{ id: 18, name: 'Волонтёрство', color: '' }], author: {},
@@ -130,6 +130,10 @@ test.describe('Отзывы v2: форма, история в журнал, ст
 
         await expect(page).toHaveURL(/\/volunteer\/articles\/777$/);
         expect(stories).toEqual(['POST']);
+        // Вопросы в черновике — подзаголовками, а не строкой обычного текста
+        const question = page.locator('.ProseMirror h2', { hasText: 'Чем вы занимались?' });
+        await expect(question).toBeVisible();
+        await expect(question).toHaveCSS('font-weight', '700');
         // История: публикует модератор — кнопка «Отправить на модерацию» и пояснение
         await expect(page.getByText('Её публикует модератор после проверки', { exact: false })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Опубликовать' })).toHaveCount(0);
@@ -224,6 +228,9 @@ test.describe('Отзывы v2: показ на странице ваканси�
         const card = page.locator('#review > div').last().locator('> div', { hasText: 'E2E: кормили коз' });
         await expect(page.getByText('E2E: кормили коз')).toBeVisible();
         await expect(page.getByText('E2E: берите сапоги')).toHaveCount(0);
+        // Свёрнутый отзыв — с заголовком первого вопроса, как в приложении
+        await expect(card.getByRole('heading', { name: 'Чем вы занимались?' })).toBeVisible();
+        await expect(card.getByRole('heading', { name: 'Совет тем, кто поедет' })).toHaveCount(0);
         await expect(card.getByRole('link', { name: 'Читать историю целиком' })).toHaveAttribute('href', '/blog/e2e-story-slug');
         await card.getByRole('button', { name: 'Читать полностью' }).click();
         await expect(page.getByText('E2E: берите сапоги')).toBeVisible();

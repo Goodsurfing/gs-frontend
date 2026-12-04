@@ -13,7 +13,7 @@ export interface ReviewBodyLabels {
 }
 
 /**
- * Текст отзыва о вакансии. Новый («Отзывы v2») — первый ответ свёрнутым и
+ * Текст отзыва о вакансии. Новый («Отзывы v2») — первый ответ с заголовком вопроса свёрнутым и
  * «Читать полностью» → все ответы с заголовками вопросов; есть опубликованная
  * история — ссылка «Читать историю целиком». Старый (ответов нет) — одним
  * текстом, как раньше.
@@ -56,7 +56,13 @@ export function ReviewBody({ description, answers, storyHref, labels, className 
                     ))}
                 </div>
             ) : (
-                <p className={`${className} line-clamp-4 whitespace-pre-line break-words`}>{first?.text}</p>
+                first && (
+                    // Свёрнуто — тоже с заголовком вопроса, как в приложении
+                    <div className="flex flex-col gap-1">
+                        <h4 className="text-[14px] font-bold text-ink-secondary">{labels.questions[first.key]}</h4>
+                        <p className={`${className} line-clamp-4 whitespace-pre-line break-words`}>{first.text}</p>
+                    </div>
+                )
             )}
             {more && (
                 <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="w-fit cursor-pointer text-[14px] font-medium text-primary hover:underline">

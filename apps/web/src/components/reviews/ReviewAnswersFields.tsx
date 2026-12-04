@@ -28,7 +28,8 @@ function AnswerField({ questionKey, value, onChange, labels, assistant, disabled
     const over = length > MAX_ANSWER_LENGTH;
     return (
         <div className="flex w-full flex-col">
-            <div className="mb-1.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+            {/* Кнопка помощника всегда под вопросом: при переносе по ширине она прыгала то вправо, то вниз */}
+            <div className="mb-1.5 flex flex-col items-start gap-1.5">
                 <label htmlFor={id} className="text-[0.9375rem] font-semibold text-ink-secondary">{question.title}</label>
                 {assistant?.enabled && (
                     <button
