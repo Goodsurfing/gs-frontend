@@ -8,6 +8,9 @@ import { DURATION_MAX, DURATION_MIN, type OffersFilters, offersFiltersQuery, typ
 export interface FilterBarLabels {
     from: string;
     to: string;
+    /** Видимые подписи дат на телефоне: «Заезд с» / «Выезд до» (Оля, 03.12.2026) */
+    fromShort: string;
+    toShort: string;
     notSet: string;
     categories: string;
     duration: string;
@@ -271,26 +274,27 @@ export function OffersFilterBar({ basePath, filters, categories, languages, labe
         >
             <div className={stacked ? "flex flex-col gap-2.5 px-5 py-[15px]" : "flex flex-wrap items-center gap-2.5 border-b border-accent-bg px-[30px] py-2.5"}>
                 <div className={stacked ? "flex flex-wrap gap-2.5" : "flex"}>
-                    <label className={`flex items-center border border-field bg-white px-2.5 ${stacked ? "flex-1 py-3" : "py-2"}`}>
-                        <span className="sr-only">{labels.from}</span>
+                    <label className={stacked ? "flex min-w-[140px] flex-1 flex-col gap-1" : "flex items-center border border-field bg-white px-2.5 py-2"}>
+                        {/* На телефоне пустое поле даты без подписи непонятно — подпись видна над полем */}
+                        <span className={stacked ? "text-[13px] leading-[130%] text-caption" : "sr-only"}>{stacked ? labels.fromShort : labels.from}</span>
                         <input
                             type="date"
                             value={draft.from ?? ""}
                             max={draft.to}
                             disabled={draft.fullYear}
                             onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value || undefined }))}
-                            className={`${stacked ? "w-[146px]" : "w-[124px]"} text-[14px] text-ink-tertiary outline-none disabled:opacity-40`}
+                            className={`${stacked ? "h-12 w-full border border-field bg-white px-2.5" : "w-[124px]"} text-[14px] text-ink-tertiary outline-none disabled:opacity-40`}
                         />
                     </label>
-                    <label className={`flex items-center border border-field bg-white px-2.5 ${stacked ? "flex-1 py-3" : "border-l-0 py-2"}`}>
-                        <span className="sr-only">{labels.to}</span>
+                    <label className={stacked ? "flex min-w-[140px] flex-1 flex-col gap-1" : "flex items-center border border-field border-l-0 bg-white px-2.5 py-2"}>
+                        <span className={stacked ? "text-[13px] leading-[130%] text-caption" : "sr-only"}>{stacked ? labels.toShort : labels.to}</span>
                         <input
                             type="date"
                             value={draft.to ?? ""}
                             min={draft.from}
                             disabled={draft.fullYear}
                             onChange={(event) => setDraft((current) => ({ ...current, to: event.target.value || undefined }))}
-                            className={`${stacked ? "w-[146px]" : "w-[124px]"} text-[14px] text-ink-tertiary outline-none disabled:opacity-40`}
+                            className={`${stacked ? "h-12 w-full border border-field bg-white px-2.5" : "w-[124px]"} text-[14px] text-ink-tertiary outline-none disabled:opacity-40`}
                         />
                     </label>
                 </div>

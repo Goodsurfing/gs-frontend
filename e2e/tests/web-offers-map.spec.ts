@@ -88,6 +88,10 @@ test.describe('Новый фронт: каталог вакансий', () => {
         await expect(page.getByRole('button', { name: 'Приблизить' })).toBeVisible({ timeout: 20_000 });
         await page.getByRole('button', { name: 'Фильтр', exact: true }).click();
         await expect(page.getByRole('button', { name: 'Направление деятельности' }).last()).toBeVisible();
+        // Даты на телефоне — с видимыми подписями (замечание тестировщика 03.12)
+        await expect(page.getByText('Заезд с', { exact: true })).toBeVisible();
+        await expect(page.getByText('Выезд до', { exact: true })).toBeVisible();
+        await expect(page.getByLabel('Заезд с')).toHaveAttribute('type', 'date');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     });
 

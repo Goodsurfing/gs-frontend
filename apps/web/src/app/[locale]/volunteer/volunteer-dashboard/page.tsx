@@ -104,6 +104,7 @@ export default async function VolunteerDashboardPage({ params }: Props) {
                             profileDone: d("mobile.profileDone"),
                             profileHint: d("mobile.profileHint"),
                             complete: d("mobile.complete"),
+                            fill: d("mobile.fill"),
                             open: d("mobile.open"),
                             quota: d("mobile.quota", { left: "{{left}}", total: "{{total}}" }),
                             quotaMember: d("mobile.quotaMember"),

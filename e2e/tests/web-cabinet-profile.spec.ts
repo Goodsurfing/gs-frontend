@@ -58,6 +58,23 @@ test.describe('Новый фронт: кабинет — профиль', () => 
         await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 
+    test('телефон: «Заблокированные» — пункт меню профиля и своя страница (03.12)', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/profile/privacy');
+        // Со страницы «Приватность» — заметная ссылка, а не список в самом низу
+        const fromPrivacy = page.locator('main').getByRole('link', { name: /Заблокированные/ });
+        await expect(fromPrivacy).toHaveAttribute('href', '/profile/blocked');
+        // В ряду меню раздела — отдельная плитка
+        await expect(page.locator('nav a[href="/profile/blocked"]').first()).toBeAttached();
+        await fromPrivacy.click();
+        await expect(page).toHaveURL(/\/profile\/blocked$/);
+        await expect(page.getByRole('heading', { name: 'Заблокированные' })).toBeVisible();
+        // Список, пустое состояние или ошибка — но не вечная загрузка
+        await expect(page.getByText('Вы никого не блокировали').or(page.getByRole('button', { name: /^Разблокировать/ }).first()).or(page.getByRole('alert'))).toBeVisible({ timeout: 15_000 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+    });
+
     test.describe('гость', () => {
         test.use({ storageState: { cookies: [], origins: [] } });
 

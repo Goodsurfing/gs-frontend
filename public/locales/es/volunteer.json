@@ -55,6 +55,7 @@
             "profileDone": "Perfil completo",
             "profileHint": "Los perfiles completos se aceptan más a menudo",
             "complete": "Completar",
+            "fill": "Rellenar",
             "open": "Abrir",
             "quota": "Solicitudes gratuitas: {{left}} de {{total}}",
             "quotaMember": "Membresía: solicitudes ilimitadas",
