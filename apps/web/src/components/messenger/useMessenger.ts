@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { API_URL, browserApi } from "@/lib/browserApi";
-import { type ApplicationStatus, applyIncomingMessage, type Chat, type ChatMessage, idFromIri, mergeMessages, sortChats } from "@/lib/messenger";
+import { type ApplicationStatus, applyIncomingMessage, type Chat, type ChatMessage, idFromIri, mergeMessages, sortChats, withApplicationStatuses } from "@/lib/messenger";
 import { storageGet } from "@/lib/safeStorage";
 
 /** Токен Mercure старого SPA (localStorage, JSON-строкой); без него — опрос сервера */
@@ -77,8 +77,15 @@ export function useChatList(token: string | undefined, enabled: boolean, locale 
         return () => window.clearTimeout(timer);
     }, [search]);
 
+    // Решение по заявке, принятое после начала перезагрузки списка, не перетирается её ответом:
+    // у организатора с сотнями переписок список грузится несколько секунд, и опрос раз в 20 секунд
+    // возвращал «Новая» и кнопки «Принять/Отклонить» уже после решения
+    const seq = useRef(0);
+    const localStatuses = useRef(new Map<number, { status: ApplicationStatus; seq: number }>());
+
     const reload = useCallback(async () => {
         if (!enabled) return;
+        const startedAt = ++seq.current;
         const all: Chat[] = [];
         let ok = true;
         for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
@@ -95,7 +102,14 @@ export function useChatList(token: string | undefined, enabled: boolean, locale 
             all.push(...result.data);
             if (result.data.length < LIST_PAGE) break;
         }
-        if (ok) setChats(sortChats(all));
+        if (ok) {
+            const newer = new Map<number, ApplicationStatus>();
+            for (const [chatId, local] of localStatuses.current) {
+                if (local.seq > startedAt) newer.set(chatId, local.status);
+                else localStatuses.current.delete(chatId);
+            }
+            setChats(sortChats(withApplicationStatuses(all, newer)));
+        }
         setFailed(!ok);
         setLoaded(true);
     }, [enabled, query, token, locale]);
@@ -117,7 +131,8 @@ export function useChatList(token: string | undefined, enabled: boolean, locale 
 
     /** Организатор принял или отклонил заявку — плашка в списке меняется сразу */
     const setApplicationStatus = useCallback((chatId: number, status: ApplicationStatus) => {
-        setChats((current) => current.map((chat) => (chat.id === chatId && chat.application ? { ...chat, applicationStatus: status, application: { ...chat.application, status } } : chat)));
+        localStatuses.current.set(chatId, { status, seq: ++seq.current });
+        setChats((current) => withApplicationStatuses(current, new Map([[chatId, status]])));
     }, []);
 
     return { chats, loaded, failed, search, setSearch, reload, applyMessage, markRead, setApplicationStatus };

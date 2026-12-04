@@ -255,10 +255,14 @@ test.describe('Новый фронт: сообщения', () => {
         let chatId: number | undefined;
         // Статус подменённой заявки: при перезапросе списка — уже «решённый» перехваченным PATCH
         let status = 'new';
+        // Список догружается страницами по 100 (у host@test.com их больше одной): пока не пришла последняя,
+        // поздний ответ перезапишет шапку чата — действовать можно только после полной загрузки
+        let listLoaded = false;
         await page.route('**/api/v1/personal/chats**', async (route) => {
             const response = await route.fetch();
             const chats = await response.json();
             if (Array.isArray(chats)) {
+                if (chats.length < 100) listLoaded = true;
                 const chat = chats.find((item: { id?: number; application?: unknown }) => chatId === undefined ? !!item.application : item.id === chatId);
                 if (chat) {
                     chatId = chat.id;
@@ -278,6 +282,7 @@ test.describe('Новый фронт: сообщения', () => {
         await page.goto('/messenger');
         await isNewFrontend(page);
         await expect.poll(() => chatId, { timeout: 15_000 }).toBeDefined();
+        await expect.poll(() => listLoaded, { timeout: 15_000 }).toBe(true);
         await page.locator(`a[href="/messenger/${chatId}"]`).first().click();
         await expect(page).toHaveURL(new RegExp(`/messenger/${chatId}$`));
         return patches;
@@ -315,6 +320,9 @@ test.describe('Новый фронт: сообщения', () => {
             await expect.poll(() => patches).toEqual([{ status: 'canceled' }, { status: 'accepted' }]);
             await expect(bar).toBeHidden();
             await expect(page.getByRole('button', { name: 'Изменить решение' })).toBeVisible();
+            // У host@test.com больше 100 чатов: список догружает следующие страницы, и к концу теста запрос
+            // может быть ещё в полёте — без снятия перехвата Playwright падает на «Response has been disposed»
+            await page.unrouteAll({ behavior: 'ignoreErrors' });
         });
     }
 
