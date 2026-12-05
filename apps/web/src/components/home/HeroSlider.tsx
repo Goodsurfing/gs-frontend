@@ -30,7 +30,13 @@ export interface HeroSlide {
  * слайд, фото которого ещё не загрузилось. Фото остальных слайдов начинают
  * грузиться только после первого — не отнимают у него канал.
  */
-export function HeroSlider({ slides, bulletLabel }: { slides: HeroSlide[]; /** «Слайд {{n}}» */ bulletLabel: string }) {
+export function HeroSlider({ slides, bulletLabel, phonePhotos = false }: {
+    slides: HeroSlide[];
+    /** «Слайд {{n}}» */
+    bulletLabel: string;
+    /** Слайдер виден и на телефоне (вариант A главной, lib/abHome.ts) — там фото для телефона, иначе пустая картинка */
+    phonePhotos?: boolean;
+}) {
     const [active, setActive] = useState(0);
     const [loaded, setLoaded] = useState<boolean[]>(() => slides.map(() => false));
     const markLoaded = (index: number) => setLoaded((prev) => (prev[index] ? prev : prev.map((value, i) => (i === index ? true : value))));
@@ -57,8 +63,8 @@ export function HeroSlider({ slides, bulletLabel }: { slides: HeroSlide[]; /** �
                     style={{ backgroundImage: `url(${slide.image.placeholder})` }}
                 >
                     {(index === 0 || loaded[0]) && <picture>
-                        {/* До 768 px слайдер скрыт (там PhoneHero, GS-292): пустая картинка вместо фото — скрытый <img> иначе всё равно скачивается */}
-                        <source media="(max-width: 768px)" srcSet={EMPTY_IMAGE} />
+                        {/* В варианте B до 768 px слайдер скрыт (там PhoneHero, GS-292): пустая картинка вместо фото — скрытый <img> иначе всё равно скачивается */}
+                        <source media="(max-width: 768px)" srcSet={phonePhotos ? slide.image.mobile : EMPTY_IMAGE} />
                         <img
                             data-hero
                             src={slide.image.src}

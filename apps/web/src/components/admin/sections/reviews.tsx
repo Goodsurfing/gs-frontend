@@ -1,8 +1,43 @@
 "use client";
 
 import { AdminForm, type AdminFormConfig } from "@/components/admin/AdminForm";
-import { AdminList, type AdminListConfig, YesNo } from "@/components/admin/AdminList";
+import { adminInput, AdminList, type AdminListConfig, YesNo } from "@/components/admin/AdminList";
 import { mediaUrl } from "@/lib/media";
+import { answersBody, answersToValues, MAX_ANSWER_LENGTH, REVIEW_QUESTION_KEYS, type ReviewAnswerValues, reviewAnswers } from "@/lib/reviewAnswers";
+
+/** Вопросы «Отзывов v2» — админка только по-русски */
+const QUESTION_TITLES: Record<string, string> = {
+    what_did: "Чем вы занимались?",
+    living: "Как жили: быт, еда, график?",
+    memorable: "Что запомнилось больше всего?",
+    advice: "Совет тем, кто поедет",
+};
+
+/** Ответы нового отзыва по вопросам (у старого отзыва ответов нет — поля не показываются) */
+function AnswersEditor({ value, onChange }: { value: unknown; onChange: (answers: ReviewAnswerValues) => void }) {
+    const answers = value as ReviewAnswerValues;
+    return (
+        <div className="flex flex-col gap-3">
+            {REVIEW_QUESTION_KEYS.map((key) => (
+                <label key={key} className="flex flex-col gap-1">
+                    <span className="text-[13px] font-medium">{QUESTION_TITLES[key]}</span>
+                    <textarea
+                        value={answers[key]}
+                        maxLength={MAX_ANSWER_LENGTH}
+                        rows={4}
+                        onChange={(event) => onChange({ ...answers, [key]: event.target.value })}
+                        className={adminInput}
+                    />
+                    <span className="self-end text-[12px] text-muted">{`${answers[key].length}/${MAX_ANSWER_LENGTH}`}</span>
+                </label>
+            ))}
+            <p className="text-[12px] text-muted">Пустой ответ уберётся. Текст отзыва целиком пересоберётся из ответов.</p>
+        </div>
+    );
+}
+
+/** У отзыва с ответами — есть что править по вопросам */
+const hasAnswers = (record: Record<string, unknown> | null) => reviewAnswers(record?.answers as { key: string; text: string }[] | undefined).length > 0;
 
 type Photo = { id: string; contentUrl?: string | null; thumbnails?: unknown };
 
@@ -103,7 +138,27 @@ const reviewForm = (kind: "vacancy" | "volunteer"): AdminFormConfig => ({
     format: "json",
     fields: [
         { key: "rating", label: "Оценка (1–5)", type: "number", required: true },
-        { key: "description", label: "Текст отзыва", type: "textarea", required: true },
+        kind === "vacancy"
+            ? {
+                // Новый отзыв (ответы на вопросы) правится по ответам, текст собирается из них
+                key: "description",
+                label: "Текст отзыва",
+                type: "custom" as const,
+                wide: true,
+                initial: (r: Record<string, unknown> | null) => (typeof r?.description === "string" ? r.description : ""),
+                render: (v: unknown, set: (x: unknown) => void, r: Record<string, unknown> | null) => hasAnswers(r)
+                    ? <p className="text-[13px] text-muted">Отзыв из ответов на вопросы — правьте ответы ниже.</p>
+                    : <textarea value={String(v ?? "")} rows={6} required onChange={(event) => set(event.target.value)} className={adminInput} />,
+            }
+            : { key: "description", label: "Текст отзыва", type: "textarea" as const, required: true },
+        ...(kind === "vacancy" ? [{
+            key: "answers",
+            label: "Ответы на вопросы",
+            type: "custom" as const,
+            wide: true,
+            initial: (r: Record<string, unknown> | null) => (hasAnswers(r) ? answersToValues(r?.answers as { key: string; text: string }[]) : null),
+            render: (v: unknown, set: (x: unknown) => void) => (v ? <AnswersEditor value={v} onChange={set} /> : <p className="text-[13px] text-muted">Старый отзыв одним текстом — вопросов нет.</p>),
+        }] : []),
         ...(kind === "vacancy" ? [{ key: "isFeatured", label: "Показывать на главной (до 10 отзывов; без фото — с обложкой вакансии)", type: "checkbox" as const }] : []),
         {
             key: "photos",
@@ -118,8 +173,15 @@ const reviewForm = (kind: "vacancy" | "volunteer"): AdminFormConfig => ({
     update: (id) => ({ method: "PATCH", path: `review-${kind}/${id}` }),
     // Фото: оставшиеся после «×» (убранные отвязываются от отзыва)
     toBody: (values, record) => {
-        const { photos, ...rest } = values as Record<string, unknown> & { photos?: Photo[] };
-        return { ...rest, imageIds: (photos ?? (record?.images as Photo[] | undefined) ?? []).map((i) => i.id) };
+        const { photos, answers, ...rest } = values as Record<string, unknown> & { photos?: Photo[]; answers?: ReviewAnswerValues | null };
+        const body: Record<string, unknown> = { ...rest, imageIds: (photos ?? (record?.images as Photo[] | undefined) ?? []).map((i) => i.id) };
+        if (answers) {
+            // Ответы нового отзыва; description бэкенд пересоберёт из них — шлём склейку, чтобы прошла проверка
+            const filled = answersBody(answers);
+            body.answers = filled;
+            body.description = Object.values(filled).join("\n\n");
+        }
+        return body;
     },
 });
 

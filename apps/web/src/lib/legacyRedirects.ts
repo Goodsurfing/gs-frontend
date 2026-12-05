@@ -50,3 +50,36 @@ const STATIC: Record<string, (l: Locale) => string> = {
 export function legacyBackendPath(pathname: string): string | null {
     return /^\/(offers\/host|blog\/article)\/\d+$/.test(pathname) ? pathname : null;
 }
+
+/**
+ * Старые адреса статей блога с языком или с id в параметре (/en/blog/article/123,
+ * /blog/article?id=123) → /blog/article/:id, который бэкенд по базе переводит на статью.
+ * Их часто запрашивают роботы (логи прода 27.11–04.12.2026: ~1 300 запросов за неделю, были 404).
+ */
+export function legacyBlogArticle(pathname: string, searchParams: URLSearchParams): string | null {
+    const withId = /^\/(?:(?:en|es)\/)?blog\/article\/(\d+)\/?$/.exec(pathname);
+    if (withId) {
+        // Без языка и без «/» в конце — это уже адрес бэкенда (legacyBackendPath)
+        return /^\/blog\/article\/\d+$/.test(pathname) ? null : `/blog/article/${withId[1]}`;
+    }
+    if (/^\/(?:(?:en|es)\/)?blog\/article\/?$/.test(pathname)) {
+        const id = searchParams.get("id")?.trim();
+        return id && /^\d+$/.test(id) ? `/blog/article/${id}` : null;
+    }
+    return null;
+}
+
+/**
+ * Адреса старого сайта (Yii2), у которых в новом нет аналога, — 410 Gone, а не 404:
+ * поисковики быстрее выкидывают их из индекса и перестают запрашивать (логи прода
+ * 27.11–04.12.2026: больше 25 000 запросов за неделю, почти все — роботы).
+ * - /volunteer/:id, /volunteer/photos?id= — профиль и фото волонтёра по старому числовому id
+ *   (у новых профилей UUID, соответствия старым id в базе нет); кабинет /volunteer/… не задет;
+ * - /author?id= — автор статей блога старого сайта;
+ * - /images/media_storage/… — картинки старого сайта (сервер снесён, копия — только в архиве).
+ */
+export function isLegacyGonePath(pathname: string): boolean {
+    return /^\/(?:(?:en|es)\/)?volunteer\/(?:\d+|photos)\/?$/.test(pathname)
+        || /^\/(?:(?:en|es)\/)?author\/?$/.test(pathname)
+        || pathname.startsWith("/images/media_storage/");
+}

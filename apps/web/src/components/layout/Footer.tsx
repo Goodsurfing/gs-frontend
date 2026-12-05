@@ -1,8 +1,10 @@
+import { SignupIntentLink } from "@/components/analytics/SignupIntentLink";
 import { NavAnchor } from "@/components/ui/NavAnchor";
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/dictionary";
 import { landingMenuLinks } from "@/lib/landingMenu";
 import { EXPEDITIONS_URL, PUBLIC_OFFER_PDF, routes } from "@/lib/routes";
+import type { SignupRole } from "@/lib/signupIntent";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -13,7 +15,8 @@ const FOOTER_SOCIALS = [
     { name: "MAX", href: "https://max.ru/goodsurfing", icon: "/web/icons/footer/max.svg" },
 ] as const;
 
-type FooterLink = { label: string; href: string; external?: boolean };
+/** intent — ссылка-призыв: клик считается целью Метрики и запоминает роль (SignupIntentLink) */
+type FooterLink = { label: string; href: string; external?: boolean; intent?: SignupRole };
 
 const linkClass = "text-[12px] leading-[167%] font-medium text-[#82949F] underline aria-[current=page]:no-underline";
 const copyrightLinkClass = "text-[14px] leading-[171%] font-medium text-[#82949F] underline hover:text-white aria-[current=page]:no-underline aria-[current=page]:hover:text-[#82949F]";
@@ -71,7 +74,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Translate }) {
             },
             {
                 title: t(`${h}.for-organizers.title`),
-                links: [{ label: t(`${h}.for-organizers.become-a-host`), href: routes.becomeHost(locale) }],
+                links: [{ label: t(`${h}.for-organizers.become-a-host`), href: routes.becomeHost(locale), intent: "host" }],
             },
         ],
     ];
@@ -112,7 +115,11 @@ export function Footer({ locale, t }: { locale: Locale; t: Translate }) {
                                     <div key={title} className="flex flex-col">
                                         <h4 className="mb-[25px] text-[18px] leading-[122%] font-medium text-white">{title}</h4>
                                         <div className="flex flex-col">
-                                            {links.map(({ label, href, external }) => (
+                                            {links.map(({ label, href, external, intent }) => intent ? (
+                                                <SignupIntentLink key={href + label} nav role={intent} href={href} className={linkClass}>
+                                                    {label}
+                                                </SignupIntentLink>
+                                            ) : (
                                                 <NavAnchor
                                                     key={href + label}
                                                     href={href}
@@ -137,9 +144,10 @@ export function Footer({ locale, t }: { locale: Locale; t: Translate }) {
                     © GoodSurfing, 2017-
                     {new Date().getFullYear()}
                 </p>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap justify-center gap-x-4">
                     <NavAnchor className={copyrightLinkClass} href={routes.rules(locale)}>{t(`${h}.about-project.rules`)}</NavAnchor>
                     <NavAnchor className={copyrightLinkClass} href={routes.privacyPolicy(locale)}>{t(`${h}.about-project.privacy-policy`)}</NavAnchor>
+                    <NavAnchor className={copyrightLinkClass} href={routes.deleteAccount(locale)}>{t(`${h}.about-project.delete-account`)}</NavAnchor>
                 </div>
             </div>
         </>

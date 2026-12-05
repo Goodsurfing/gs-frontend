@@ -146,6 +146,7 @@
         "Произошла ошибка": "An error occurred",
         "Произошла ошибка или пользователь не зарегистрирован как волонтёр": "An error occurred or the user is not registered as a volunteer",
         "Редактировать": "Edit",
+        "Редактировать профиль": "Edit profile",
         "Написать": "Write",
         "О себе": "About me",
         "Дополнительная информация": "Additional information",
@@ -232,6 +233,11 @@
         "sumFood": "food",
         "sumHousing": "housing",
         "sumPaidTravel": "paid travel",
-        "sumPassed": "including past"
+        "sumPassed": "including past",
+        "sendNow": "Send the digest now",
+        "sendNowHint": "Test version only: the email arrives right away, no need to wait until 10 am.",
+        "sendNowSending": "Sending…",
+        "sendNowSent": "Email sent: {{count}} opportunities in the digest. Check your inbox.",
+        "sendNowNone": "Nothing matches this subscription right now — no email sent."
     }
 }

@@ -10,6 +10,8 @@ import { profileMenu } from "@/lib/cabinetMenus";
 import { notificationLabels } from "@/lib/notificationLabels";
 import { VOLUNTEER_TYPES } from "@/lib/notificationSettings";
 import { routes } from "@/lib/routes";
+import { TestMailNote } from "@/components/layout/TestMailNote";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -27,6 +29,7 @@ export default async function ProfileNotificationsPage({ params }: Props) {
         <CabinetShell locale={locale} items={profileMenu(locale, t)}>
             <main className="w-full">
                 <h2 className="text-[1.625rem] font-normal">{t("notifications.title")}</h2>
+                <TestMailNote labels={testMailLabels(t)} className="mt-4" />
                 <NotificationSettings types={VOLUNTEER_TYPES} labels={notificationLabels(t, "introVolunteer")} />
             </main>
         </CabinetShell>

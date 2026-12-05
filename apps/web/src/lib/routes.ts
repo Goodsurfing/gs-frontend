@@ -36,6 +36,8 @@ export const routes = {
     membershipDuo: (l: Locale, token: string) => path(l, `/membership/duo/${token}`),
     rules: (l: Locale) => path(l, "/rules"),
     privacyPolicy: (l: Locale) => path(l, "/privacy-policy"),
+    /** Удаление аккаунта и данных — открывается без входа (требование Google Play) */
+    deleteAccount: (l: Locale) => path(l, "/delete-account"),
     news: (l: Locale) => path(l, "/news"),
     aboutProject: (l: Locale) => path(l, "/about-project"),
     findJob: (l: Locale) => path(l, "/find-job"),
@@ -93,6 +95,8 @@ export const routes = {
     verifyEmail: (l: Locale) => path(l, "/verify-email"),
     verifyEmailHash: (l: Locale, hash: string) => path(l, `/verify-email-hash/${hash}`),
     profilePrivacy: (l: Locale) => path(l, "/profile/privacy"),
+    /** Заблокированные в переписке (GS-282; отдельная страница — 04.12.2026) */
+    profileBlocked: (l: Locale) => path(l, "/profile/blocked"),
     /** Подписки на подборку вакансий */
     profileSubscriptions: (l: Locale) => path(l, "/profile/subscriptions"),
     savedSearchUnsubscribe: (l: Locale, token: string) => path(l, `/saved-searches/unsubscribe/${token}`),

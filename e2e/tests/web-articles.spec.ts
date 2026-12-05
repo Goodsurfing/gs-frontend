@@ -30,9 +30,31 @@ test.describe('Новый фронт: страницы материалов', ()
             await expect(page.getByRole('link', { name: kind.crumb, exact: true }).first()).toHaveAttribute('href', kind.path);
             await page.getByRole('button', { name: /likes/ }).click();
             await expect(page.getByRole('alert').filter({ hasText: 'нужно авторизоваться' })).toBeVisible();
-            await expect(page.getByText(/\d+ комментариев/)).toBeVisible();
+            // Счётчик в нужной форме: «1 комментарий», «3 комментария», «5 комментариев»
+            const counter = page.getByText(/^\d+ комментари(й|я|ев)$/);
+            await expect(counter).toBeVisible();
+            const [num = '', word = ''] = (await counter.innerText()).split(' ');
+            const forms = { one: 'комментарий', few: 'комментария', many: 'комментариев', other: 'комментария' } as const;
+            expect(word).toBe(forms[new Intl.PluralRules('ru').select(Number(num)) as keyof typeof forms]);
         });
     }
+
+    test.describe('вошедший', () => {
+        // Сессия волонтёра — как у проекта vol
+        test.use({ storageState: 'e2e/.auth/vol.json' });
+
+        test('выпуск журнала: пустой комментарий не отправляется (раньше — 400 от API)', async ({ page }) => {
+            const posts: number[] = [];
+            page.on('response', (r) => r.url().includes('/api/v1/review-journal') && r.request().method() === 'POST' && posts.push(r.status()));
+            await page.goto('/journals');
+            await page.locator('a[href^="/journals/"]').first().click();
+            const send = page.getByRole('button', { name: 'Написать комментарий' });
+            await expect(send).toBeDisabled();
+            await page.getByRole('textbox', { name: 'Написать комментарий' }).fill('   ');
+            await expect(send).toBeDisabled();
+            expect(posts).toEqual([]);
+        });
+    });
 
     test('несуществующая статья — 404', async ({ page }) => {
         await page.goto('/blog/net-takoi-stati-123456');

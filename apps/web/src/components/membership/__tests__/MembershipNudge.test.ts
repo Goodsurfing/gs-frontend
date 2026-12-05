@@ -4,9 +4,15 @@ import { quotaText } from "@/components/offers-map/FreeApplicationsHint";
 
 import { MENU_OPEN_ATTR } from "@/components/layout/header/menuState";
 
-import { NUDGE_DELAY_MS, NUDGE_QUIET_MS, nudgeAllowedOn, nudgeBlocker, nudgeWaitMs } from "../MembershipNudge";
+import { NUDGE_DELAY_MS, NUDGE_QUIET_MS, membershipsKnown, nudgeAllowedOn, nudgeBlocker, nudgeWaitMs } from "../MembershipNudge";
 
 describe("предложение членства (GS-174, вернули 11.11.2026)", () => {
+    it("пока членства не загружены (или запрос не удался) — не показываем: иначе окно видят оплатившие", () => {
+        expect(membershipsKnown({ membershipsLoaded: false })).toBe(false);
+        expect(membershipsKnown({ membershipsLoaded: true })).toBe(true);
+        expect(membershipsKnown({})).toBe(true);
+    });
+
     it("не показываем на страницах членства, оплаты, входа и в админке", () => {
         for (const path of ["/membership", "/en/membership", "/payment", "/payment/success", "/es/payment/fail", "/signin", "/signup", "/admin/users"]) {
             expect(nudgeAllowedOn(path), path).toBe(false);

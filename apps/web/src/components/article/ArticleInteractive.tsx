@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { ShowNext } from "@/components/offer/ShowNext";
 import { useSession } from "@/components/session/SessionProvider";
+import type { Locale } from "@/i18n/config";
+import { countWithWord, type PluralWords } from "@/i18n/plural";
 import { type ArticleComment, type ArticleKind, loadComments, sendComment, toggleLike } from "@/lib/articleActions";
 
 export interface ArticleTexts {
@@ -11,7 +13,9 @@ export interface ArticleTexts {
     loginToComment: string;
     error: string;
     loadError: string;
-    comments: string;
+    /** Язык страницы — для форм числа в «N комментариев» */
+    locale: Locale;
+    comments: PluralWords;
     write: string;
     showNext: string;
     anonymous: string;
@@ -83,6 +87,7 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
     const [page, setPage] = useState(1);
     const [text, setText] = useState("");
     const [toast, setToast] = useState<string | null>(null);
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -103,13 +108,18 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
             setToast(texts.loginToComment);
             return;
         }
-        const value = text;
-        setText("");
+        // Пустой комментарий бэкенд отклоняет (400 «should not be blank») — не отправляем
+        const value = text.trim();
+        if (!value || sending) return;
+        setSending(true);
         const ok = await sendComment(kind, id, value, session.token).catch(() => false);
+        setSending(false);
         if (!ok) {
+            // Текст остаётся в поле — можно отправить ещё раз
             setToast(texts.error);
             return;
         }
+        setText("");
         const first = await loadComments(kind, id, 1, 10, texts.anonymous).catch(() => null);
         if (first) {
             setItems(first.items);
@@ -121,7 +131,7 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
     return (
         <div>
             <Toast text={toast} onClose={() => setToast(null)} />
-            <div className="text-[.875rem] font-bold">{count} {texts.comments}</div>
+            <div className="text-[.875rem] font-bold">{countWithWord(texts.locale, total ?? count, texts.comments)}</div>
             <div>
                 <textarea
                     aria-label={texts.write}
@@ -132,7 +142,9 @@ export function ArticleComments({ kind, id, count, volunteerHref, texts }: {
                 <button
                     type="button"
                     onClick={send}
-                    className="mt-4 cursor-pointer rounded-[10px] border border-primary px-[100px] py-3 text-[16px] leading-[120%] text-primary transition-all duration-300 hover:bg-primary hover:text-white down-lg:w-full down-lg:px-[15px]"
+                    // Гостю кнопка доступна — по нажатию подсказка, что нужно войти
+                    disabled={session.status === "user" && (!text.trim() || sending)}
+                    className="mt-4 cursor-pointer disabled:cursor-default disabled:opacity-70 disabled:hover:bg-transparent disabled:hover:text-primary rounded-[10px] border border-primary px-[100px] py-3 text-[16px] leading-[120%] text-primary transition-all duration-300 hover:bg-primary hover:text-white down-lg:w-full down-lg:px-[15px]"
                 >
                     {texts.write}
                 </button>

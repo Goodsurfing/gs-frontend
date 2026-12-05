@@ -6,6 +6,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { VideoEmbed } from "@/components/video/VideoEmbed";
 import type { Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
+import { pluralWords } from "@/i18n/plural";
 import type { ArticleKind } from "@/lib/articleActions";
 import { calameoEmbed, getArticle } from "@/lib/articleDetail";
 import { mediaUrl } from "@/lib/media";
@@ -106,7 +107,8 @@ export async function ArticlePage({ kind, locale, idOrSlug }: { kind: ArticleKin
                     loginToComment: tNs("Чтобы оставить комментарий, нужно авторизоваться"),
                     error: tNs("Произошла ошибка"),
                     loadError: tNs("Произошла ошибка при подгрузке комментариев"),
-                    comments: t("комментариев"),
+                    locale,
+                    comments: pluralWords(t, "comments"),
                     write: t("Написать комментарий"),
                     showNext: tOffer("personalOffer.Посмотреть следующие"),
                     anonymous: t("Анонимный пользователь"),

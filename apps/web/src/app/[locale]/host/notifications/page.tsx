@@ -10,6 +10,8 @@ import { hostMenu } from "@/lib/cabinetMenus";
 import { HOST_TYPES } from "@/lib/notificationSettings";
 import { digestTestLabels, notificationLabels } from "@/lib/notificationLabels";
 import { routes } from "@/lib/routes";
+import { TestMailNote } from "@/components/layout/TestMailNote";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -29,6 +31,7 @@ export default async function HostNotificationsPage({ params }: Props) {
         <CabinetShell locale={locale} items={hostMenu(locale, t)} need="host" fitContent>
             <main className="w-full">
                 <h2 className="text-[1.625rem] font-normal">{n("title")}</h2>
+                <TestMailNote labels={testMailLabels(t)} className="mt-4" />
                 <NotificationSettings types={HOST_TYPES} labels={labels} digestTest={digestTestLabels(t)} />
             </main>
         </CabinetShell>

@@ -9,6 +9,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { Pagination } from "@/components/list/Pagination";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
+import { pluralWords } from "@/i18n/plural";
 import { ACADEMY_PAGE_SIZE, getCourses } from "@/lib/academy";
 import { listHref, listParams } from "@/lib/listParams";
 import { mediaUrl } from "@/lib/media";
@@ -69,7 +70,8 @@ export default async function AcademyMainPage({ params, searchParams }: Props) {
                             rating={Number(course.averageRating)}
                             author={course.authorName}
                             description={course.description}
-                            labels={{ videos: t("видео"), author: t("Автор"), open: t("Пройти курс") }}
+                            locale={locale}
+                            labels={{ videos: pluralWords(t, "videos"), author: t("Автор"), open: t("Пройти курс") }}
                         />
                     ))}
                     {pages > 1 && (

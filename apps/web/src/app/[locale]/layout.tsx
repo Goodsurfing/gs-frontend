@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
 import { NavigationTrail } from "@/components/layout/NavigationTrail";
+import { SIGNED_IN_HINT_SCRIPT } from "@/components/layout/header/signedInHint";
 import { PwaInstalledGoal } from "@/components/pwa/PwaInstalledGoal";
 import { ReferralCapture } from "@/components/referral/ReferralCapture";
 import { isLocale, LOCALES } from "@/i18n/config";
@@ -70,9 +71,10 @@ export default async function LocaleLayout({
     preload("/web/fonts/Lato-Medium.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
     return (
-        <html lang={locale}>
+        // suppressHydrationWarning — только атрибуты самого <html>: SIGNED_IN_HINT_SCRIPT ставит отметку до гидратации
+        <html lang={locale} suppressHydrationWarning>
             <body>
-                <script dangerouslySetInnerHTML={{ __html: BROKEN_IMAGE_FALLBACK }} />
+                <script dangerouslySetInnerHTML={{ __html: BROKEN_IMAGE_FALLBACK + SIGNED_IN_HINT_SCRIPT }} />
                 {children}
                 <YandexMetrika />
                 <ReferralCapture />

@@ -31,13 +31,19 @@ export const startScene = async (
     browser: Browser,
     feature: string,
     index: number,
-    { session, httpCredentials }: { session?: E2eSession; httpCredentials?: { username: string; password: string; origin: string } } = {},
+    { session, httpCredentials, viewport = VIEWPORT }: {
+        session?: E2eSession;
+        httpCredentials?: { username: string; password: string; origin: string };
+        /** Размер окна: по умолчанию компьютер, для телефона — { width: 390, height: 844 } */
+        viewport?: { width: number; height: number };
+    } = {},
 ): Promise<Scene> => {
     const dir = outputDir(feature);
     const tmp = join(dir, 'scenes', `tmp-${index}`);
     const context = await browser.newContext({
-        viewport: VIEWPORT,
-        recordVideo: { dir: tmp, size: VIEWPORT },
+        viewport,
+        recordVideo: { dir: tmp, size: viewport },
+        ...(viewport.width < 600 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}),
         ignoreHTTPSErrors: true,
         locale: 'ru-RU',
         httpCredentials,
@@ -83,6 +89,10 @@ export const say = async (page: Page, text: string, ms = 3000) => {
                 'color:#fff', 'font:500 20px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
                 'text-align:center', 'box-shadow:0 6px 24px rgba(0,0,0,.25)', 'pointer-events:none',
             ].join(';'));
+            // Телефон: подпись во всю ширину и мельче, иначе узкая колонка в пару слов
+            if (window.innerWidth < 600) {
+                box.style.cssText += ';left:10px;right:10px;transform:none;max-width:none;font-size:16px;padding:10px 14px;bottom:90px';
+            }
             document.body.appendChild(box);
         }
         box.textContent = caption;

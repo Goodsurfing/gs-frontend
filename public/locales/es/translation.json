@@ -115,7 +115,8 @@
                     "news": "Noticias",
                     "about-goodsurfing": "Sobre Goodsurfing",
                     "find-job": "Trabajo remunerado",
-                    "feedback": "Comentarios"
+                    "feedback": "Comentarios",
+                    "delete-account": "Eliminar la cuenta"
                 },
                 "for-organizers": {
                     "title": "Para los organizadores",
@@ -127,8 +128,12 @@
                 "my-page": "Mi página",
                 "profile": "Perfil",
                 "about-me": "Acerca de mí",
+                "edit-profile": "Editar perfil",
                 "host-dashboard": "Panel del anfitrión",
                 "volunteer-dashboard": "Panel del voluntario",
+                "my-applications": "Mis solicitudes",
+                "volunteer-profile": "Perfil de voluntario",
+                "host-profile": "Perfil de anfitrión",
                 "sign-in": "Iniciar sesión",
                 "sign-up": "Unirse",
                 "exit": "Salida",
@@ -160,6 +165,7 @@
             "Рабочий стол": "Panel de host",
             "Предложения": "Vacantes",
             "Заявки": "Aplicaciones",
+            "Избранное": "Favoritos",
             "Сборы": "Recaudaciones",
             "Пожертвования": "Donaciones",
             "Поддержать": "Apoyo",
@@ -174,6 +180,7 @@
             "Роль": "Rol",
             "Пароль": "Contraseña",
             "Приватность": "Privacidad",
+            "Заблокированные": "Bloqueados",
             "Панель управления": "Panel",
             "Навыки": "Habilidades",
             "Подписки": "Suscriptores",
@@ -325,6 +332,10 @@
     "Нельзя загрузить больше 10 файлов": "No se pueden subir más de 10 archivos",
     "Поделиться": "Compartir",
     "комментариев": "comentarios",
+    "comments_one": "comentario",
+    "comments_few": "comentarios",
+    "comments_many": "comentarios",
+    "comments_other": "comentarios",
     "Написать комментарий": "Escribir un comentario",
     "Восстановление пароля": "Recuperación de contraseña",
     "Не удалось отправить сообщение. Попробуйте ещё раз.": "No se pudo enviar el mensaje. Inténtelo de nuevo.",
@@ -605,5 +616,55 @@
             "linkedOk": "Yandex ID vinculado",
             "unlinkedOk": "Yandex ID desvinculado"
         }
+    },
+    "testMail": {
+        "title": "Esta es la versión de prueba.",
+        "text": "El correo no llegará a tu buzón: llegará al bot de Telegram del club.",
+        "note": "El bot reenvía los correos enviados a las direcciones de prueba que te dio para entrar.",
+        "open": "Abrir el bot"
+    },
+    "reviewsV2": {
+        "questions": {
+            "what_did": "¿A qué te dedicaste?",
+            "living": "¿Cómo vivías: alojamiento, comida, horario?",
+            "memorable": "¿Qué es lo que más recuerdas?",
+            "advice": "Un consejo para quienes vayan"
+        },
+        "hints": {
+            "what_did": "Qué trabajo era, cuántas horas al día, qué aprendiste",
+            "living": "Dónde te alojaste, cómo comías, si tenías días libres",
+            "memorable": "Personas, lugares, momentos: lo que contarías a tus amigos",
+            "advice": "Qué llevar, para qué estar preparado"
+        },
+        "upTo": "hasta {{count}} caracteres",
+        "needAnswer": "Responde al menos una pregunta",
+        "tooLong": "La respuesta supera los {{count}} caracteres: acórtala",
+        "assistant": "Ayúdame a responder",
+        "readMore": "Leer completo",
+        "collapse": "Ocultar",
+        "readStory": "Leer la historia completa",
+        "story": {
+            "title": "¡Parece que tienes toda una historia!",
+            "text": "¿Quieres publicarla en la revista de Goodsurfing? Pasaremos el texto y las fotos a un borrador: solo tendrás que revisarlo y enviarlo.",
+            "yes": "Sí, crear borrador",
+            "no": "No, gracias",
+            "creating": "Creando borrador…",
+            "noPhoto": "Una historia necesita al menos una foto, y ni la reseña ni la vacante tienen fotos. Puedes escribir la historia tú mismo en «Mis artículos».",
+            "failed": "No se pudo crear el borrador. Inténtalo más tarde."
+        },
+        "articles": {
+            "moderation": "En moderación",
+            "story": "Historia de una reseña",
+            "storyNote": "Es una historia de tu reseña. La publica un moderador tras revisarla: cuando el texto esté listo, pulsa «Enviar a moderación».",
+            "awaitingNote": "La historia está en moderación: la publicaremos tras la revisión. Aún puedes editar el texto.",
+            "send": "Enviar a moderación",
+            "sent": "La historia se ha enviado a moderación"
+        },
+        "trips_one": "{{count}} viaje",
+        "trips_few": "{{count}} viajes",
+        "trips_many": "{{count}} viajes",
+        "trips_other": "{{count}} viajes",
+        "trip": "Viaje {{year}}",
+        "tripDates": "Viaje {{dates}}"
     }
 }

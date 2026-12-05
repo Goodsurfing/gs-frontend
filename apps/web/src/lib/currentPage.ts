@@ -1,7 +1,14 @@
 import { stripLocale } from "@/i18n/config";
+import { AB_HOME_A_SEGMENT } from "@/lib/abHome";
 
-/** Адрес без языка, query, якоря и хвостового «/» — для сравнения страниц */
-export const normalizePath = (path: string) => stripLocale(path.split(/[?#]/)[0] ?? "").replace(/\/+$/, "") || "/";
+/**
+ * Адрес без языка, query, якоря и хвостового «/» — для сравнения страниц. Внутренний маршрут
+ * варианта A главной (`/ab-home-a`, rewrite в proxy.ts; на сервере его отдаёт usePathname) — это главная.
+ */
+export const normalizePath = (path: string) => {
+    const plain = stripLocale(path.split(/[?#]/)[0] ?? "").replace(/\/+$/, "") || "/";
+    return plain === `/${AB_HOME_A_SEGMENT}` ? "/" : plain;
+};
 
 /**
  * Ведёт ли внутренняя ссылка `href` на открытую страницу. Язык не учитывается:

@@ -128,7 +128,7 @@
         "Нажимая эту кнопку вы удаляете ваш аккаунт со всей заполненной вами информацией": "Al hacer clic en este botón, eliminas tu cuenta junto con toda la información ingresada. No se puede recuperar. Solo es posible registrarse nuevamente.",
         "Ошибка при удалении профиля": "Error al eliminar el perfil",
         "Ошибка при изменении статуса активности профиля": "Error al cambiar el estado de actividad del perfil",
-        "Ваш аккаунт был заблокирован администратором. Обратитесь в службу поддержки": "Su cuenta ha sido bloqueada por un administrador. Póngase en contacto con el servicio поддержки",
+        "Ваш аккаунт был заблокирован администратором. Обратитесь в службу поддержки": "Su cuenta ha sido bloqueada por un administrador. Póngase en contacto con el servicio de soporte",
         "Вы уверены, что хотите удалить аккаунт? Это действие нельзя отменить.": "¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.",
         "Удалить": "Borrar",
         "Отмена": "Cancelar",
@@ -146,6 +146,7 @@
         "Произошла ошибка": "Ocurrió un error",
         "Произошла ошибка или пользователь не зарегистрирован как волонтёр": "Ocurrió un error o el usuario no está registrado como voluntario",
         "Редактировать": "Editar",
+        "Редактировать профиль": "Editar perfil",
         "Написать": "Escribir",
         "О себе": "Sobre mí",
         "Дополнительная информация": "Información adicional",
@@ -232,6 +233,11 @@
         "sumFood": "comida",
         "sumHousing": "alojamiento",
         "sumPaidTravel": "viaje pagado",
-        "sumPassed": "incluidas pasadas"
+        "sumPassed": "incluidas pasadas",
+        "sendNow": "Enviar la selección ahora",
+        "sendNowHint": "Solo en la versión de prueba: el correo llega enseguida, sin esperar a las 10 de la mañana.",
+        "sendNowSending": "Enviando…",
+        "sendNowSent": "Correo enviado: {{count}} oportunidades en la selección. Revisa tu correo.",
+        "sendNowNone": "Ahora nada coincide con esta suscripción: no se envió el correo."
     }
 }

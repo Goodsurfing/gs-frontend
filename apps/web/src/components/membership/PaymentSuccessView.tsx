@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { reachGoalOnce } from "@/components/analytics/YandexMetrika";
+import { reachMembershipPaid } from "@/components/analytics/YandexMetrika";
 import { useSession } from "@/components/session/SessionProvider";
 import { Loading } from "@/components/ui/Loading";
 import { browserApi } from "@/lib/browserApi";
+import type { TestMailLabels } from "@/lib/testMail";
 
 import { DuoPanel } from "./DuoPanel";
 import type { DuoLabels } from "./duo";
@@ -60,7 +61,7 @@ export function PaymentSuccessView({ paymentId, signInHref, failHref, membership
     /** Страница оплаты (/payment) — «Попробовать ещё раз» с тем же тарифом */
     paymentHref: string;
     /** «На двоих»: после оплаты сразу показать ссылку для второго участника */
-    duo: { inviteBase: string; labels: DuoLabels };
+    duo: { inviteBase: string; labels: DuoLabels; mailNote?: TestMailLabels | null };
     labels: SuccessLabels;
 }) {
     const session = useSession();
@@ -103,7 +104,7 @@ export function PaymentSuccessView({ paymentId, signInHref, failHref, membership
                 window.location.replace(tariff ? `${failHref}&tariff=${encodeURIComponent(tariff)}` : failHref);
                 return;
             }
-            if (paymentId && paid?.status === "SUCCESS") reachGoalOnce("membership_paid", paymentId);
+            if (paymentId && paid?.status === "SUCCESS") reachMembershipPaid(paymentId);
             if (!paymentId || paid?.status === "SUCCESS") return;
             if (Date.now() - started >= POLL_TIMEOUT_MS) {
                 setTimedOut(true);
@@ -164,7 +165,7 @@ export function PaymentSuccessView({ paymentId, signInHref, failHref, membership
                     {texts.title} <span className="text-[#1976d2]">{name}</span>{kind === "international" ? "!" : ","}
                 </h1>
                 <p className="mb-8 text-[1.5rem] text-[#333]">{texts.subtitle}</p>
-                {tariffCode === "volunteer_duo" && <DuoPanel inviteBase={duo.inviteBase} labels={duo.labels} className="mb-8" />}
+                {tariffCode === "volunteer_duo" && <DuoPanel inviteBase={duo.inviteBase} labels={duo.labels} mailNote={duo.mailNote} className="mb-8" />}
                 <div className="mb-8 [&_p]:mb-4 [&_p]:text-[1.125rem] [&_p]:leading-7 [&_p]:text-[#666]">
                     {kind === "international"
                         ? <p>{labels.international}</p>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { OfferShare } from "@/components/offer/OfferShare";
+import { Avatar } from "@/components/ui/Avatar";
 import { cleanHtml } from "@/lib/html";
 import type { ArticleKind } from "@/lib/articleActions";
 
@@ -47,8 +48,8 @@ export function ArticleDetail({ kind, id, breadcrumbs, title, author, date, tags
                     <div className="flex flex-wrap items-center gap-x-[30px] gap-y-2.5">
                         {author && (
                             <a href={author.href} className="flex items-center gap-2">
-                                {/* eslint-disable-next-line @next/next/no-img-element -- аватар */}
-                                <img loading="lazy" decoding="async" src={author.avatar} alt="auhtor avatar" className="h-[22px] w-[22px] rounded-full object-cover" />
+                                {/* Без фото профиля — буква имени, как в отзывах и комментариях (пустой src давал битую картинку) */}
+                                <Avatar src={author.avatar} name={author.name} size={22} loading="lazy" />
                                 <span className="text-[0.875rem] text-primary">{author.name}</span>
                             </a>
                         )}
@@ -62,7 +63,7 @@ export function ArticleDetail({ kind, id, breadcrumbs, title, author, date, tags
                 <div className="mt-10">
                     {html !== null && (
                         <div
-                            className={`${media ? "mb-[30px]" : ""} [&_a]:text-primary [&_a]:no-underline [&_a:hover]:underline [&_img]:max-w-full [&_img]:py-[15px] [&_ol]:list-decimal [&_ol]:pt-2.5 [&_ol]:pl-[30px] [&_p]:mt-[15px] [&_ul]:list-disc [&_ul]:pt-2.5 [&_ul]:pl-[30px]`}
+                            className={`${media ? "mb-[30px]" : ""} [&_a]:text-primary [&_a]:no-underline [&_a:hover]:underline [&_img]:max-w-full [&_img]:py-[15px] [&_ol]:list-decimal [&_ol]:pt-2.5 [&_ol]:pl-[30px] [&_p]:mt-[15px] [&_h1]:mt-[30px] [&_h1]:text-[1.5em] [&_h1]:font-bold [&_h2]:mt-[30px] [&_h2]:text-[1.25em] [&_h2]:leading-[130%] [&_h2]:font-bold [&_h3]:mt-[25px] [&_h3]:text-[1.1em] [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pt-2.5 [&_ul]:pl-[30px]`}
                              
                             dangerouslySetInnerHTML={{ __html: cleanHtml(html) }}
                         />
