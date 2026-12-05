@@ -26,6 +26,50 @@ const timeOf = (chat: Chat) => (chat.lastMessage?.createdAt ? new Date(chat.last
 /** Сначала чаты с самым свежим сообщением; без сообщений — по номеру чата */
 export const sortChats = (chats: Chat[]): Chat[] => [...chats].sort((a, b) => timeOf(b) - timeOf(a));
 
+/**
+ * Все страницы списка чатов (API отдаёт по pageSize). null — первая страница не
+ * пришла (ошибка); сбой на следующих — берём, что успели. Результат — без
+ * повторов и от свежих к старым: у организатора с сотнями переписок новая
+ * заявка может прийти на любой странице (обращение 09.11.2026).
+ */
+export async function fetchAllChats(fetchPage: (page: number) => Promise<Chat[] | null>, pageSize: number, maxPages: number): Promise<Chat[] | null> {
+    const all: Chat[] = [];
+    for (let page = 1; page <= maxPages; page += 1) {
+        const items = await fetchPage(page);
+        if (!items) {
+            if (page === 1) return null;
+            break;
+        }
+        all.push(...items);
+        if (items.length < pageSize) break;
+    }
+    // Пока грузятся страницы, свежая переписка переезжает наверх и страницы сдвигаются — одна и та же может прийти дважды
+    return sortChats(uniqueChats(all));
+}
+
+/** Без повторов по номеру чата, первая встреча остаётся */
+export function uniqueChats(chats: Chat[]): Chat[] {
+    const seen = new Set<number>();
+    return chats.filter((chat) => {
+        if (chat.id === undefined) return true;
+        if (seen.has(chat.id)) return false;
+        seen.add(chat.id);
+        return true;
+    });
+}
+
+/**
+ * Событие Mercure не поправить точечно — нужен свежий список: переписки нет в
+ * списке (новая заявка или первое сообщение) или в ней пришла заявка (сводка в
+ * списке — вакансия, даты, статус — берётся с сервера).
+ */
+export function needsListReload(chats: Chat[], message: ChatMessage): boolean {
+    const chatId = Number(idFromIri(message.chat));
+    if (!chatId) return false;
+    const chat = chats.find((item) => item.id === chatId);
+    return !chat || !chat.lastMessage || !!message.applicationForm;
+}
+
 /** Статусы заявок, поставленные в браузере (решение организатора), поверх списка с сервера */
 export const withApplicationStatuses = (chats: Chat[], statuses: ReadonlyMap<number, ApplicationStatus>): Chat[] =>
     statuses.size === 0
