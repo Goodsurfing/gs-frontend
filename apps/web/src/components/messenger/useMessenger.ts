@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { API_URL, browserApi } from "@/lib/browserApi";
-import { type ApplicationStatus, applyIncomingMessage, type Chat, type ChatMessage, idFromIri, mergeMessages, sortChats, withApplicationStatuses } from "@/lib/messenger";
+import { type ApplicationStatus, applyIncomingMessage, type Chat, type ChatMessage, fetchAllChats, idFromIri, mergeMessages, needsListReload, sortChats, withApplicationStatuses } from "@/lib/messenger";
 import { storageGet } from "@/lib/safeStorage";
 
 /** Токен Mercure старого SPA (localStorage, JSON-строкой); без него — опрос сервера */
@@ -83,32 +83,31 @@ export function useChatList(token: string | undefined, enabled: boolean, locale 
     const seq = useRef(0);
     const localStatuses = useRef(new Map<number, { status: ApplicationStatus; seq: number }>());
 
+    // Перезагрузки могут идти внахлёст (событие Mercure, опрос, смена поиска) — список ставит только последняя
+    const lastReload = useRef(0);
+
     const reload = useCallback(async () => {
         if (!enabled) return;
         const startedAt = ++seq.current;
-        const all: Chat[] = [];
-        let ok = true;
-        for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
+        lastReload.current = startedAt;
+        const all = await fetchAllChats(async (page) => {
             const params: Record<string, string | number> = { page, itemsPerPage: LIST_PAGE };
             if (query) params.search = query;
             if (locale !== "ru") params.lang = locale;
             const result = await browserApi(token)
                 .GET("/api/v1/personal/chats", { params: { query: params as never } })
                 .catch(() => null);
-            if (!Array.isArray(result?.data)) {
-                ok = page > 1;
-                break;
-            }
-            all.push(...result.data);
-            if (result.data.length < LIST_PAGE) break;
-        }
+            return Array.isArray(result?.data) ? (result.data as Chat[]) : null;
+        }, LIST_PAGE, LIST_MAX_PAGES);
+        const ok = all !== null;
+        if (lastReload.current !== startedAt) return;
         if (ok) {
             const newer = new Map<number, ApplicationStatus>();
             for (const [chatId, local] of localStatuses.current) {
                 if (local.seq > startedAt) newer.set(chatId, local.status);
                 else localStatuses.current.delete(chatId);
             }
-            setChats(sortChats(withApplicationStatuses(all, newer)));
+            setChats(withApplicationStatuses(all, newer));
         }
         setFailed(!ok);
         setLoaded(true);
@@ -120,9 +119,24 @@ export function useChatList(token: string | undefined, enabled: boolean, locale 
         void reload();
     }, [reload]);
 
+    // Загруженный список — чтобы на событие Mercure решить, хватит ли точечной правки
+    const chatsRef = useRef<Chat[]>([]);
+    useEffect(() => {
+        chatsRef.current = chats;
+    }, [chats]);
+
+    /**
+     * Новое сообщение из Mercure. Новая заявка — это новая переписка, которой в
+     * списке ещё нет: раньше событие о ней пропускалось, значок в шапке загорался,
+     * а в списке до перезагрузки страницы ничего не появлялось (обращение организатора 09.11.2026).
+     */
     const applyMessage = useCallback((message: ChatMessage) => {
+        if (needsListReload(chatsRef.current, message)) {
+            void reload();
+            return;
+        }
         setChats((current) => sortChats(applyIncomingMessage(current, message)));
-    }, []);
+    }, [reload]);
 
     /** Открытый чат прочитан — счётчик непрочитанных в списке сбрасывается */
     const markRead = useCallback((chatId: number) => {
