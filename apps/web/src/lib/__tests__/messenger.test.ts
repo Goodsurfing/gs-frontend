@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-    applyIncomingMessage, type Chat, chatInTab, companionTarget, formatDateRange, formatDayLabel, formatListTime, formatMessageDate, idFromIri, isImageAttachment, linkify,
-    mergeMessages, readByOthers, sameGroup, setArrival, setDeparture, sortChats, statusChip, withApplicationStatuses,
+    applyIncomingMessage, type Chat, chatInTab, companionTarget, fetchAllChats, formatDateRange, formatDayLabel, formatListTime, formatMessageDate, idFromIri, isImageAttachment, linkify,
+    mergeMessages, needsListReload, readByOthers, sameGroup, setArrival, setDeparture, sortChats, statusChip, uniqueChats, withApplicationStatuses,
 } from "../messenger";
 
 const chat = (id: number, createdAt?: string, unread = 0): Chat => ({
@@ -176,5 +176,49 @@ describe("withApplicationStatuses", () => {
     it("без локальных решений список не копируется", () => {
         const list = [withApp(1, "new")];
         expect(withApplicationStatuses(list, new Map())).toBe(list);
+    });
+});
+
+describe("организатор с сотнями переписок (обращение 09.11.2026)", () => {
+    const at = (minutes: number) => new Date(Date.UTC(2026, 10, 1) + minutes * 60_000).toISOString();
+    // 150 старых переписок и новая заявка: сервер отдаёт её на второй странице (как до сортировки на бэкенде)
+    const incoming = (id: number): Chat => ({ ...chat(id, at(10_000)), countUnreadMessages: 1, application: { status: "new" } as Chat["application"] });
+    const old = Array.from({ length: 150 }, (_, index) => chat(index + 1, at(index)));
+    const pages = (list: Chat[], size: number) => async (page: number) => list.slice((page - 1) * size, page * size);
+
+    it("грузит все страницы, новая заявка — первой, во «Ждут ответа» и «Непрочитанных»", async () => {
+        const all = await fetchAllChats(pages([...old, incoming(500)], 100), 100, 20);
+        expect(all).toHaveLength(151);
+        expect(all?.[0]?.id).toBe(500);
+        expect(chatInTab(all![0]!, "awaiting", "host")).toBe(true);
+        expect(chatInTab(all![0]!, "unread", "host")).toBe(true);
+    });
+
+    it("сдвиг страниц во время загрузки не даёт повторов", async () => {
+        // Пока грузилась первая страница, чат 100 получил сообщение и переехал наверх: на второй он придёт снова
+        const first = old.slice(0, 100);
+        const second = [old[99]!, ...old.slice(100)];
+        const all = await fetchAllChats(async (page) => (page === 1 ? first : page === 2 ? second : []), 100, 20);
+        expect(all).toHaveLength(150);
+        expect(new Set(all?.map((item) => item.id)).size).toBe(150);
+    });
+
+    it("сбой первой страницы — null, следующих — что успели", async () => {
+        expect(await fetchAllChats(async () => null, 100, 20)).toBeNull();
+        const partial = await fetchAllChats(async (page) => (page === 1 ? old.slice(0, 100) : null), 100, 20);
+        expect(partial).toHaveLength(100);
+    });
+
+    it("uniqueChats оставляет первую встречу", () => {
+        expect(uniqueChats([chat(1, at(2)), chat(2), chat(1, at(1))]).map((item) => [item.id, item.lastMessage?.createdAt])).toEqual([[1, at(2)], [2, undefined]]);
+    });
+
+    it("событие о переписке, которой нет в списке, или с заявкой — повод перезагрузить список", () => {
+        const list = [chat(1, at(1)), chat(2)];
+        expect(needsListReload(list, { id: 1, chat: "/api/v1/chats/77" })).toBe(true);
+        expect(needsListReload(list, { id: 1, chat: "/api/v1/chats/2" })).toBe(true);
+        expect(needsListReload(list, { id: 1, chat: "/api/v1/chats/1", applicationForm: "/api/v1/applications/5" })).toBe(true);
+        expect(needsListReload(list, { id: 1, chat: "/api/v1/chats/1", text: "привет" })).toBe(false);
+        expect(needsListReload(list, { id: 1 })).toBe(false);
     });
 });
