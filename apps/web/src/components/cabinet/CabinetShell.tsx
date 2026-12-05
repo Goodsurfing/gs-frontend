@@ -13,6 +13,7 @@ import { vkEmailPromptLabels } from "@/lib/emailChangeLabels";
 import { getHeaderBanner } from "@/lib/marketingBanner";
 import { iosInstallHintLabels } from "@/lib/pwaLabels";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 import { type CabinetMenuItem, CabinetFrame } from "./CabinetFrame";
 import { RequireUser } from "./RequireUser";
@@ -41,7 +42,7 @@ export async function CabinetShell({ locale, items, need, fitContent, children }
                 <Header locale={locale} t={t} tProfile={tProfile} banner={banner} variant="static" />
                 <CabinetFrame items={items} labels={{ toggle: t("main.welcome.header.menu") }} fitContent={fitContent}>
                     {/* Вошёл через VK без почты — просим указать (письма об ответах до него не доходят) */}
-                    <VkEmailPrompt signInHref={routes.signIn(locale)} labels={vkEmailPromptLabels(t)} />
+                    <VkEmailPrompt signInHref={routes.signIn(locale)} labels={vkEmailPromptLabels(t)} mailNote={testMailLabels(t)} />
                     {/* Safari на iPhone: установить сайт на экран «Домой» — иначе нет уведомлений */}
                     <IosInstallHint appHref={routes.app(locale)} labels={iosInstallHintLabels(tPwa)} className="mb-5" />
                     {children}

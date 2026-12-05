@@ -7,7 +7,7 @@ const MENU = ['Панель управления', 'Навыки', 'Отзывы
 const APPLICATIONS = {
     data: [
         { id: 9001, chatId: 77, startDate: '01.12.2026', endDate: '15.12.2026', isHasReview: false, status: 'new', volunteer: {}, vacancy: { id: 101, title: 'E2E: новая заявка', address: 'Москва', status: 'active', categories: [], image: null, organization: { id: 'o1', name: 'E2E: Хутор Озёрный' } } },
-        { id: 9002, chatId: 78, startDate: '', endDate: '', isHasReview: false, status: 'accepted', volunteer: {}, vacancy: { id: 102, title: 'E2E: принятая заявка', address: 'Казань', status: 'active', categories: [], image: null, organization: { id: 'o2', name: 'E2E: Школа Волна' } } },
+        { id: 9002, chatId: 78, startDate: '01.06.2025', endDate: '20.06.2025', isHasReview: false, status: 'accepted', volunteer: {}, vacancy: { id: 102, title: 'E2E: принятая заявка', address: 'Казань', status: 'active', categories: [], image: null, organization: { id: 'o2', name: 'E2E: Школа Волна' } } },
         { id: 9003, chatId: 0, startDate: '', endDate: '', isHasReview: true, status: 'canceled', volunteer: {}, vacancy: { id: 103, title: 'E2E: отклонённая заявка', address: '', status: 'active', categories: [], image: null, organization: { id: 'o3', name: 'E2E: Музей' } } },
     ],
     pagination: { total: 3, page: 1, limit: 10 },
@@ -54,7 +54,8 @@ test.describe('Новый фронт: кабинет волонтёра', () => 
         await expect(reminder.getByText('E2E: эко-ферма')).toBeVisible();
         await expect(reminder.getByText('Отъезд: 25.10.2026')).toBeVisible();
         await expect(reminder.getByText('E2E: чужая сторона')).toHaveCount(0);
-        await expect(reminder.getByRole('link', { name: 'Оценить' })).toHaveAttribute('href', '/volunteer/review?vacancy=101');
+        // Отзыв — на каждую поездку: ссылка ведёт на отзыв об этой поездке (заявке)
+        await expect(reminder.getByRole('link', { name: 'Оценить' })).toHaveAttribute('href', '/volunteer/review?vacancy=101&application=1');
 
         await reminder.getByRole('button', { name: 'Скрыть' }).click();
         await expect(reminder).toHaveCount(0);
@@ -169,17 +170,20 @@ test.describe('Новый фронт: кабинет волонтёра', () => 
         await cards.filter({ hasText: 'E2E: принятая заявка' }).getByRole('button', { name: 'Написать отзыв' }).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('heading', { name: 'Оставьте отзыв' })).toBeVisible();
-        await expect(dialog.getByText('E2E: принятая заявка')).toBeVisible();
+        // Под заголовком — о какой поездке отзыв: вакансия и даты
+        await expect(dialog).toHaveAccessibleDescription('E2E: принятая заявка · Поездка 01.06.2025 – 20.06.2025');
+        await expect(dialog.getByText('E2E: принятая заявка', { exact: true })).toBeVisible();
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await expect(send).toBeDisabled();
         await expect(dialog.getByText('Поставьте оценку, чтобы оставить отзыв')).toBeVisible();
         await dialog.getByRole('radio', { name: '4' }).click();
-        // Текст необязателен: одной оценки достаточно
+        // Отзывы v2: одной оценки мало — нужен ответ хотя бы на один вопрос
+        await expect(send).toBeDisabled();
+        await dialog.getByLabel('Совет тем, кто поедет').fill('Отличная поездка');
         await expect(send).toBeEnabled();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличная поездка');
         await send.click();
         await expect(dialog.getByText('Ваш отзыв был отправлен')).toBeVisible();
-        expect(review).toMatchObject({ vacancyId: 102, rating: 4, description: 'Отличная поездка' });
+        expect(review).toMatchObject({ vacancyId: 102, rating: 4, answers: { advice: 'Отличная поездка' } });
         await dialog.getByRole('button', { name: 'Закрыть' }).click();
         await expect(page.getByRole('dialog')).toHaveCount(0);
     });

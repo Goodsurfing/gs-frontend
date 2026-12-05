@@ -8,6 +8,7 @@ import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { authMetadata } from "@/lib/authPages";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -32,6 +33,7 @@ export default async function ResetPasswordPage({ params }: Props) {
                         sentAfter: t("login.было отправлено письмо со ссылкой для восстановления пароля."),
                         spam: t("login.Если вы не видите письмо, проверьте, не попало ли оно в папку «Спам»."),
                         error: t("login.Произошла ошибка"),
+                        mailNote: testMailLabels(t),
                     }}
                 />
             </div>

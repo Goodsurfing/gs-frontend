@@ -10,6 +10,7 @@ import { OfferOrganization } from "@/components/offer/OfferOrganization";
 import { OfferParticipants } from "@/components/offer/OfferParticipants";
 import { OfferPhotoStack } from "@/components/offer/OfferPhotoStack";
 import { OfferReviews } from "@/components/offer/OfferReviews";
+import { reviewAnswersFieldsLabels, reviewBodyLabels, reviewTripLabels, reviewFormErrors, storyDialogLabels } from "@/lib/reviewV2Labels";
 import { ReportProvider } from "@/components/report/ReportContext";
 import {
     OfferDescription, OfferExtraConditions, OfferFinishing, OfferLanguages, OfferPayment, OfferTerms,
@@ -366,6 +367,8 @@ function OfferBody({ locale, offer, participants, reviews, banner, svgs, badges,
                     offerId={offer.id}
                     initial={reviews}
                     volunteerHref={volunteerHref}
+                    storyHref={routes.blogArticle(locale, "{slug}")}
+                    storyEditHref={routes.volunteerArticleEdit(locale, "{id}")}
                     labels={{
                         title: p("Отзывы"),
                         empty: tOffer("На данный момент отзывов нет"),
@@ -377,12 +380,16 @@ function OfferBody({ locale, offer, participants, reviews, banner, svgs, badges,
                         showNext: p("Посмотреть следующие"),
                         anonymous: t("Анонимный пользователь"),
                         write: p("Написать отзыв"),
-                        placeholder: p("Ваш отзыв"),
                         rating: p("Отзывы"),
                         addPhoto: t("Добавить фото"),
                         removePhoto: t("Удалить"),
                         tooMany: t("Нельзя загрузить больше 10 файлов"),
                         gallery: galleryLabels,
+                        answers: reviewAnswersFieldsLabels(t),
+                        ...reviewFormErrors(t),
+                        body: reviewBodyLabels(t),
+                        story: storyDialogLabels(t),
+                        ...reviewTripLabels(t),
                     }}
                 />
                 {description && (

@@ -5,7 +5,7 @@ import { enableNewFrontend } from '../support/newFrontend';
 const PENDING = [
     { id: 101, name: 'E2E: проект без отзыва', address: 'Москва', applicationStatus: 'accepted', categories: [], image: null },
 ];
-const MINE = { data: [{ id: 'm1', created: '01.10.2026', description: 'E2E: мой отзыв о проекте', images: [], rating: 5, vacancy: { id: 102, name: 'E2E: проект с отзывом', image: null } }], pagination: { total: 1, page: 1, limit: 20 } };
+const MINE = { data: [{ id: 'm1', created: '01.10.2026', description: 'E2E: мой отзыв о проекте\n\nБерите сапоги', answers: [{ key: 'what_did', text: 'E2E: мой отзыв о проекте' }, { key: 'advice', text: 'Берите сапоги' }], images: [], rating: 5, vacancy: { id: 102, name: 'E2E: проект с отзывом', image: null } }], pagination: { total: 1, page: 1, limit: 20 } };
 const ABOUT_ME = { data: [{ id: 'a1', created: '', description: 'E2E: отзыв о волонтёре', images: [], rating: 4, author: { id: 'u1', firstName: 'Анна', lastName: 'Петрова', city: 'Казань', country: 'Россия', image: null, isDelete: false } }], pagination: { total: 1, page: 1, limit: 20 } };
 
 /** Справочник навыков: «Фотография» есть всегда, навыков немного — тест не зависит от справочника стейджа */
@@ -62,6 +62,11 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const aboutMe = page.getByRole('region', { name: 'Отзывы о вас' });
         await expect(offers.getByText('Проекты, которые вы недавно посещали')).toBeVisible();
         await expect(offers.getByText('E2E: мой отзыв о проекте')).toBeVisible();
+        // Свой отзыв — ответы с заголовками вопросов, как на странице вакансии
+        await offers.getByRole('button', { name: 'Читать полностью' }).click();
+        await expect(offers.getByRole('heading', { name: 'Чем вы занимались?' })).toBeVisible();
+        await expect(offers.getByRole('heading', { name: 'Совет тем, кто поедет' })).toBeVisible();
+        await expect(offers.getByText('Берите сапоги')).toBeVisible();
         await expect(aboutMe.getByText('E2E: отзыв о волонтёре')).toBeVisible();
         await expect(aboutMe.getByText('Анна Петрова')).toBeVisible();
 
@@ -72,10 +77,13 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await expect(send).toBeDisabled();
         await dialog.getByRole('radio', { name: '5' }).click();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличный проект');
+        // Отзывы v2: без ответа ни на один вопрос отправить нельзя
+        await expect(dialog.getByText('Ответьте хотя бы на один вопрос')).toBeVisible();
+        await expect(send).toBeDisabled();
+        await dialog.getByLabel('Чем вы занимались?').fill('Отличный проект');
         await send.click();
         await expect(dialog.getByText('Ваш отзыв был отправлен')).toBeVisible();
-        expect(reviews[0]).toMatchObject({ vacancyId: 101, rating: 5, description: 'Отличный проект', imageIds: [] });
+        expect(reviews[0]).toMatchObject({ vacancyId: 101, rating: 5, answers: { what_did: 'Отличный проект' }, imageIds: [] });
     });
 
     test('отзывы: звезда из письма «Как всё прошло?» открывает окно с оценкой', async ({ page }) => {
@@ -111,7 +119,7 @@ test.describe('Новый фронт: кабинет волонтёра (отз�
         const dialog = page.getByRole('dialog');
         const send = dialog.getByRole('button', { name: 'Оставить отзыв' });
         await dialog.getByRole('radio', { name: '5' }).click();
-        await dialog.getByLabel('Напишите ваш отзыв').fill('Отличный проект');
+        await dialog.getByLabel('Чем вы занимались?').fill('Отличный проект');
         await expect(send).toBeEnabled();
 
         const file = dialog.locator('input[type=file]');

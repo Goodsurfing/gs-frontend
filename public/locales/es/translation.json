@@ -538,7 +538,7 @@
         "hints": {
             "new_application": "Al momento: quién, a qué oportunidad, fechas y el inicio del mensaje",
             "new_message": "A los 10 minutos si no lo has leído; como mucho una vez por hora por conversación",
-            "unanswered_reminder": "A los 3 y 7 días de la solicitud",
+            "unanswered_reminder": "3 y 7 días después de la solicitud, y los lunes un resumen de todas las solicitudes sin respuesta",
             "news": "Correos con noticias del proyecto",
             "host_reply": "A los 10 minutos si no lo has leído; como mucho una vez por hora por conversación",
             "application_status": "Al momento, cuando aceptan o rechazan tu solicitud"
@@ -552,7 +552,18 @@
         "banner": "Recibe solicitudes en Telegram: responderás antes",
         "bannerButton": "Conectar",
         "bannerClose": "Ocultar",
-        "introVolunteer": "Elige de qué y dónde quieres que te avisemos. En Telegram verás al momento la respuesta del anfitrión y podrás acordar el viaje rápido."
+        "introVolunteer": "Elige de qué y dónde quieres que te avisemos. En Telegram verás al momento la respuesta del anfitrión y podrás acordar el viaje rápido.",
+        "digestTest": {
+            "title": "Resumen de solicitudes (versión de prueba)",
+            "hint": "Cada lunes a las 10:00 llega un resumen de las solicitudes sin respuesta. Aquí puedes recibirlo ahora mismo: incluirá tus solicitudes sin respuesta de cualquier antigüedad.",
+            "button": "Enviar el resumen ahora",
+            "sending": "Enviando…",
+            "none": "No hay solicitudes sin respuesta: no se envía el resumen. Lo mismo pasará el lunes.",
+            "sent": "Correo enviado: {count} solicitudes en el resumen.",
+            "telegram": "Una versión corta se envió a Telegram.",
+            "off": "El correo y Telegram para los recordatorios de solicitudes están desactivados en la tabla de arriba: el resumen no se envió.",
+            "error": "No se pudo enviar, inténtalo de nuevo"
+        }
     },
     "checkoutFeedback": {
         "title": "¿Qué te impidió pagar?",
@@ -605,5 +616,55 @@
             "linkedOk": "Yandex ID vinculado",
             "unlinkedOk": "Yandex ID desvinculado"
         }
+    },
+    "testMail": {
+        "title": "Esta es la versión de prueba.",
+        "text": "El correo no llegará a tu buzón: llegará al bot de Telegram del club.",
+        "note": "El bot reenvía los correos enviados a las direcciones de prueba que te dio para entrar.",
+        "open": "Abrir el bot"
+    },
+    "reviewsV2": {
+        "questions": {
+            "what_did": "¿A qué te dedicaste?",
+            "living": "¿Cómo vivías: alojamiento, comida, horario?",
+            "memorable": "¿Qué es lo que más recuerdas?",
+            "advice": "Un consejo para quienes vayan"
+        },
+        "hints": {
+            "what_did": "Qué trabajo era, cuántas horas al día, qué aprendiste",
+            "living": "Dónde te alojaste, cómo comías, si tenías días libres",
+            "memorable": "Personas, lugares, momentos: lo que contarías a tus amigos",
+            "advice": "Qué llevar, para qué estar preparado"
+        },
+        "upTo": "hasta {{count}} caracteres",
+        "needAnswer": "Responde al menos una pregunta",
+        "tooLong": "La respuesta supera los {{count}} caracteres: acórtala",
+        "assistant": "Ayúdame a responder",
+        "readMore": "Leer completo",
+        "collapse": "Ocultar",
+        "readStory": "Leer la historia completa",
+        "story": {
+            "title": "¡Parece que tienes toda una historia!",
+            "text": "¿Quieres publicarla en la revista de Goodsurfing? Pasaremos el texto y las fotos a un borrador: solo tendrás que revisarlo y enviarlo.",
+            "yes": "Sí, crear borrador",
+            "no": "No, gracias",
+            "creating": "Creando borrador…",
+            "noPhoto": "Una historia necesita al menos una foto, y ni la reseña ni la vacante tienen fotos. Puedes escribir la historia tú mismo en «Mis artículos».",
+            "failed": "No se pudo crear el borrador. Inténtalo más tarde."
+        },
+        "articles": {
+            "moderation": "En moderación",
+            "story": "Historia de una reseña",
+            "storyNote": "Es una historia de tu reseña. La publica un moderador tras revisarla: cuando el texto esté listo, pulsa «Enviar a moderación».",
+            "awaitingNote": "La historia está en moderación: la publicaremos tras la revisión. Aún puedes editar el texto.",
+            "send": "Enviar a moderación",
+            "sent": "La historia se ha enviado a moderación"
+        },
+        "trips_one": "{{count}} viaje",
+        "trips_few": "{{count}} viajes",
+        "trips_many": "{{count}} viajes",
+        "trips_other": "{{count}} viajes",
+        "trip": "Viaje {{year}}",
+        "tripDates": "Viaje {{dates}}"
     }
 }

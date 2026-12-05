@@ -4,9 +4,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useState } from "react";
 
 import { blueButton, TextField } from "@/components/form/fields";
+import { TestMailNote } from "@/components/layout/TestMailNote";
 import { useSession } from "@/components/session/SessionProvider";
 import { browserApi } from "@/lib/browserApi";
 import { emailChangeErrorText, type EmailChangeErrorCode } from "@/lib/emailChange";
+import type { TestMailLabels } from "@/lib/testMail";
 
 export interface EmailChangeLabels {
     change: string;
@@ -32,7 +34,12 @@ type State = { email: string; hasPassword: boolean; pending: { newEmail: string;
  * почта меняется только после перехода по ней; на старый адрес приходит ссылка отмены.
  * Не <form>: кнопка живёт внутри формы профиля, вложенные формы недопустимы.
  */
-export function EmailChangeButton({ signInHref, labels }: { signInHref: string; labels: EmailChangeLabels }) {
+export function EmailChangeButton({ signInHref, labels, mailNote }: {
+    signInHref: string;
+    labels: EmailChangeLabels;
+    /** Подсказка «письмо придёт в бот клуба» — только на стейдже (testMailLabels), иначе null */
+    mailNote?: TestMailLabels | null;
+}) {
     const session = useSession();
     const [state, setState] = useState<State | null>(null);
     const [open, setOpen] = useState(false);
@@ -92,6 +99,7 @@ export function EmailChangeButton({ signInHref, labels }: { signInHref: string; 
                     {labels.pending.replace("{{email}}", state.pending.newEmail).replace("{{date}}", state.pending.expiresAt)}
                 </p>
             )}
+            {state.pending && <TestMailNote labels={mailNote} className="mt-1" />}
             <Dialog.Root open={open} onOpenChange={setOpen}>
                 <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 z-[999] flex animate-fade-in items-center justify-center overflow-y-auto bg-black/50 p-4">
@@ -100,6 +108,7 @@ export function EmailChangeButton({ signInHref, labels }: { signInHref: string; 
                             {sentTo ? (
                                 <>
                                     <p className="text-[15px] leading-[140%]" role="status">{labels.sent.replace("{{email}}", sentTo)}</p>
+                                    <TestMailNote labels={mailNote} />
                                     <button type="button" onClick={() => setOpen(false)} className={blueButton}>{labels.close}</button>
                                 </>
                             ) : (

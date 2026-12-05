@@ -14,7 +14,8 @@ import type { Locale } from "@/i18n/config";
 import { applicationsListQuery, type ApplicationTab, VOLUNTEER_APPLICATION_TABS } from "@/lib/applicationsView";
 import { browserApi } from "@/lib/browserApi";
 import { mediaUrl } from "@/lib/media";
-import { applicationHref, applicationStatus, type VolunteerApplication } from "@/lib/volunteerApplications";
+import { reviewTripSubtitle } from "@/lib/reviewTrip";
+import { applicationHref, applicationStatus, tripFinished, type VolunteerApplication } from "@/lib/volunteerApplications";
 
 import { ApplicationSummary, type ApplicationSummaryLabels } from "./ApplicationSummary";
 import { OfferReviewDialog, type OfferReviewDialogLabels } from "./OfferReviewDialog";
@@ -28,6 +29,8 @@ export interface VolunteerNotesLabels {
     card: ApplicationSummaryLabels;
     openOffer: string;
     review: string;
+    /** «Поездка {dates}» — под заголовком окна отзыва */
+    trip: string;
     share: string;
     loadError: string;
     retry: string;
@@ -65,7 +68,7 @@ const secondaryButton = "flex min-h-10 cursor-pointer items-center justify-cente
  */
 export function VolunteerNotes({ locale, hrefs, labels }: {
     locale: Locale;
-    hrefs: { offer: string; chat: string; catalog: string };
+    hrefs: { offer: string; chat: string; catalog: string; articleEdit: string };
     labels: VolunteerNotesLabels;
 }) {
     const session = useSession();
@@ -134,7 +137,8 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                                     <div className="flex flex-wrap gap-2">
                                         <a href={hrefs.offer.replace("{id}", String(application.vacancy.id))} className={secondaryButton}>{labels.openOffer}</a>
                                         {accepted && <button type="button" onClick={() => openShare(String(application.vacancy.id))} className={secondaryButton}>{labels.share}</button>}
-                                        {accepted && !application.isHasReview && (
+                                        {/* Отзыв — на каждую поездку: у каждой завершённой заявки свой */}
+                                        {accepted && !application.isHasReview && tripFinished(application.endDate) && (
                                             <button type="button" onClick={() => setSelected(application)} className={secondaryButton}>{labels.review}</button>
                                         )}
                                     </div>
@@ -166,25 +170,28 @@ export function VolunteerNotes({ locale, hrefs, labels }: {
                 labels={labels.dialog}
                 assistant={selected ? { token: session.token, vacancyId: selected.vacancy.id } : undefined}
                 onClose={() => setSelected(null)}
+                trip={selected ? reviewTripSubtitle(selected.vacancy.title, selected, labels.trip) : null}
                 offer={selected && (
                     <div className="flex w-full gap-2 border border-accent-bg bg-white p-3.5 select-none">
                         <Avatar src={mediaUrl(selected.vacancy.image, "small")} name={selected.vacancy.title} size={56} />
                         <span className="text-[14px] font-medium text-ink">{selected.vacancy.title?.trim() || labels.card.noTitle}</span>
                     </div>
                 )}
-                onSend={async ({ rating, text }) => {
-                    if (!selected) return labels.sendError;
-                    const { error, response } = await browserApi(session.token).POST("/api/v1/review-vacancy", {
-                        body: { vacancyId: selected.vacancy.id, rating: rating as never, description: text, imageIds: [] },
-                    }).catch(() => ({ error: true, response: undefined }));
+                storyEditHref={hrefs.articleEdit}
+                onSend={async ({ rating, answers }) => {
+                    if (!selected) return { error: labels.sendError };
+                    // description в схеме обязателен, но при answers бэкенд его не читает (собирает из ответов)
+                    const { data, error, response } = await browserApi(session.token).POST("/api/v1/review-vacancy", {
+                        body: { vacancyId: selected.vacancy.id, applicationId: selected.id, rating: rating as never, answers, description: "", imageIds: [] },
+                    }).catch(() => ({ data: undefined, error: true, response: undefined }));
                     // Текст ошибки бэкенда (getErrorText старого фронта), иначе общий. Ошибка
                     // с пустым телом приходит без error — поэтому ещё и response.ok
                     if (error || !response?.ok) {
                         const { detail, message } = (typeof error === "object" ? error : {}) as { detail?: unknown; message?: unknown };
-                        return typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError;
+                        return { error: typeof detail === "string" ? detail : typeof message === "string" ? message : labels.sendError };
                     }
                     view.reload();
-                    return null;
+                    return { id: data?.id ?? null, storySuggested: !!data?.storySuggested };
                 }}
             />
         </div>

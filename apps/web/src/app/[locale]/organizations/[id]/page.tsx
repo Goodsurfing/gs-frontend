@@ -25,6 +25,7 @@ import { organizationType } from "@/lib/offerText";
 import { getOrganizationBadges, getOrganizationSlowReply } from "@/lib/achievements";
 import { getOrganization, getOrganizationOffers, getOrganizationReviews } from "@/lib/organization";
 import { reportLabels } from "@/lib/report";
+import { reviewBodyLabels } from "@/lib/reviewV2Labels";
 import { routes } from "@/lib/routes";
 import { pageMetadata, seoDescription } from "@/lib/seo";
 import { socialLink } from "@/lib/socialLink";
@@ -238,10 +239,12 @@ export default async function OrganizationPage({ params }: Props) {
                                 <OrganizationReviews
                                     organizationId={id}
                                     initial={reviews}
+                                    storyHref={routes.blogArticle(locale, "{slug}")}
                                     labels={{
                                         error: h("Произошла ошибка загрузки отзывов"),
                                         showNext: tOffer("personalOffer.Посмотреть следующие"),
                                         anonymous: t("Анонимный пользователь"),
+                                        body: reviewBodyLabels(t),
                                     }}
                                 />
                             </div>

@@ -11,6 +11,7 @@ import { authMetadata } from "@/lib/authPages";
 import { profileMenu } from "@/lib/cabinetMenus";
 import { emailChangeLabels } from "@/lib/emailChangeLabels";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -29,6 +30,7 @@ export default async function ProfileInfoPage({ params }: Props) {
     const i = (key: string) => tp(`info.${key}`);
     // {{date}} подставляет баннер в браузере: серверный t() без значения стёр бы его
     const keepDate = { date: "{{date}}" };
+    const keepDuo = { date: "{{date}}", name: "{{name}}" };
     return (
         <CabinetShell locale={locale} items={profileMenu(locale, t)}>
             <main className="w-full">
@@ -37,13 +39,17 @@ export default async function ProfileInfoPage({ params }: Props) {
                     volunteerHref={routes.volunteerPublicTemplate(locale)}
                     preferencesHref={routes.profilePreferences(locale)}
                     verifyHref={routes.verifyEmail(locale)}
-                    emailChange={<EmailChangeButton signInHref={routes.signIn(locale)} labels={emailChangeLabels(t)} />}
+                    emailChange={<EmailChangeButton signInHref={routes.signIn(locale)} labels={emailChangeLabels(t)} mailNote={testMailLabels(t)} />}
                     aside={(
                         <MembershipBanner
                             locale={locale}
                             membershipHref={routes.membership(locale)}
                             labels={{
                                 activeUntil: tp("info.Членство активно до {{date}}", keepDate),
+                                duoWith: tp("info.Членство на двоих с {{name}} до {{date}}", keepDuo),
+                                duoInviteSent: tp("info.Членство на двоих до {{date}}. Приглашение отправлено", keepDate),
+                                duoInvite: tp("info.Членство на двоих до {{date}}", keepDate),
+                                duoInviteLink: i("Пригласить второго участника"),
                                 renew: i("Продлить членство"),
                                 clubUntil: tp("info.Международный клуб — активно до {{date}}", keepDate),
                                 renewClub: i("Продлить участие"),

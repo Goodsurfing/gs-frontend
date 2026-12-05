@@ -158,6 +158,7 @@ export function AdminForm({ config, id }: { config: AdminFormConfig; id: string 
                             <label key={field.key} className="flex items-center gap-2">
                                 <input type="checkbox" checked={value === true} onChange={(e) => set(field.key, e.target.checked)} />
                                 {label}
+                                {field.hint && <span className="text-[11px] text-muted">{field.hint}</span>}
                             </label>
                         );
                     }
