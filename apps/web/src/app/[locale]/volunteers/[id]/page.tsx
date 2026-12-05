@@ -118,8 +118,8 @@ export default async function VolunteerPage({ params }: Props) {
     const actions = (className: string) => (
         <WriteOrEditActions
             ownerId={id}
-            hrefs={{ edit: routes.volunteerDashboard(locale), messenger: routes.messenger(locale) }}
-            labels={{ edit: p("Редактировать"), write: p("Написать") }}
+            hrefs={{ edit: routes.profileInfo(locale), messenger: routes.messenger(locale) }}
+            labels={{ edit: p("Редактировать профиль"), write: p("Написать") }}
             className={className}
         />
     );
