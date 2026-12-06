@@ -275,11 +275,10 @@ export function DonationsCatalog({ locale, basePath, filters, page, categories, 
                     </div>
                 </div>
 
-                {(mapOpen || tab === "map") && (
-                    <div className={`relative mr-2.5 flex h-[calc(100vh-258px)] min-w-0 flex-1 down-lg:mr-0 down-lg:h-[calc(100vh-14rem)] ${tab === "map" ? "" : "down-lg:hidden"} ${mapOpen ? "" : "min-[993px]:hidden"}`}>
-                        {mountMap && <OffersMap locale={locale} filtersQuery={mapQuery} offerHref={fundraiseHref} pointsUrl="/web/api/map-fundraises" labels={labels.map} />}
-                    </div>
-                )}
+                {/* Скрытую карту прячем, а не размонтируем — иначе при возврате сбрасывается масштаб */}
+                <div className={`relative mr-2.5 flex h-[calc(100vh-258px)] min-w-0 flex-1 down-lg:mr-0 down-lg:h-[calc(100vh-14rem)] ${tab === "map" ? "" : "down-lg:hidden"} ${mapOpen ? "" : "min-[993px]:hidden"}`}>
+                    {mountMap && <OffersMap locale={locale} filtersQuery={mapQuery} offerHref={fundraiseHref} pointsUrl="/web/api/map-fundraises" labels={labels.map} />}
+                </div>
             </div>
         </>
     );
