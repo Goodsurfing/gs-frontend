@@ -10,6 +10,15 @@ export interface OrganizationOffersPage {
     total: number;
 }
 
+/** Публичная страница показывает только опубликованные вакансии организации. */
+export function publicOrganizationOffersQuery(page: number, limit: number): {
+    page: number;
+    limit: number;
+    "statuses[]": "active"[];
+} {
+    return { page, limit, "statuses[]": ["active"] };
+}
+
 /**
  * Вакансия организации в карточку списка; черновики не показываются (как в
  * старом фронте). category — подпись по названию из API: на сервере через
