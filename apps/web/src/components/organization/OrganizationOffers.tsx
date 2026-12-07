@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { OfferListCard, type OfferListCardLabels } from "@/components/offers-map/OfferListCard";
 import { browserApi } from "@/lib/browserApi";
 import type { CatalogOffer } from "@/lib/offersCatalog";
-import { toOrganizationOffer } from "@/lib/organizationLists";
+import { publicOrganizationOffersQuery, toOrganizationOffer } from "@/lib/organizationLists";
 
 const PER_PAGE = 10;
 
@@ -33,7 +33,7 @@ export function OrganizationOffers({ organizationId, initial, offerHref, categor
         try {
             const next = page.current + 1;
             const { data } = await browserApi().GET("/api/v1/vacancy/list/{organizationId}", {
-                params: { path: { organizationId }, query: { page: next, limit: PER_PAGE } },
+                params: { path: { organizationId }, query: publicOrganizationOffersQuery(next, PER_PAGE) },
             });
             const offers = (data?.data ?? [])
                 .map((offer) => toOrganizationOffer(offer, (name) => (name ? categories[name.trim()] ?? name.trim() : undefined)))

@@ -8,7 +8,7 @@ import type { Translate } from "@/i18n/dictionary";
 import { OPTIONAL_BLOCK_TIMEOUT_MS, serverApi } from "./api";
 import { isUuid } from "./entityId";
 import { categoryName } from "./categories";
-import { type OrganizationOffersPage, type OrganizationReview, toOrganizationOffer } from "./organizationLists";
+import { publicOrganizationOffersQuery, type OrganizationOffersPage, type OrganizationReview, toOrganizationOffer } from "./organizationLists";
 import type { Page } from "./offerReview";
 import { isClientError } from "@/lib/apiUnavailable";
 
@@ -39,7 +39,7 @@ export const ORGANIZATION_REVIEWS_PER_PAGE = 5;
 export async function getOrganizationOffers(locale: Locale, id: string, t: Translate): Promise<OrganizationOffersPage | null> {
     try {
         const { data } = await serverApi(locale).GET("/api/v1/vacancy/list/{organizationId}", {
-            params: { path: { organizationId: id }, query: { page: 1, limit: ORGANIZATION_OFFERS_PER_PAGE } },
+            params: { path: { organizationId: id }, query: publicOrganizationOffersQuery(1, ORGANIZATION_OFFERS_PER_PAGE) },
             signal: AbortSignal.timeout(OPTIONAL_BLOCK_TIMEOUT_MS),
         });
         if (!data) return null;
