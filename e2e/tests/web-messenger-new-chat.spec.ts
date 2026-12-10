@@ -1,12 +1,12 @@
-import { test, expect, request, type APIRequestContext } from '@playwright/test';
+import { test, expect, request, type APIRequestContext, type Page } from '@playwright/test';
 import { API_URL, TEST_USERS_PASSWORD } from '../config';
 import { enableNewFrontend } from '../support/newFrontend';
 import { e2eHeaders, hasE2eToken, NO_TOKEN_REASON } from '../support/testApi';
 
 /**
  * Обращение организатора 09.11.2026: «вижу красный значок на письме, а в списке
- * чатов нового нет, нахожу только поиском». У host@test.com больше 100 переписок
- * (две страницы API) — как у самых активных организаторов на проде.
+ * чатов нового нет, нахожу только поиском». Список дополняется тестовыми
+ * записями до двух страниц, чтобы проверка не зависела от ночного восстановления базы.
  *
  * Организатор держит «Сообщения» открытыми, одноразовый волонтёр откликается на
  * его вакансию. Новая переписка должна сама появиться первой в списке и во
@@ -27,16 +27,42 @@ test.describe('Сообщения: новая заявка у организат
         return { Authorization: `Bearer ${(await resp.json()).accessToken}` };
     };
 
-    const countChats = async (api: APIRequestContext, auth: Record<string, string>) => {
-        let total = 0;
-        for (let page = 1; page <= 20; page += 1) {
-            const resp = await api.get(`/api/v1/personal/chats?page=${page}&itemsPerPage=100`, { headers: { ...auth, Accept: 'application/json' } });
-            expect(resp.ok(), await resp.text()).toBeTruthy();
-            const list = (await resp.json()) as unknown[];
-            total += list.length;
-            if (list.length < 100) break;
-        }
-        return total;
+    // Сохраняем реальные ответы API и добавляем старые тестовые переписки только
+    // в браузере. Новая заявка по-прежнему создаётся через настоящий API.
+    const addChatPages = async (page: Page) => {
+        let lastFixture: Record<string, unknown> | null = null;
+        await page.route('**/api/v1/personal/chats?*', async (route) => {
+            const response = await route.fetch();
+            if (!response.ok()) return route.fulfill({ response });
+            const chats = await response.json() as Array<Record<string, unknown>>;
+            if (!Array.isArray(chats)) return route.fulfill({ response });
+            const query = new URL(route.request().url()).searchParams;
+            const pageNumber = Number(query.get('page') ?? '1');
+            const pageSize = Number(query.get('itemsPerPage') ?? '100');
+            if (query.has('search')) return route.fulfill({ response });
+            if (pageNumber === 1) {
+                lastFixture = null;
+                if (chats.length && chats.length < pageSize) {
+                    const fixture = {
+                        ...chats[0],
+                        lastMessage: null,
+                        application: null,
+                        applicationStatus: null,
+                        countUnreadMessages: 0,
+                    };
+                    lastFixture = { ...fixture, id: -100_000 };
+                    const filler = Array.from({ length: pageSize - chats.length }, (_, i) => ({
+                        ...fixture,
+                        id: -(i + 1),
+                    }));
+                    return route.fulfill({ response, json: [...chats, ...filler] });
+                }
+            }
+            if (pageNumber === 2 && lastFixture && chats.length < pageSize) {
+                return route.fulfill({ response, json: [...chats, lastFixture] });
+            }
+            return route.fulfill({ response });
+        });
     };
 
     test('новая переписка сама появляется первой и во «Ждут ответа»', async ({ page }, testInfo) => {
@@ -45,8 +71,7 @@ test.describe('Сообщения: новая заявка у организат
 
         const api = await request.newContext({ baseURL: API_URL, ignoreHTTPSErrors: true });
         const hostAuth = await login(api, 'host@test.com', TEST_USERS_PASSWORD);
-        const before = await countChats(api, hostAuth);
-        expect(before, 'у host@test.com больше одной страницы переписок').toBeGreaterThan(100);
+        await addChatPages(page);
 
         // Вакансия организатора — фикстура E2E
         const profile = await (await api.get('/api/v1/personal/profile', { headers: hostAuth })).json();
@@ -59,7 +84,9 @@ test.describe('Сообщения: новая заявка у организат
         // Организатор открыл «Сообщения»: загружены обе страницы (список рисует по 30, остальное — при прокрутке)
         const secondPage = page.waitForResponse((resp) => /\/personal\/chats\?.*page=2/.test(resp.url()) && resp.ok(), { timeout: 30_000 });
         await page.goto('/messenger');
-        await secondPage;
+        const secondResponse = await secondPage;
+        const secondChats = await secondResponse.json() as unknown[];
+        expect(secondChats.length, 'вторая страница содержит переписки').toBeGreaterThan(0);
         const chats = page.locator('a[href^="/messenger/"]');
         await expect(chats.first()).toBeVisible({ timeout: 30_000 });
         const awaitingTab = page.getByRole('tab', { name: /Ждут ответа/ });
