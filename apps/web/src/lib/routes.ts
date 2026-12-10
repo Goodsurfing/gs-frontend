@@ -14,6 +14,7 @@ export const routes = {
     volunteering: (l: Locale, slug: string) => path(l, `/volunteering/${slug}`),
     volunteeringHub: (l: Locale) => path(l, "/volunteering"),
     expeditions: (l: Locale) => path(l, "/expeditions"),
+    expeditionMongolia: (l: Locale) => path(l, "/expeditions/mongolia"),
     expeditionKolsky: (l: Locale) => path(l, "/expeditions/kolsky"),
     volunteerInRussia: (l: Locale) => path(l, "/volunteer-in-russia"),
     workawayRussia: (l: Locale) => path(l, "/workaway-russia"),

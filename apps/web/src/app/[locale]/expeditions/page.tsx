@@ -36,9 +36,9 @@ export default async function ExpeditionsPage({ params }: { params: Promise<{ lo
             location: "Монголия",
             dates: "17–27 сентября 2027",
             description: "Научно-приключенческая экспедиция по Гоби и древним столицам кочевых империй.",
-            price: null,
+            price: "$2 890 до 30 декабря 2026 года",
             image: "/web/images/expeditions/mongolia-card.webp",
-            href: "https://expedition.goodsurfing.org/mongolia",
+            href: routes.expeditionMongolia(locale),
         },
     ];
 
