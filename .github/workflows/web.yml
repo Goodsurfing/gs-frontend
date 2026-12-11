@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Проверка защиты выкладки медиа
-        run: node --test apps/web/scripts/check-expedition-media.test.mjs
+        run: node --test apps/web/scripts/check-expedition-media.node-check.mjs
       - name: packages/api
         working-directory: packages/api
         run: npm ci --no-audit --no-fund
