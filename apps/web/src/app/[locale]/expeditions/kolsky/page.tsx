@@ -43,7 +43,7 @@ const extra = ["Проезд до Мурманска и обратно", "Про
 const gallery = Array.from({ length: 19 }, (_, i) => `${IMAGE}/gallery${i + 1}.jpg`);
 // Перед выпуском на прод эти же файлы нужно скопировать в gs-media-prod.
 const videoBucket = process.env.NEXT_PUBLIC_API_URL === "https://api.goodsurfing.org" ? "gs-media-prod" : "gs-media-staging";
-const videoBase = `https://storage.yandexcloud.net/${videoBucket}/expeditions/kolsky/video-20261211`;
+const videoBase = `https://storage.yandexcloud.net/${videoBucket}/expeditions/kolsky/video-20261211-optimized`;
 const video = ["DJI_0621_00000195", "DJI_0625_00000195", "DJI_0653_00000895", "DJI_0668_00000250", "DJI_0688_00000265", "DJI_0703_00000625", "expedition-final"];
 const section = "mx-auto w-full max-w-[1180px] px-5";
 const title = "text-[30px] leading-[120%] font-semibold text-ink down-sm:text-[25px]";
