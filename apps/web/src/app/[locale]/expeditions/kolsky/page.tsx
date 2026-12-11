@@ -41,7 +41,10 @@ const faq = [
 const included = ["Автосопровождение на маршруте", "Оформление пропусков на территорию ООПТ", "Питание на маршруте", "Групповое снаряжение и аптечка", "Работа инструктора и эксперта", "Фото- и видеосопровождение", "Консультации по подготовке"];
 const extra = ["Проезд до Мурманска и обратно", "Проживание и питание в Мурманске до и после маршрута", "Страховка", "Поездка на Большой Аникиев к скале с автографами мореплавателей — по желанию, около 3 000 ₽"];
 const gallery = Array.from({ length: 19 }, (_, i) => `${IMAGE}/gallery${i + 1}.jpg`);
-const video = ["DJI_0621_00000195.mp4", "DJI_0625_00000195.mp4", "DJI_0653_00000895.mp4", "DJI_0668_00000250.mp4", "DJI_0688_00000265.mp4", "DJI_0703_00000625.mp4", "%D0%98%D0%BC%D1%8F%20%D0%BE%D1%82%D1%83%D1%82%D1%81%D1%82%D0%B2%D1%83%D0%B5%D1%8200111566.mp4"];
+// Перед выпуском на прод эти же файлы нужно скопировать в gs-media-prod.
+const videoBucket = process.env.NEXT_PUBLIC_API_URL === "https://api.goodsurfing.org" ? "gs-media-prod" : "gs-media-staging";
+const videoBase = `https://storage.yandexcloud.net/${videoBucket}/expeditions/kolsky/video-20261211`;
+const video = ["DJI_0621_00000195", "DJI_0625_00000195", "DJI_0653_00000895", "DJI_0668_00000250", "DJI_0688_00000265", "DJI_0703_00000625", "expedition-final"];
 const section = "mx-auto w-full max-w-[1180px] px-5";
 const title = "text-[30px] leading-[120%] font-semibold text-ink down-sm:text-[25px]";
 const copy = "text-[16px] leading-[170%] text-ink";
@@ -151,7 +154,7 @@ export default async function KolskyExpedition({ params }: { params: Promise<{ l
                         <img src={src} width={600} height={600} alt={`Кольский полуостров, фотография ${i + 1}`} loading="lazy" className="aspect-square w-full rounded-[10px] object-cover" />
                     </a>)}</div>
                     <h2 className={`${title} mt-16`}>Видео с экспедиции</h2>
-                    <div className="mt-8 grid grid-cols-3 gap-4 down-md:grid-cols-2 down-sm:grid-cols-1">{video.map(name => <video key={name} controls preload="none" playsInline className="aspect-video w-full rounded-[10px] bg-ink"><source src={`https://disk.newneurology.ru/assets/expedition.goodsurfing.org/video/${name}`} type="video/mp4" /></video>)}</div>
+                    <div className="mt-8 grid grid-cols-3 gap-4 down-md:grid-cols-2 down-sm:grid-cols-1">{video.map(name => <video key={name} controls preload="none" playsInline poster={`${videoBase}/${name}.jpg`} className="aspect-video w-full rounded-[10px] bg-ink"><source src={`${videoBase}/${name}.mp4`} type="video/mp4" /></video>)}</div>
                 </section>
 
                 <section id="faq" className={`${section} pt-20`}>
