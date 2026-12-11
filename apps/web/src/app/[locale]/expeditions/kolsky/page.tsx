@@ -1,3 +1,4 @@
+import { ApplicationButton } from "@/components/expeditions/ApplicationButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -7,7 +8,6 @@ import { pageMetadata } from "@/lib/seo";
 import { routes } from "@/lib/routes";
 
 const IMAGE = "/web/expeditions/kolsky";
-const APPLICATION = "https://expedition.goodsurfing.org/";
 const TELEGRAM = "https://t.me/Goodsurf_bot?start=c1781181642670-ds&utm_source=site";
 const VK = "https://vk.com/app6379730_-69745756#l=5?utm_source=site";
 const MAX = "https://max.ru/id1655405070_1_bot?start=c1781264152740-ds&utm_source=site";
@@ -74,7 +74,7 @@ export default async function KolskyExpedition({ params }: { params: Promise<{ l
                         <h1 className="mt-4 max-w-[760px] text-[48px] leading-[110%] font-bold down-sm:text-[36px]">Тропой диких трав</h1>
                         <p className="mt-6 max-w-[680px] text-[18px] leading-[160%]">Научная экспедиция на Кольский полуостров вместе с геоботаником и командой Гудсёрфинга. Будем искать редкие и инвазивные растения Арктики, собирать данные для учёных и изучать следы древних мореплавателей и заброшенных поселений Севера.</p>
                         <div className="mt-7 flex flex-wrap gap-3 text-sm"><span className="rounded-full bg-white/20 px-4 py-2">Без специальной подготовки</span><span className="rounded-full bg-white/20 px-4 py-2">Малая группа</span><span className="rounded-full bg-white/20 px-4 py-2">97 900 ₽</span></div>
-                        <div className="mt-8 flex flex-wrap gap-4"><a className={button} href={APPLICATION}>Перейти к форме заявки</a><a href="#contact" className="inline-flex min-h-12 items-center rounded-[10px] border border-white px-7 py-3 text-white no-underline">Задать вопрос</a></div>
+                        <div className="mt-8 flex flex-wrap gap-4"><ApplicationButton className={button} expedition="kolsky" locale={locale} /><a href="#contact" className="inline-flex min-h-12 items-center rounded-[10px] border border-white px-7 py-3 text-white no-underline">Задать вопрос</a></div>
                     </div>
                 </section>
 
@@ -129,7 +129,7 @@ export default async function KolskyExpedition({ params }: { params: Promise<{ l
                 </section>
 
                 <section id="price" className={`${section} pt-20`}>
-                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Экспедиционный взнос — 97 900 ₽</h2><p className={`${copy} mt-4 max-w-[900px]`}>Взнос покрывает организацию восьмидневного маршрута на труднодоступной территории: логистику, питание, снаряжение, работу команды и подготовку.</p><a href={APPLICATION} className={`${button} mt-6`}>Перейти к форме заявки</a></div>
+                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Экспедиционный взнос — 97 900 ₽</h2><p className={`${copy} mt-4 max-w-[900px]`}>Взнос покрывает организацию восьмидневного маршрута на труднодоступной территории: логистику, питание, снаряжение, работу команды и подготовку.</p><ApplicationButton className={`${button} mt-6`} expedition="kolsky" locale={locale} /></div>
                     <div className="mt-8 grid grid-cols-2 gap-10 down-sm:grid-cols-1">
                         <div><h3 className="text-xl font-semibold">Включено в оргвзнос</h3><ul className="mt-4 list-disc space-y-2 pl-5">{included.map(x => <li className={copy} key={x}>{x}</li>)}</ul></div>
                         <div><h3 className="text-xl font-semibold">Оплачивается самостоятельно</h3><ul className="mt-4 list-disc space-y-2 pl-5">{extra.map(x => <li className={copy} key={x}>{x}</li>)}</ul></div>
@@ -160,7 +160,7 @@ export default async function KolskyExpedition({ params }: { params: Promise<{ l
                 </section>
 
                 <section id="contact" className={`${section} pt-20`}>
-                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Остались вопросы?</h2><p className={`${copy} mt-3`}>Заявку пока можно оставить на действующей странице экспедиции: после перехода нажмите «Отправить заявку». Или напишите организатору в удобном мессенджере.</p><div className="mt-6 flex flex-wrap gap-4"><a className={button} href={APPLICATION}>Перейти к форме заявки</a>{[["Telegram", TELEGRAM], ["ВКонтакте", VK], ["MAX", MAX]].map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-[10px] border border-primary px-5 text-primary no-underline">{label}</a>)}</div></div>
+                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Остались вопросы?</h2><p className={`${copy} mt-3`}>Оставьте заявку или напишите организатору в удобном мессенджере.</p><div className="mt-6 flex flex-wrap gap-4"><ApplicationButton className={button} expedition="kolsky" locale={locale} />{[["Telegram", TELEGRAM], ["ВКонтакте", VK], ["MAX", MAX]].map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-[10px] border border-primary px-5 text-primary no-underline">{label}</a>)}</div></div>
                     <p className="mt-8 text-sm text-caption">Партнёр экспедиции — Общественное движение популяризации науки «Проекты Дробышевского».</p>
                 </section>
             </main>

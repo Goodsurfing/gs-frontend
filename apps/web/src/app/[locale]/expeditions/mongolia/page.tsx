@@ -1,3 +1,4 @@
+import { ApplicationButton } from "@/components/expeditions/ApplicationButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/layout/PublicShell";
@@ -7,7 +8,6 @@ import { pageMetadata } from "@/lib/seo";
 import { days, faq } from "./data";
 
 const img = "/web/expeditions/mongolia";
-const original = "https://expedition.goodsurfing.org/mongolia";
 const section = "mx-auto w-full max-w-[1180px] px-5";
 const title = "text-[30px] leading-[120%] font-semibold text-ink down-sm:text-[25px]";
 const copy = "text-[16px] leading-[170%] text-ink";
@@ -36,7 +36,7 @@ export default async function MongoliaExpedition({ params }: { params: Promise<{
                         <p className="mt-6 max-w-[680px] text-[18px] leading-[160%]">Научно-приключенческая экспедиция по следам исследователей Гоби и древним столицам кочевых империй. Путешествие вместе с фотографом, учёным и историком.</p>
                         <div className="mt-7 flex flex-wrap gap-3 text-sm"><span className="rounded-full bg-white/20 px-4 py-2">11 дней</span><span className="rounded-full bg-white/20 px-4 py-2">Около 3 000 км</span><span className="rounded-full bg-white/20 px-4 py-2">10–15 участников</span></div>
                         <p className="mt-5 text-lg font-semibold">$2 890 · стоимость до 30 декабря 2026 года</p>
-                        <div className="mt-8 flex flex-wrap gap-4"><a className={button} href={original}>Перейти к форме заявки</a><a href="#route" className="inline-flex min-h-12 items-center rounded-[10px] border border-white px-7 py-3 text-white no-underline">Смотреть маршрут</a></div>
+                        <div className="mt-8 flex flex-wrap gap-4"><ApplicationButton className={button} expedition="mongolia" locale={locale} /><a href="#route" className="inline-flex min-h-12 items-center rounded-[10px] border border-white px-7 py-3 text-white no-underline">Смотреть маршрут</a></div>
                     </div>
                 </section>
                 <nav aria-label="Разделы экспедиции" className="border-b border-accent-bg"><div className={`${section} flex flex-wrap gap-x-7 gap-y-3 py-5 text-sm font-medium`}><a href="#science">Наука</a><a href="#route">Маршрут</a><a href="#team">Команда</a><a href="#conditions">Условия</a><a href="#price">Стоимость</a><a href="#webinar">Вебинар</a><a href="#faq">Вопросы</a></div></nav>
@@ -87,15 +87,15 @@ export default async function MongoliaExpedition({ params }: { params: Promise<{
                     <p className={`${copy} mt-6`}>В отдельные дни переезды займут 7–9 часов. В пустыне нет гарантированного доступа к душу, электричеству и мобильной связи. Детали страховки и экстренной связи организаторы сообщат до заключения договора.</p>
                 </section>
                 <section id="price" className={`${section} pt-20`}>
-                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Экспедиционный взнос — $2 890</h2><p className={`${copy} mt-4`}>Цена на одного участника действует до 30 декабря 2026 года. Взнос для бронирования — $100; участие можно оплатить частями до начала экспедиции.</p><a className={`${button} mt-6`} href={original}>Перейти к форме заявки</a></div>
+                    <div className="rounded-[10px] bg-field p-8 down-sm:p-5"><h2 className={title}>Экспедиционный взнос — $2 890</h2><p className={`${copy} mt-4`}>Цена на одного участника действует до 30 декабря 2026 года. Взнос для бронирования — $100; участие можно оплатить частями до начала экспедиции.</p><ApplicationButton className={`${button} mt-6`} expedition="mongolia" locale={locale} /></div>
                     <div className="mt-8 grid grid-cols-2 gap-8 down-md:grid-cols-1"><div><h3 className="text-xl font-semibold">Включено</h3><ul className="mt-4 list-disc space-y-2 pl-5"><li>Проживание в лагерях и питание по маршруту</li><li>Внедорожники, водители и транспортные расходы</li><li>Аренда туристического снаряжения</li><li>Работа организатора, научного руководителя, историка и гидов</li><li>Программа, входные билеты и организация маршрута</li></ul></div><div><h3 className="text-xl font-semibold">Оплачивается отдельно</h3><ul className="mt-4 list-disc space-y-2 pl-5"><li>Международный перелёт до Улан-Батора и обратно</li><li>Личные расходы</li></ul><p className="mt-4">Страховку, дополнительные ночёвки, размещение, график платежей и условия отмены уточняют до бронирования.</p></div></div>
                 </section>
                 <section id="webinar" className={`${section} pt-20`}>
-                    <h2 className={title}>Познакомьтесь с экспедицией на бесплатном вебинаре</h2><p className={`${copy} mt-4`}>Команда расскажет о маршруте, научной и исторической программе, подготовке и стоимости. Дату и время объявят позже.</p><p className={`${copy} mt-3`}>Регистрация пока доступна на действующей странице: после перехода нажмите «Присоединиться к вебинару».</p><a className={`${button} mt-5`} href={original}>Перейти к регистрации</a>
+                    <h2 className={title}>Познакомьтесь с экспедицией на бесплатном вебинаре</h2><p className={`${copy} mt-4`}>Команда расскажет о маршруте, научной и исторической программе, подготовке и стоимости. Дату и время объявят позже.</p><ApplicationButton className={`${button} mt-5`} expedition="mongolia" kind="webinar" locale={locale} />
                 </section>
                 <section id="faq" className={`${section} pt-20`}>
                     <h2 className={title}>Часто задаваемые вопросы</h2><div className="mt-8 divide-y divide-accent-bg border-y border-accent-bg">{faq.map(([question, answer]) => <details key={question} className="py-5"><summary className="cursor-pointer text-lg font-medium">{question}</summary><p className={`${copy} mt-3`}>{answer}</p></details>)}</div>
-                    <p className={`${copy} mt-8`}>Заявку пока можно оставить на действующей странице экспедиции: после перехода нажмите «Стать участником» или «Оставить заявку».</p><a className={`${button} mt-5`} href={original}>Перейти к форме заявки</a>
+                    <p className={`${copy} mt-8`}>Оставьте заявку, и организаторы свяжутся с вами.</p><ApplicationButton className={`${button} mt-5`} expedition="mongolia" locale={locale} />
                 </section>
             </main>
         </PublicShell>
