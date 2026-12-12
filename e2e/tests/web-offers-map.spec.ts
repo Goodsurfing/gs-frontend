@@ -60,13 +60,15 @@ test.describe('Новый фронт: каталог вакансий', () => {
 
     test('«Круглый год» — галочка вместо дат, в адресе year=1 (27.11)', async ({ page, request }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        // Сколько «круглый год» по API: по умолчанию вакансии без незакончившихся периодов скрыты,
-        // а с галочкой периоды не учитываются — поэтому вариантов может стать и больше, и меньше
-        const api = await (await request.get(`${API_URL}/api/v1/vacancy?fullYear=true&page=1&limit=1&fields=card`)).json();
+        // Сколько «круглый год» по API — с тем же «скрыть прошедшие», что шлёт сайт по умолчанию
+        // (у «круглого года» — только с открытым приёмом заявок, периоды не учитываются)
+        const api = await (await request.get(`${API_URL}/api/v1/vacancy?fullYear=true&hidePassed=true&page=1&limit=1&fields=card`)).json();
         const expected = Number(api.pagination.total);
         expect(expected).toBeGreaterThan(0);
         await page.goto('/offers-map');
         const count = async () => Number((await page.getByText(/^\d+ вариант/).textContent())?.match(/\d+/)?.[0]);
+        // «Круглый год показываем» (28.11.2026): без фильтров видно всё, что даёт галочка, и ещё датированные
+        await expect.poll(count).toBeGreaterThan(expected);
         await page.getByLabel('Круглый год').first().check();
         await expect(page).toHaveURL(/year=1/);
         await expect(page.getByLabel('Дата начала').first()).toBeDisabled();
@@ -86,6 +88,24 @@ test.describe('Новый фронт: каталог вакансий', () => {
         await expect(page.getByRole('button', { name: 'Приблизить' })).toBeVisible({ timeout: 20_000 });
         await page.getByRole('button', { name: 'Фильтр', exact: true }).click();
         await expect(page.getByRole('button', { name: 'Направление деятельности' }).last()).toBeVisible();
+        // Даты на телефоне — с видимыми подписями (замечание тестировщика 03.12)
+        await expect(page.getByText('Заезд с', { exact: true })).toBeVisible();
+        await expect(page.getByText('Выезд до', { exact: true })).toBeVisible();
+        await expect(page.getByLabel('Заезд с')).toHaveAttribute('type', 'date');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    });
+
+    test('телефон: «Применить» во вкладке «Фильтр» применяет направление', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/offers-map');
+        await expect(page.getByText(/^\d+ вариант/)).toBeVisible();
+        await page.getByRole('button', { name: 'Фильтр', exact: true }).click();
+        await page.getByRole('button', { name: 'Направление деятельности' }).last().click();
+        await page.getByRole('button', { name: 'Археология', exact: true }).click();
+        await page.getByRole('button', { name: 'Применить' }).click();
+        await expect(page).toHaveURL(/[?&]category=\d+/);
+        // Вернулись на список, и в нём только выбранное направление
+        await expect(page.getByRole('button', { name: 'Список вакансий' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByText(/^\d+ вариант/)).toBeVisible();
     });
 });

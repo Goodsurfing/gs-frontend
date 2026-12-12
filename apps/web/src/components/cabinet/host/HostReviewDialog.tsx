@@ -16,6 +16,9 @@ import { MAX_UPLOAD_SIZE, uploadMedia } from "@/lib/uploadMedia";
 type Image = components["schemas"]["ImageResultDto"];
 
 /** Кому пишется отзыв: волонтёр и вакансия, по которой он был принят */
+/** Как лимит текста отзыва о волонтёре на бэкенде */
+const MAX_TEXT_LENGTH = 1000;
+
 export interface ReviewTarget {
     vacancyId: number;
     volunteerId: string;
@@ -48,7 +51,7 @@ const STATUS_BG: Record<string, string> = { new: "bg-primary", accepted: "bg-hos
 
 /**
  * Отзыв о волонтёре (HostModalReview старого фронта): карточка волонтёра со
- * статусом заявки, звёзды 1–5, текст до 500 знаков и до 10 фото. Отправить
+ * статусом заявки, звёзды 1–5, текст до 1000 знаков и до 10 фото. Отправить
  * можно одной оценкой — текст необязателен (короткий отзыв); после отправки — «Ваш отзыв был отправлен».
  * В старом при ошибке форма стиралась — здесь введённое остаётся.
  */
@@ -166,7 +169,11 @@ export function HostReviewDialog({ volunteer, volunteerHref, title, photos: with
                                 )}
                                 {/* Rating MUI был на 5 px ниже строки — до поля 10 px, а не 15 */}
                                 <div className="-mb-[5px]"><StarRating value={rating} size={30} label={labels.rating} onChange={setRating} /></div>
-                                <NotesTextAreaField label={labels.write} maxLength={500} value={text} onChange={(event) => setText(event.target.value)} />
+                                <div className="flex flex-col">
+                                    <NotesTextAreaField label={labels.write} maxLength={MAX_TEXT_LENGTH} aria-describedby="host-review-count" value={text} onChange={(event) => setText(event.target.value)} />
+                                    {/* Счётчик, как у ответов волонтёра на вопросы отзыва */}
+                                    <span id="host-review-count" data-testid="host-review-count" className="mt-0.5 self-end text-[12px] tabular-nums text-caption">{`${text.length}/${MAX_TEXT_LENGTH}`}</span>
+                                </div>
                                 {withPhotos && (
                                     <PhotoUploader
                                         photos={photos.map((photo) => ({ key: photo.id, src: photo.src }))}

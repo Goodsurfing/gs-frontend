@@ -7,6 +7,7 @@ import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { authMetadata } from "@/lib/authPages";
 import { hostMenu } from "@/lib/cabinetMenus";
+import { reviewBodyLabels } from "@/lib/reviewV2Labels";
 import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -28,7 +29,9 @@ export default async function HostReviewPage({ params }: Props) {
                 <HostReviews
                     volunteerHref={routes.volunteerPublicTemplate(locale)}
                     offerHref={routes.offer(locale, "{id}")}
+                    storyHref={routes.blogArticle(locale, "{slug}")}
                     labels={{
+                        body: reviewBodyLabels(t),
                         title: r("Отзывы"),
                         yourRating: r("Ваш рейтинг"),
                         aboutVolunteers: r("Отзывы про волонтёров"),

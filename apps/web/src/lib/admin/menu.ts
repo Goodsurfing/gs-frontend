@@ -48,6 +48,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     { title: "Поддержка", items: [{ href: "/admin/donations", label: "Все сборы" }, { href: "/admin/donation-reports", label: "Публичная отчётность" }] },
     { title: "Лидер", items: [{ href: "/admin/ambassadors", label: "Амбассадоры" }] },
     { title: "О Гудсёрфинге", items: [{ href: "/admin/about-project", label: "О проекте" }, { href: "/admin/our-team", label: "Наша команда" }] },
+    { title: "Экспедиции", items: [{ href: "/admin/expedition-applications", label: "Заявки и вебинар" }] },
     { title: "Обратная связь", items: [{ href: "/admin/feedback", label: "Обращения" }, { href: "/admin/complaints", label: "Жалобы" }] },
     {
         title: CLUB_GROUP_TITLE,
@@ -59,7 +60,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
             { href: "/admin/club/tasks", label: "Задания" },
         ],
     },
-    { title: "Система", items: [{ href: "/admin/system-admin", label: "Администраторы" }, { href: "/admin/banner-marketing", label: "Реклама" }] },
+    { title: "Система", items: [{ href: "/admin/system-admin", label: "Администраторы" }, { href: "/admin/banner-marketing", label: "Реклама" }, { href: "/admin/push-log", label: "Пуши" }] },
 ];
 
 /** Меню админки с учётом включённых разделов */

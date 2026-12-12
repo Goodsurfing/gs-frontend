@@ -23,6 +23,14 @@ const SKIP = /^\/(?:(?:en|es|ru)\/)?(?:membership|payment|signin|signup|admin)(?
 
 export const nudgeAllowedOn = (pathname: string): boolean => !SKIP.test(pathname);
 
+/**
+ * Знаем ли, есть ли у человека членство. Профиль приходит раньше членств: если окно должно
+ * открыться сразу при загрузке страницы (визит дольше 2 минут), без этой проверки его видели
+ * и те, кто уже оплатил (30.11.2026, сразу после оплаты на стейдже). Запрос членств не удался —
+ * тоже не показываем.
+ */
+export const membershipsKnown = (session: { membershipsLoaded?: boolean }): boolean => session.membershipsLoaded !== false;
+
 /** Сколько после последнего касания или прокрутки ждать, чтобы не открыть окно посреди жеста */
 export const NUDGE_QUIET_MS = 1500;
 /** Как часто перепроверять, можно ли уже показать */
@@ -79,6 +87,10 @@ export function MembershipNudge({ locale, labels }: {
             // Членство подгружается после профиля — проверяем на момент показа
             const now = latest.current;
             if (now.status !== "user" || storageGet(SHOWN_KEY, "session")) return;
+            if (!membershipsKnown(now)) {
+                retry = window.setTimeout(tryShow, NUDGE_RETRY_MS);
+                return;
+            }
             if (activeMembership(now.memberships, "REGULAR") || activeMembership(now.memberships, "INTERNATIONAL")) return;
             if (!nudgeAllowedOn(window.location.pathname)) return;
             if (nudgeBlocker(document, lastGestureAt, Date.now())) {

@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { Suspense, useEffect, useRef } from "react";
+import { readHomeVariantCookie } from "@/lib/abHome";
 import { storageGet, storageSet } from "@/lib/safeStorage";
 
 declare global {
@@ -32,7 +33,30 @@ export type MetrikaGoal =
     | "vacancy_published"
     | "vk_email_requested"
     /** Первое открытие сайта с экрана «Домой» (components/pwa/PwaInstalledGoal.tsx) */
-    | "pwa_installed";
+    | "pwa_installed"
+    /**
+     * JS-события контекстолога (01.12.2026), идентификаторы — ровно как в
+     * кабинете Метрики, с опечатками: клик «Стать организатором» / «Стать
+     * волонтёром», регистрация по почте и через VK по роли (lib/signupIntent.ts)
+     * и оплата членства.
+     */
+    | "behosty"
+    | "ragistrationy"
+    | "vkontakty"
+    | "bebolontuer"
+    | "registratione"
+    | "vkontaktee"
+    | "Chlenstvo"
+    /**
+     * A/B-тест главной (lib/abHome.ts, 02.12.2026): отправили поиск с главной и нажали подборку
+     * или плитку направления (параметр collection — название). Цели в кабинете Метрики заводит
+     * владелец; до этого события видны в «Параметрах визитов».
+     */
+    | "home_search_submit"
+    | "home_collection_click";
+
+/** Цель с параметрами — для отправки нескольких перед переходом (reachGoalsThen) */
+export type GoalCall = { goal: MetrikaGoal; params?: Record<string, unknown> };
 
 /**
  * Вызовы до того, как выполнился скрипт счётчика. Он подключается после
@@ -62,11 +86,44 @@ export function flushPendingGoals() {
     return true;
 }
 
+/**
+ * Вариант A/B-теста главной (метка gs_ab_home) в параметры цели — чтобы любую цель
+ * (vacancy_view, application_sent, signup, membership_paid…) можно было разделить по вариантам.
+ * Без метки (робот, тест выключен, cookie запрещены) параметры не меняются.
+ */
+export function withAbHome(params?: Record<string, unknown>, cookie: string | undefined = documentCookie()): Record<string, unknown> | undefined {
+    const variant = readHomeVariantCookie(cookie);
+    if (!variant || (params && "abHome" in params)) return params;
+    return { ...params, abHome: variant };
+}
+
+function documentCookie(): string | undefined {
+    try {
+        return typeof document === "undefined" ? undefined : document.cookie;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Параметры визита и посетителя (`params`, `userParams`) — для A/B-теста главной: по ним
+ * в отчётах Метрики визиты делятся на варианты (components/home/HomeAbAnalytics.tsx).
+ */
+export function sendVisitParams(params: Record<string, unknown>) {
+    if (!COUNTER_ID) return;
+    try {
+        send("params", params);
+        send("userParams", params);
+    } catch {
+        // Аналитика не должна ломать интерфейс
+    }
+}
+
 /** Цель Метрики (reachGoal старого фронта); без счётчика — ничего, ошибки аналитики не ломают страницу */
 export function reachGoal(goal: MetrikaGoal, params?: Record<string, unknown>) {
     if (!COUNTER_ID) return;
     try {
-        send("reachGoal", goal, params);
+        send("reachGoal", goal, withAbHome(params));
     } catch {
         // Аналитика не должна ломать интерфейс
     }
@@ -95,25 +152,47 @@ function counterReady(): boolean {
 const WAIT_FOR_SCRIPT_MS = 2500;
 
 export function reachGoalThen(goal: MetrikaGoal, params: Record<string, unknown> | undefined, next: () => void) {
-    if (!COUNTER_ID) {
+    reachGoalsThen([{ goal, params }], next);
+}
+
+/**
+ * Несколько целей, затем переход: как reachGoalThen, переход — когда счётчик
+ * ответил на все (или по тем же срокам ожидания). Например, регистрация:
+ * «signup» и цель роли (lib/signupIntent.ts).
+ */
+export function reachGoalsThen(goals: GoalCall[], next: () => void) {
+    if (!COUNTER_ID || goals.length === 0) {
         next();
         return;
     }
     let done = false;
+    let waiting = goals.length;
     const leave = () => {
         if (done) return;
         done = true;
         next();
     };
+    const answered = () => {
+        waiting -= 1;
+        if (waiting <= 0) leave();
+    };
     const fire = () => {
-        try {
-            window.ym?.(COUNTER_ID, "reachGoal", goal, params, leave);
-        } catch {
-            leave();
+        for (const { goal, params } of goals) {
+            let called = false;
+            const once = () => {
+                if (called) return;
+                called = true;
+                answered();
+            };
+            try {
+                window.ym?.(COUNTER_ID, "reachGoal", goal, withAbHome(params), once);
+            } catch {
+                once();
+            }
         }
     };
     if (window.ym) {
-        // Заглушка сама передаст цель (и вызовет leave) скрипту, когда он загрузится
+        // Заглушка сама передаст цели (и вызовет колбэки) скрипту, когда он загрузится
         window.setTimeout(leave, counterReady() ? 1000 : WAIT_FOR_SCRIPT_MS);
         fire();
         return;
@@ -141,6 +220,15 @@ export function reachGoalOnce(goal: MetrikaGoal, key: string, params?: Record<st
         // Без sessionStorage — просто отправляем
     }
     reachGoal(goal, params);
+}
+
+/**
+ * Оплата членства подтверждена: «membership_paid» и JS-событие «Chlenstvo»
+ * контекстолога — по разу на платёж (обновление страницы успеха не считается).
+ */
+export function reachMembershipPaid(paymentId: string) {
+    reachGoalOnce("membership_paid", paymentId);
+    reachGoalOnce("Chlenstvo", paymentId);
 }
 
 /** Цель при открытии страницы — для серверных страниц успеха */

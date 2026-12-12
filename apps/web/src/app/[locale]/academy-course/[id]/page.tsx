@@ -10,6 +10,7 @@ import { Pagination } from "@/components/list/Pagination";
 import { TeamCard } from "@/components/team/TeamCard";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
+import { countWithWord, pluralWords } from "@/i18n/plural";
 import { ACADEMY_PAGE_SIZE, getCourse, getLessons } from "@/lib/academy";
 import { listHref, listParams } from "@/lib/listParams";
 import { isUuid } from "@/lib/entityId";
@@ -84,7 +85,7 @@ export default async function AcademyCoursePage({ params, searchParams }: Props)
                     <div className="flex flex-col gap-[30px] pt-[30px] text-white down-lg:pt-0 max-[567px]:gap-5">
                         <h1 className="text-[26px] leading-[120%] font-normal max-[567px]:text-[22px]">{course.name}</h1>
                         <div className="flex items-center gap-5 text-[16px] leading-[125%] max-[567px]:flex-col max-[567px]:items-start">
-                            <span>{course.videoCount} {t("уроков")}</span>
+                            <span>{countWithWord(locale, course.videoCount, pluralWords(t, "lessons"))}</span>
                             {course.duration !== "" && (
                                 <>
                                     <div className="h-2.5 w-2.5 rounded-full bg-white max-[567px]:hidden" />

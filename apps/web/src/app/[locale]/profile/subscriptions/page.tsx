@@ -9,10 +9,12 @@ import { serverApi } from "@/lib/api";
 import { authMetadata } from "@/lib/authPages";
 import { profileMenu } from "@/lib/cabinetMenus";
 import { routes } from "@/lib/routes";
+import { TestMailNote } from "@/components/layout/TestMailNote";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
-const KEYS = ["intro", "count", "empty", "toMap", "rename", "save", "email", "weekly", "daily", "off", "push", "open", "delete", "deleteConfirm", "cancel", "saved", "error", "loadError", "retry"] as const;
+const KEYS = ["intro", "count", "empty", "toMap", "rename", "save", "email", "weekly", "daily", "off", "push", "open", "delete", "deleteConfirm", "cancel", "saved", "error", "loadError", "retry", "sendNow", "sendNowHint", "sendNowSending", "sendNowSent", "sendNowNone"] as const;
 const SUMMARY = { all: "sumAll", from: "sumFrom", to: "sumTo", days: "sumDays", kids: "sumKids", fullYear: "sumFullYear", verified: "sumVerified", food: "sumFood", housing: "sumHousing", paidTravel: "sumPaidTravel", passed: "sumPassed" } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,6 +45,7 @@ export default async function ProfileSubscriptionsPage({ params }: Props) {
         <CabinetShell locale={locale} items={profileMenu(locale, t)}>
             <main className="w-full">
                 <h2 className="text-[1.625rem] font-normal">{label("title")}</h2>
+                <TestMailNote labels={testMailLabels(t)} className="mt-4" />
                 <SavedSearches
                     mapHref={routes.offersMap(locale)}
                     categoryNames={categories}

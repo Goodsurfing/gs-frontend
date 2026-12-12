@@ -37,6 +37,18 @@ export const applicationHref = (item: VolunteerApplication, hrefs: { chat: strin
 export const applicationDates = (item: Pick<VolunteerApplication, "startDate" | "endDate">): string =>
     [item.startDate?.trim(), item.endDate?.trim()].filter(Boolean).join(" — ");
 
+/**
+ * Поездка завершилась — можно оставить отзыв (у каждой поездки свой). Дата отъезда
+ * приходит строкой d.m.Y; без даты (перенесённые заявки) считаем завершённой, как бэкенд.
+ */
+export function tripFinished(endDate: string | null | undefined, today: Date = new Date()): boolean {
+    const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(endDate?.trim() ?? "");
+    if (!match) return true;
+    const end = Number(`${match[3]}${match[2]}${match[1]}`);
+    const now = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    return end < now;
+}
+
 /** Подстановка {{имя}} в подпись, переданную с сервера */
 export const fillTemplate = (template: string, values: Record<string, string | number>): string =>
     template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) => String(values[name] ?? ""));

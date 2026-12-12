@@ -64,10 +64,11 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
     const keepDate = { date: "{{date}}" };
     const account: AccountLinks = {
         myPage: { label: h("my-page"), href: routes.volunteerPublicTemplate(locale) },
-        aboutMe: { label: h("about-me"), href: routes.profileInfo(locale) },
+        aboutMe: { label: h("edit-profile"), href: routes.profileInfo(locale) },
         hostDashboard: { label: h("host-dashboard"), href: routes.hostDashboard(locale) },
         volunteerDashboard: { label: h("volunteer-dashboard"), href: routes.volunteerDashboard(locale) },
         messages: { label: h("messages"), href: routes.messenger(locale) },
+        favorites: { label: h("favorite"), href: routes.favoriteOffers(locale) },
         exit: h("exit"),
     };
 
@@ -148,17 +149,29 @@ export function Header({ locale, t, tProfile, banner, variant = "floating" }: He
                         activeHint: t("main.welcome.header.membership-active", keepDate),
                     }}
                     signIn={signIn}
-                    // В мобильном меню «Моя страница» ведёт в кабинет, как в старом фронте
+                    // Те же пункты, что в меню профиля на компьютере: «Моя страница» — публичная страница
+                    // (раньше на телефоне вела в кабинет, и тестеры не находили, где их видят другие, 03.12.2026)
                     account={{
                         links: [
-                            { label: h("my-page"), href: routes.profileInfo(locale) },
+                            account.myPage,
+                            account.aboutMe,
                             account.messages,
+                            account.favorites,
                             account.hostDashboard,
                             account.volunteerDashboard,
                         ],
+                        // Волонтёр не находил свои заявки (клуб тестеров 29.11) — отдельный пункт, только у волонтёра без организации
+                        volunteerApplications: { label: h("my-applications"), href: routes.volunteerNotes(locale) },
                         exit: account.exit,
                     }}
                     labels={{ menu: t("main.welcome.header.menu"), language: t("Язык") }}
+                    accountTexts={{
+                        signIn: t("login.Войти"),
+                        account: h("profile"),
+                        volunteerProfile: h("volunteer-profile"),
+                        hostProfile: h("host-profile"),
+                        messagesHref: account.messages.href,
+                    }}
                 />
             </div>
         </div>

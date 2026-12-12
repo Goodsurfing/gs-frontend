@@ -20,6 +20,7 @@ import { mediaUrl } from "@/lib/media";
 import { INTERNATIONAL_URL, routes } from "@/lib/routes";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { jsonLdGraph } from "@/lib/structuredData";
+import { testMailLabels } from "@/lib/testMail";
 
 export const revalidate = 300;
 
@@ -192,6 +193,7 @@ export default async function MembershipPage({ params }: Props) {
                     payHref={pay(TARIFF.duo)}
                     inviteBase={routes.membershipDuo(locale, "")}
                     labels={duoLabels(t)}
+                    mailNote={testMailLabels(tCommon)}
                 />
 
                 <MobileDetails title={t("how-it-works.Как это работает")}>

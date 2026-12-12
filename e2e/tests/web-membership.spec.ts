@@ -79,6 +79,35 @@ test.describe('Новый фронт: членство', () => {
             await expect(page.locator('#host').getByRole('link', { name: 'Получить членство' })).toBeVisible();
             await expect(page.locator('#host').getByRole('link', { name: 'Получить членство' })).toHaveAttribute('href', '/payment?tariff=host_4990');
         });
+
+        /**
+         * Клуб тестеров 29.11.2026 (iPhone): в свёрнутом «Отзывы» стрелки отзывов лежали на тексте
+         * и стрелках листания текста и не нажимались — лента посчитала размеры, пока блок был скрыт.
+         */
+        test('телефон: отзывы листаются стрелками над слайдом, стрелки не перекрывают друг друга', async ({ page }) => {
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.goto('/membership');
+            await page.getByRole('button', { name: 'Отзывы', exact: true }).click();
+            const section = page.locator('section', { has: page.getByRole('heading', { level: 2, name: 'Отзывы' }) });
+            const counter = section.getByText(/^1 \/ \d+$/);
+            await expect(counter).toBeVisible();
+            const total = Number((await counter.textContent())?.split('/')[1]);
+            expect(total).toBeGreaterThan(1);
+
+            const visibleButtons = section.locator('button:visible');
+            const next = visibleButtons.filter({ has: page.locator('svg') }).last();
+            await expect(next).toBeEnabled();
+            // Видимые кнопки не накладываются друг на друга
+            const boxes = await visibleButtons.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect).filter((box) => box.right > 0 && box.left < window.innerWidth));
+            for (const [i, a] of boxes.entries()) {
+                for (const b of boxes.slice(i + 1)) {
+                    expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, 'стрелки накладываются').toBe(true);
+                }
+            }
+            await next.click();
+            await expect(section.getByText(`2 / ${total}`, { exact: true })).toBeVisible();
+            await expect(visibleButtons.filter({ has: page.locator('svg') }).first()).toBeEnabled();
+        });
     });
 
     test('телефон: членство уже есть — первым крупно «активно до», без цены', async ({ page }) => {

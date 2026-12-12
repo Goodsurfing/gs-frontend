@@ -28,6 +28,24 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+# SEO-сканеры и сборщики данных: нагружают сайт, в поиск не ведут (логи прода
+# 27.11–04.12.2026: DotBot ~27 000, BLEXBot ~13 000, Bytespider ~27 000 запросов за неделю).
+# PetalBot (поисковик Huawei Petal Search) — ~70 000 запросов за неделю, больше всех;
+# закрыт решением владельца 04.12.2026.
+# Яндекс, Google, Bing не затронуты
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: Bytespider
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DataForSeoBot
+User-agent: Barkrowler
+User-agent: serpstatbot
+User-agent: SeekportBot
+User-agent: PetalBot
+Disallow: /
+
 User-agent: *
 Allow: /
 

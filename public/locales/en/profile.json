@@ -45,6 +45,10 @@
         "Вам нужно подтвердить вашу электронную почту.": "You need to confirm your email.",
         "Подтвердить": "Confirm",
         "Членство активно до {{date}}": "Membership active until {{date}}",
+        "Членство на двоих с {{name}} до {{date}}": "Membership for two with {{name}} until {{date}}",
+        "Членство на двоих до {{date}}. Приглашение отправлено": "Membership for two until {{date}}. Invitation sent — waiting for your companion",
+        "Членство на двоих до {{date}}": "Membership for two until {{date}}",
+        "Пригласить второго участника": "Invite your companion",
         "Продлить членство": "Renew membership",
         "Волонтёрам": "For volunteers",
         "Организаторам": "For hosts",
@@ -142,6 +146,7 @@
         "Произошла ошибка": "An error occurred",
         "Произошла ошибка или пользователь не зарегистрирован как волонтёр": "An error occurred or the user is not registered as a volunteer",
         "Редактировать": "Edit",
+        "Редактировать профиль": "Edit profile",
         "Написать": "Write",
         "О себе": "About me",
         "Дополнительная информация": "Additional information",
@@ -228,6 +233,11 @@
         "sumFood": "food",
         "sumHousing": "housing",
         "sumPaidTravel": "paid travel",
-        "sumPassed": "including past"
+        "sumPassed": "including past",
+        "sendNow": "Send the digest now",
+        "sendNowHint": "Test version only: the email arrives right away, no need to wait until 10 am.",
+        "sendNowSending": "Sending…",
+        "sendNowSent": "Email sent: {{count}} opportunities in the digest. Check your inbox.",
+        "sendNowNone": "Nothing matches this subscription right now — no email sent."
     }
 }

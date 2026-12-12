@@ -30,6 +30,31 @@ test.describe('Новый фронт: главная', () => {
         await expect(page.getByRole('link', { name: 'Стать хостом' })).toBeVisible();
     });
 
+    // Решение владельца 30.11: голубая лента над шапкой — на всех страницах и устройствах, главная не исключение.
+    // На стейдже в ней «Тестовая версия», на проде — «Подписывайтесь на наши соцсети».
+    for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+        test(`лента над шапкой есть на главной, ${viewport.width} px`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            // Первый экран GS-292 — вариант B A/B-теста главной (web-ab-home.spec.ts)
+            await page.goto('/?ab_home=b');
+            const ribbon = page.locator('aside[aria-label="Тестовая версия"], aside[aria-label="Подписывайтесь на наши соцсети"]').first();
+            await expect(ribbon).toBeVisible();
+            const box = await ribbon.boundingBox();
+            expect(box?.y).toBe(0);
+            expect(box?.height).toBeGreaterThanOrEqual(40);
+            if (viewport.width === 390) {
+                // Соцсети не дублируются строкой на фото, поиск и подборки — на первом экране под лентой
+                const hero = page.locator('[data-phone-hero]');
+                await expect(hero.locator('a[href*="t.me/goodsurfing"], a[href*="vk.com/goodsurfing"]')).toHaveCount(0);
+                const search = hero.getByRole('searchbox', { name: 'Поиск вакансий' });
+                await expect(search).toBeVisible();
+                const picks = hero.getByRole('navigation', { name: 'Подборки' });
+                const picksBox = await picks.boundingBox();
+                expect(picksBox!.y + picksBox!.height).toBeLessThanOrEqual(viewport.height);
+            }
+        });
+    }
+
     test('подборки: вакансии, отзывы и статьи ведут на свои страницы', async ({ page }) => {
         await page.goto('/');
         await expect(page.locator('a[href^="/offers/"]').filter({ has: page.locator('h4') }).first()).toBeVisible();

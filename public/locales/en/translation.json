@@ -115,7 +115,8 @@
                     "news": "News",
                     "about-goodsurfing": "About Goodsurfing",
                     "find-job": "Paid Work",
-                    "feedback": "Feedback"
+                    "feedback": "Feedback",
+                    "delete-account": "Account deletion"
                 },
                 "for-organizers": {
                     "title": "For organizers",
@@ -127,8 +128,12 @@
                 "messages": "Messages",
                 "my-page": "My page",
                 "about-me": "About me",
+                "edit-profile": "Edit profile",
                 "host-dashboard": "Host dashboard",
                 "volunteer-dashboard": "Volunteer dashboard",
+                "my-applications": "My applications",
+                "volunteer-profile": "Volunteer profile",
+                "host-profile": "Host profile",
                 "profile": "Profile",
                 "sign-in": "Sign In",
                 "sign-up": "Join",
@@ -160,6 +165,7 @@
             "Рабочий стол": "Host dashboard",
             "Предложения": "Offers",
             "Заявки": "Applications",
+            "Избранное": "Favorites",
             "Сборы": "Fundraises",
             "Пожертвования": "Donations",
             "Поддержать": "Support",
@@ -174,6 +180,7 @@
             "Роль": "Role",
             "Пароль": "Password",
             "Приватность": "Privacy",
+            "Заблокированные": "Blocked",
             "Панель управления": "Dashboard",
             "Навыки": "Skills",
             "Подписки": "Subscribers",
@@ -324,6 +331,10 @@
     "Нельзя загрузить больше 10 файлов": "You cannot upload more than 10 files",
     "Поделиться": "Share",
     "комментариев": "comments",
+    "comments_one": "comment",
+    "comments_few": "comments",
+    "comments_many": "comments",
+    "comments_other": "comments",
     "Написать комментарий": "Write a comment",
     "Восстановление пароля": "Password recovery",
     "Не удалось отправить сообщение. Попробуйте ещё раз.": "Failed to send the message. Please try again.",
@@ -604,5 +615,55 @@
             "linkedOk": "Yandex ID linked",
             "unlinkedOk": "Yandex ID unlinked"
         }
+    },
+    "testMail": {
+        "title": "This is the test version.",
+        "text": "The email will not reach your inbox — it will arrive in the club's Telegram bot.",
+        "note": "The bot forwards emails sent to the test addresses it gave you for signing in.",
+        "open": "Open the bot"
+    },
+    "reviewsV2": {
+        "questions": {
+            "what_did": "What did you do?",
+            "living": "How did you live: housing, food, schedule?",
+            "memorable": "What do you remember most?",
+            "advice": "Advice for those who go next"
+        },
+        "hints": {
+            "what_did": "What the work was, how many hours a day, what you learned",
+            "living": "Where you stayed, how you ate, whether you had days off",
+            "memorable": "People, places, moments — what you'd tell your friends",
+            "advice": "What to bring, what to be ready for"
+        },
+        "upTo": "up to {{count}} characters",
+        "needAnswer": "Answer at least one question",
+        "tooLong": "The answer is longer than {{count}} characters — please shorten it",
+        "assistant": "Help me answer",
+        "readMore": "Read more",
+        "collapse": "Show less",
+        "readStory": "Read the full story",
+        "story": {
+            "title": "Looks like you have a whole story!",
+            "text": "Would you like to publish it in the Goodsurfing journal? We'll move the text and photos to a draft — you'll only need to review it and submit.",
+            "yes": "Yes, create a draft",
+            "no": "No, thanks",
+            "creating": "Creating a draft…",
+            "noPhoto": "A story needs at least one photo, and neither the review nor the vacancy has any. You can write a story yourself in “My articles”.",
+            "failed": "Couldn't create a draft. Please try again later."
+        },
+        "articles": {
+            "moderation": "Under review",
+            "story": "Story from a review",
+            "storyNote": "This is a story from your review. A moderator publishes it after a check: when the text is ready, click “Send for review”.",
+            "awaitingNote": "The story is under review — we'll publish it after the check. You can still edit the text.",
+            "send": "Send for review",
+            "sent": "The story has been sent for review"
+        },
+        "trips_one": "{{count}} trip",
+        "trips_few": "{{count}} trips",
+        "trips_many": "{{count}} trips",
+        "trips_other": "{{count}} trips",
+        "trip": "Trip {{year}}",
+        "tripDates": "Trip {{dates}}"
     }
 }

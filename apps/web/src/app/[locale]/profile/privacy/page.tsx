@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CabinetShell } from "@/components/cabinet/CabinetShell";
-import { BlockedUsers } from "@/components/cabinet/profile/BlockedUsers";
 import { PrivacySettings } from "@/components/cabinet/profile/ProfileSettings";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { authMetadata } from "@/lib/authPages";
 import { profileMenu } from "@/lib/cabinetMenus";
-import { reportLabels } from "@/lib/report";
 import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -53,8 +51,15 @@ export default async function ProfilePrivacyPage({ params }: Props) {
                         searchError: p("Не удалось сохранить настройку поиска"),
                     }}
                 />
-                {/* Кого заблокировал в переписке (GS-282) */}
-                <BlockedUsers volunteerHref={routes.volunteerPublicTemplate(locale)} labels={reportLabels(tReport)} />
+                {/* Кого заблокировал в переписке (GS-282): список — на своей странице, здесь — заметная ссылка (04.12.2026) */}
+                <a href={routes.profileBlocked(locale)} className="mt-10 flex max-w-[640px] items-center gap-3 rounded-[10px] border border-field px-4 py-3 text-ink-secondary no-underline hover:border-primary hover:text-primary">
+                    <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-[16px]">{tReport("blockedTitle")}</span>
+                        <span className="text-[13px] text-caption">{tReport("blockedHint")}</span>
+                    </span>
+                    <span aria-hidden className="text-[20px]">›</span>
+                </a>
             </main>
         </CabinetShell>
     );

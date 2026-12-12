@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { BASE_URL } from '../config';
+import { createSession, useSessionInPage } from '../support/session';
+import { hasE2eToken, NO_TOKEN_REASON } from '../support/testApi';
 
 /**
  * Предложение членства на телефоне (клуб тестеров, 27.11.2026): на iPhone окно открывалось
@@ -9,6 +11,9 @@ import { BASE_URL } from '../config';
  *
  * Окно показывается через 2 минуты от начала визита и не показывается автоматическим браузерам —
  * в тесте начало визита сдвинуто назад, а navigator.webdriver скрыт.
+ *
+ * Пользователь одноразовый: общему vol@ на стейдже покупают членство живым тестовым платежом —
+ * тогда окна нет и тест падал (04.12.2026).
  */
 const IPHONE_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const MENU = 'Меню';
@@ -20,20 +25,22 @@ const dueNudge = (page: Page, inMs: number) => page.evaluate((ms) => {
 
 test.describe('Новый фронт: предложение членства и меню на телефоне', () => {
     test('окно не открывается под меню, появляется после закрытия меню и возвращает прокрутку', async ({ browser }, testInfo) => {
-        test.skip(testInfo.project.name !== 'vol', 'волонтёр без членства; один прогон');
+        test.skip(testInfo.project.name !== 'vol', 'один прогон');
+        test.skip(!hasE2eToken(), NO_TOKEN_REASON);
+        const session = await createSession('nudge', { volunteer: true });
         const context = await browser.newContext({
             userAgent: IPHONE_SAFARI,
             viewport: { width: 390, height: 844 },
             deviceScaleFactor: 2,
             isMobile: true,
             hasTouch: true,
-            storageState: testInfo.project.use.storageState as string,
         });
         await context.addCookies([{ name: 'gs_web', value: '1', url: BASE_URL }]);
         await context.addInitScript(() => {
             Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
         });
         const page = await context.newPage();
+        await useSessionInPage(page, session);
         await page.goto('/');
         await dueNudge(page, 2_000);
         await page.reload();
@@ -42,7 +49,7 @@ test.describe('Новый фронт: предложение членства и
         const menuButton = page.getByRole('button', { name: MENU, exact: true });
         await menuButton.click();
         await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-        const nav = page.getByRole('navigation', { name: MENU, exact: true }).filter({ hasText: 'Выход' });
+        const nav = page.getByRole('navigation', { name: MENU, exact: true }).filter({ hasText: 'Членство' });
         await nav.evaluate((el) => el.scrollTo(0, el.scrollHeight));
 
         // Шапка над меню и непрозрачная: в точке логотипа сверху — сама шапка, а не пункт меню

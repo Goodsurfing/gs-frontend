@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { firstChar } from "@/lib/textSlice";
 /**
  * Аватар как в старом фронте (shared/ui/Avatar): фото, иначе первая буква
@@ -12,6 +14,11 @@ export function Avatar({ src, name, size = 30, className = "", loading = "eager"
     loading?: "eager" | "lazy";
 }) {
     const box = { width: size, height: size };
+    if (src && isStorageOriginal(src)) {
+        // Исходник из хранилища (у старых фото уменьшенной копии нет): фото 1 МБ ради круга 44 px
+        // утяжеляло главную (лента событий, E2E «бюджет /» 04.12.2026) — ужимает сервер Next
+        return <Image loading={loading} width={size} height={size} sizes={`${size}px`} src={src} alt="" style={box} className={`shrink-0 rounded-full object-cover ${className}`} />;
+    }
     if (src) {
         // eslint-disable-next-line @next/next/no-img-element -- аватар с API, размер мал
         return <img loading={loading} decoding={loading === "lazy" ? "async" : undefined} width={size} height={size} src={src} alt="" style={box} className={`shrink-0 rounded-full object-cover ${className}`} />;
@@ -27,4 +34,9 @@ export function Avatar({ src, name, size = 30, className = "", loading = "eager"
             {letter}
         </span>
     );
+}
+
+/** Файл из хранилища без уменьшенной копии (не …/thumbnails/…) — такой ужимаем при показе */
+export function isStorageOriginal(src: string): boolean {
+    return src.startsWith("https://storage.yandexcloud.net/") && !src.includes("/thumbnails/");
 }

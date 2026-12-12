@@ -1,11 +1,22 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { DEFAULT_LOCALE, localeFromPath, stripLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, type Locale, localeFromPath, stripLocale } from "@/i18n/config";
 import { LOCALE_HEADER } from "@/i18n/request";
+import {
+    AB_HOME_A_SEGMENT,
+    AB_HOME_COOKIE,
+    AB_HOME_MAX_AGE,
+    AB_HOME_PARAM,
+    abHomeEnabled,
+    decideHomeVariant,
+    type HomeVariant,
+    isAbHomeInternalPath,
+    isHomePath,
+} from "@/lib/abHome";
 import { isUuid } from "@/lib/entityId";
 import { CLUB_ADMIN_ENABLED, isClubAdminPath } from "@/lib/admin/menu";
 import { legacyOffersListTarget } from "@/lib/legacyOffersLink";
-import { legacyBackendPath, legacyRedirect } from "@/lib/legacyRedirects";
+import { isLegacyGonePath, legacyBackendPath, legacyBlogArticle, legacyRedirect } from "@/lib/legacyRedirects";
 import { routes } from "@/lib/routes";
 
 /**
@@ -39,6 +50,10 @@ export function proxy(request: NextRequest) {
         return new NextResponse("Bad Request", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
 
+    // Адреса старого сайта без аналога в новом — 410 (lib/legacyRedirects.ts). До пропуска
+    // файлов: картинки старого сайта /images/media_storage/*.jpg попадают сюда отдельным правилом matcher
+    if (isLegacyGonePath(pathname)) return goneResponse();
+
     // Сюда попадают и файлы с «%» в адресе (второе правило matcher) — их отдаём как есть
     if (/^\/(_next|web)\//.test(pathname) || /\.[a-z0-9]+$/i.test(pathname)) {
         return NextResponse.next();
@@ -58,6 +73,14 @@ export function proxy(request: NextRequest) {
         return NextResponse.rewrite(new URL(`${backendPath}${search}`, api));
     }
 
+    const blogArticle = legacyBlogArticle(pathname, request.nextUrl.searchParams);
+    if (blogArticle) {
+        const target = request.nextUrl.clone();
+        target.pathname = blogArticle;
+        target.search = "";
+        return NextResponse.redirect(target, 301);
+    }
+
     const legacy = legacyRedirect(pathname);
     if (legacy) {
         const target = request.nextUrl.clone();
@@ -72,8 +95,9 @@ export function proxy(request: NextRequest) {
     // поисковики находят их и ходят по ним. Раньше — 200 с пустой страницей и запрос
     // в API с «{id}» (ошибка в Bugsink, 15.11.2026). Теперь — сразу 404.
     // Так же — раздел админки «Клуб тестировщиков» в сборке без него (прод, 24.11.2026):
-    // notFound() в layout раздела даёт 404 только в браузере, а ответ был бы 200
-    if (isTemplatePath(pathname) || (!CLUB_ADMIN_ENABLED && isClubAdminPath(pathname))) {
+    // notFound() в layout раздела даёт 404 только в браузере, а ответ был бы 200.
+    // И внутренний маршрут варианта A главной (lib/abHome.ts) — только через rewrite ниже
+    if (isTemplatePath(pathname) || (!CLUB_ADMIN_ENABLED && isClubAdminPath(pathname)) || isAbHomeInternalPath(pathname)) {
         const notFound = request.nextUrl.clone();
         notFound.pathname = `/${locale}/__not-found`;
         const notFoundHeaders = new Headers(request.headers);
@@ -89,6 +113,9 @@ export function proxy(request: NextRequest) {
 
     const headers = new Headers(request.headers);
     headers.set(LOCALE_HEADER, locale);
+
+    if (isHomePath(pathname)) return homeResponse(request, locale, headers);
+
     // Страница сама рисует «не найдено» в каркасе, а код 404 ставим здесь (GS-302): у динамических
     // страниц NotFoundStatus не меняет код — заголовки уже отправлены
     const status = isMissingDynamicPath(pathname) ? 404 : undefined;
@@ -104,6 +131,57 @@ export function proxy(request: NextRequest) {
         return NextResponse.rewrite(request.nextUrl, { request: { headers }, status });
     }
     return NextResponse.next({ request: { headers } });
+}
+
+/**
+ * Главная с A/B-тестом (lib/abHome.ts): вариант по метке, rewrite на маршрут варианта —
+ * у каждого свой кэш страницы, поэтому разводка до кэша и без мигания.
+ */
+function homeResponse(request: NextRequest, locale: Locale, headers: Headers): NextResponse {
+    const decision = decideHomeVariant({
+        cookie: request.cookies.get(AB_HOME_COOKIE)?.value,
+        param: request.nextUrl.searchParams.get(AB_HOME_PARAM),
+        userAgent: request.headers.get("user-agent"),
+        enabled: abHomeEnabled(),
+    });
+
+    let response: NextResponse;
+    if (decision.stripParam) {
+        // ?ab_home=… — метка ставится, адрес без параметра (его не скопируют дальше вместе со ссылкой)
+        const target = request.nextUrl.clone();
+        target.searchParams.delete(AB_HOME_PARAM);
+        response = NextResponse.redirect(target, 307);
+    } else {
+        const internal = request.nextUrl.clone();
+        internal.pathname = homeRoute(locale, decision.variant);
+        headers.set(REWRITTEN, "1");
+        response = NextResponse.rewrite(internal, { request: { headers } });
+    }
+
+    const secure = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+    if (decision.setCookie) {
+        response.cookies.set(AB_HOME_COOKIE, decision.setCookie, { path: "/", maxAge: AB_HOME_MAX_AGE, sameSite: "lax", secure });
+    } else if (decision.clearCookie) {
+        response.cookies.set(AB_HOME_COOKIE, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
+    }
+    // Один адрес — два варианта: общие кэши (прокси, CDN) не должны хранить ответ для всех.
+    // Браузер переспрашивает по ETag (304), кэш страниц Next (ISR) на сервере не затронут.
+    // Vary: Cookie здесь бесполезен — Next заменяет Vary своим списком заголовков RSC
+    response.headers.set("Cache-Control", "private, no-cache, max-age=0, must-revalidate");
+    return response;
+}
+
+/** Внутренний маршрут варианта: B — обычная главная `[locale]/page.tsx`, A — `[locale]/ab-home-a` */
+export function homeRoute(locale: Locale, variant: HomeVariant): string {
+    return variant === "a" ? `/${locale}/${AB_HOME_A_SEGMENT}` : `/${locale}`;
+}
+
+/** 410 Gone: страницы больше нет и не будет — роботы перестают её запрашивать */
+function goneResponse(): NextResponse {
+    return new NextResponse("410 Gone: страницы больше нет", {
+        status: 410,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400", "X-Robots-Tag": "noindex" },
+    });
 }
 
 /** Путь не раскодируется: неверные %-последовательности или не UTF-8 */
@@ -143,5 +221,6 @@ export const config = {
     // Только страницы: ассеты Next, статика нового фронта и /healthz идут мимо
     // Второе правило — любые адреса с «%»: испорченная кодировка в адресе «файла»
     // (/..%C0%AF.env) иначе шла мимо proxy и роняла страницу с 500
-    matcher: ["/((?!_next/|web/|healthz|.*\\.[a-z0-9]+$).*)", "/(.*%.*)"],
+    // Третье — картинки старого сайта: у них расширение, но ответ им — 410 (isLegacyGonePath)
+    matcher: ["/((?!_next/|web/|healthz|.*\\.[a-z0-9]+$).*)", "/(.*%.*)", "/images/media_storage/(.*)"],
 };

@@ -8,12 +8,14 @@ import { API_URL } from "@/lib/browserApi";
 import { keepReturn, returnAfterAuth, saveSession, type TokenResponse } from "@/lib/authSession";
 import { afterAuthTarget, goAfterAuth } from "@/lib/socialLogin";
 import type { OAuthProvider } from "@/lib/yandexId";
+import type { TestMailLabels } from "@/lib/testMail";
 
 import { AuthInput } from "./AuthInput";
 import { AuthToast } from "./AuthToast";
 import { VkIdButton } from "./VkIdButton";
 import { YandexIdButton } from "./YandexIdButton";
 import { useHydrated } from "@/components/ui/useHydrated";
+import { TestMailNote } from "@/components/layout/TestMailNote";
 
 export interface SignInLabels {
     password: string;
@@ -27,6 +29,8 @@ export interface SignInLabels {
     errors: Record<string, string>;
     /** Кнопка «Войти с Яндекс ID» */
     yandex?: { label: string; unavailable: string };
+    /** Подсказка «письмо придёт в бот клуба» — только на стейдже (testMailLabels), иначе null */
+    mailNote?: TestMailLabels | null;
 }
 
 /** Текст ошибки из ответа API (getErrorText старого фронта) */
@@ -69,6 +73,8 @@ export function SignInForm({ locale, resetHref, signUpHref, signInHref, profileH
     // До гидратации кнопка выключена: иначе браузер сам отправит форму GET на /signin? и всё введённое пропадёт
     const ready = useHydrated();
     const [error, setError] = useState<string | null>(null);
+    // Почта не подтверждена — письмо ушло ещё раз: на стейдже подсказка, где его искать
+    const [unverified, setUnverified] = useState(false);
 
     // Вакансия, с которой пришли, — и на регистрацию (ссылка ниже), и после входа через VK
     useEffect(() => {
@@ -95,6 +101,7 @@ export function SignInForm({ locale, resetHref, signUpHref, signInHref, profileH
                 done();
                 return;
             }
+            setUnverified(body?.type === "email_not_verified");
             if (body?.type === "email_not_verified") {
                 await fetch(`${API_URL}/api/v1/email-verifications/resend`, {
                     method: "POST",
@@ -137,6 +144,7 @@ export function SignInForm({ locale, resetHref, signUpHref, signInHref, profileH
                     <a href={resetHref} className="leading-[138%] text-[#0e1d27] opacity-50">{labels.forgot}</a>
                 </div>
             </form>
+            {unverified && <TestMailNote labels={labels.mailNote} className="mb-10 max-w-[400px]" />}
             {!admin && (
                 <>
                     <VkIdButton locale={locale} page="signin" onSuccess={done} onError={showError} deletedText={labels.deleted} />

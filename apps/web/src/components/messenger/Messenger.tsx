@@ -85,7 +85,7 @@ export interface MessengerHrefs {
     catalog: string;
     /** Оформить членство — с отклика, который упёрся в лимит (GS-341) */
     membership: string;
-    /** Список заблокированных (настройки приватности, #blocked) */
+    /** Список заблокированных (/profile/blocked) */
     blocked?: string;
 }
 
@@ -183,6 +183,18 @@ export function Messenger({ locale, chatId, offerId, labels, hrefs, dict }: {
         refreshUnread();
     }, [chat, list, refreshUnread]);
     useLiveMessages(ready ? me?.id : undefined, onLive, onPoll);
+
+    // Значок в шапке вырос (он сверяется с сервером раз в минуту и при возврате на вкладку) — свежий
+    // список: новая заявка не должна быть видна только по красному значку (обращение организатора 09.11.2026)
+    const unreadTotal = session.status === "user" ? session.unreadMessages : 0;
+    const prevUnread = useRef(unreadTotal);
+    const { reload: reloadList, loaded: listLoaded } = list;
+    useEffect(() => {
+        const grew = unreadTotal > prevUnread.current;
+        prevUnread.current = unreadTotal;
+        // До первой загрузки списка счётчик растёт с нуля при открытии страницы — список и так грузится
+        if (grew && listLoaded) void reloadList();
+    }, [unreadTotal, reloadList, listLoaded]);
 
     const href = (template: string, id: string | number) => template.replace("{id}", String(id));
     const open = useCallback((id?: number | string) => {

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { GalleryLightbox } from "@/components/gallery/GalleryLightbox";
 import { ShowNext } from "@/components/offer/ShowNext";
+import { ReviewBody, type ReviewBodyLabels } from "@/components/reviews/ReviewBody";
 import { useSession } from "@/components/session/SessionProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Loading } from "@/components/ui/Loading";
@@ -42,6 +43,8 @@ export interface HostReviewsLabels {
     rating: string;
     gallery: { close: string; prev: string; next: string; photo: string };
     dialog: HostReviewDialogLabels;
+    /** Ответы на вопросы в отзывах о вакансиях («Отзывы v2») */
+    body: ReviewBodyLabels;
 }
 
 const name = (person: { firstName?: string | null; lastName?: string | null } | null | undefined, anonymous: string) =>
@@ -55,11 +58,13 @@ const place = (person: { country?: string | null; city?: string | null }) =>
  * волонтёров о вакансиях организации. Списки — по 20, дальше «Посмотреть
  * следующие» (в старом бесконечная прокрутка не срабатывала).
  */
-export function HostReviews({ volunteerHref, offerHref, labels }: {
+export function HostReviews({ volunteerHref, offerHref, storyHref, labels }: {
     /** Адрес волонтёра с {id} */
     volunteerHref: string;
     /** Адрес вакансии с {id} */
     offerHref: string;
+    /** Статья блога с {slug} — «Читать историю целиком» */
+    storyHref: string;
     labels: HostReviewsLabels;
 }) {
     const session = useSession();
@@ -188,7 +193,13 @@ export function HostReviews({ volunteerHref, offerHref, labels }: {
                                     </div>
                                     <span className="text-[12px] text-caption">{textSlice(review.created, 30, "")}</span>
                                 </a>
-                                <p className="text-[14px] font-medium text-ink-secondary">{review.description}</p>
+                                <ReviewBody
+                                    description={review.description}
+                                    answers={review.answers}
+                                    storyHref={review.storySlug ? storyHref.replace("{slug}", review.storySlug) : null}
+                                    labels={labels.body}
+                                    className="text-[14px] font-medium text-ink-secondary"
+                                />
                                 <Thumbs images={review.images} onOpen={(index) => openGallery(review.images, index)} />
                                 <div className="flex flex-wrap items-center gap-2.5">
                                     <StarRating value={Number(review.rating)} size={15} label={labels.rating} />
