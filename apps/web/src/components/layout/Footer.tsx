@@ -3,7 +3,7 @@ import { NavAnchor } from "@/components/ui/NavAnchor";
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/dictionary";
 import { landingMenuLinks } from "@/lib/landingMenu";
-import { EXPEDITIONS_URL, PUBLIC_OFFER_PDF, routes } from "@/lib/routes";
+import { PUBLIC_OFFER_PDF, routes } from "@/lib/routes";
 import type { SignupRole } from "@/lib/signupIntent";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -41,7 +41,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Translate }) {
                     { label: t(`${h}.community.achievements`), href: routes.achievements(locale) },
                     { label: t(`${h}.community.people`), href: routes.people(locale) },
                     { label: t(`${h}.community.courses`), href: routes.academy(locale) },
-                    { label: t(`${h}.expeditions`), href: EXPEDITIONS_URL, external: true },
+                    { label: t(`${h}.expeditions`), href: routes.expeditions(locale) },
                 ],
             },
         ],
