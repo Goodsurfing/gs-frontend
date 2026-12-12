@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/dictionary";
-import { EXPEDITIONS_URL, INTERNATIONAL_URL, routes } from "@/lib/routes";
+import { INTERNATIONAL_URL, routes } from "@/lib/routes";
 
 export interface NavLink {
     label: string;
@@ -40,7 +40,7 @@ export function buildNavigation(locale: Locale, t: Translate): Navigation {
                     link(h("community.courses"), routes.academy(locale)),
                     link(h("community.journal"), routes.journals(locale)),
                     // GS-243: экспедиции — внутри «Сообщества», а не отдельным пунктом
-                    link(h("expeditions"), EXPEDITIONS_URL),
+                    link(h("expeditions"), routes.expeditions(locale)),
                 ],
             },
             {

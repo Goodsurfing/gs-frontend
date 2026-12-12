@@ -34,6 +34,8 @@ export interface VolunteerArticlesLabels {
     create: string;
     loadError: string;
     pagination: { prev: string; next: string; page: string };
+    /** Истории из отзывов («Отзывы v2»): публикует модератор */
+    story: { badge: string; moderation: string; send: string; sent: string };
 }
 
 /**
@@ -81,9 +83,10 @@ export function VolunteerArticles({ hrefs, labels }: {
         setToast(ok ? { text: labels.deleted, ok: true } : { text: labels.deleteError, ok: false });
         if (ok) setVersion((value) => value + 1);
     };
-    const publish = async (id: number) => {
+    // У истории из отзыва «опубликовать» = отправить на модерацию: статья остаётся в черновиках с пометкой
+    const publish = async (id: number, story: boolean) => {
         const ok = await browserApi(session.token).PATCH("/api/v1/blog/{id}/toggle-active", { params: { path: { id } }, body: { isActive: true } }).then(({ response }) => response.ok, () => false);
-        setToast(ok ? { text: labels.published, ok: true } : { text: labels.publishError, ok: false });
+        setToast(ok ? { text: story ? labels.story.sent : labels.published, ok: true } : { text: labels.publishError, ok: false });
         if (ok) setVersion((value) => value + 1);
     };
 
@@ -93,6 +96,11 @@ export function VolunteerArticles({ hrefs, labels }: {
                 const id = Number(article.id);
                 return (
                     <div key={id} className="relative">
+                        {(article.awaitingModeration || article.isStory) && (
+                            <span className={`absolute top-2.5 left-[15px] z-[1] rounded-full px-2.5 py-1 text-[12px] font-medium shadow-[6px_8px_16px_0_rgba(34,60,80,0.2)] ${article.awaitingModeration ? "bg-status-new text-ink" : "bg-white text-ink-secondary"}`}>
+                                {article.awaitingModeration ? labels.story.moderation : labels.story.badge}
+                            </span>
+                        )}
                         <ArticleCard
                             href={hrefs.article.replace("{slug}", article.slug)}
                             image={mediaUrl(article.image, "large")}
@@ -112,7 +120,7 @@ export function VolunteerArticles({ hrefs, labels }: {
                                 <DropdownMenu.Content side="left" align="start" sideOffset={0} className="z-[4] flex w-[190px] animate-fade-in flex-col gap-2 bg-white p-3.5">
                                     {[
                                         { text: labels.edit, href: hrefs.edit.replace("{id}", String(id)) },
-                                        ...(article.isActive ? [] : [{ text: labels.publish, onSelect: () => void publish(id) }]),
+                                        ...(article.isActive || article.awaitingModeration ? [] : [{ text: article.isStory ? labels.story.send : labels.publish, onSelect: () => void publish(id, !!article.isStory) }]),
                                         { text: labels.remove, onSelect: () => void remove(id) },
                                     ].map((item) => (
                                         <DropdownMenu.Item

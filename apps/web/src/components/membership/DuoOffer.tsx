@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 
 import { DuoPanel } from "./DuoPanel";
 import { type DuoLabels, fill } from "./duo";
+import type { TestMailLabels } from "@/lib/testMail";
 
 const greenButton = "inline-flex items-center justify-center rounded-[10px] border border-cta bg-cta px-[50px] py-2.5 text-center text-[16px] leading-[120%] text-white no-underline transition-all duration-300 hover:bg-white hover:text-cta";
 
@@ -13,11 +14,13 @@ const greenButton = "inline-flex items-center justify-center rounded-[10px] bord
  * здесь же — ссылка-приглашение или кто присоединился. Тем, у кого «на двоих»
  * уже есть (оплатил или присоединился), предложение купить ещё раз не показываем.
  */
-export function DuoOffer({ price, payHref, inviteBase, labels }: {
+export function DuoOffer({ price, payHref, inviteBase, labels, mailNote }: {
     price: number | null;
     payHref: string;
     inviteBase: string;
     labels: DuoLabels;
+    /** Подсказка «письмо придёт в бот клуба» — только на стейдже */
+    mailNote?: TestMailLabels | null;
 }) {
     const [hasDuo, setHasDuo] = useState(false);
     // Стабильная ссылка: DuoPanel перезапрашивает данные при смене onRole
@@ -40,7 +43,10 @@ export function DuoOffer({ price, payHref, inviteBase, labels }: {
                         </div>
                     </div>
                 )}
-                <DuoPanel inviteBase={inviteBase} labels={labels} onRole={onRole} />
+                {/* Якорь #duo — ссылка «Пригласить второго участника» из кабинета (GS-294) */}
+                <div id="duo" className="scroll-mt-[100px]">
+                    <DuoPanel inviteBase={inviteBase} labels={labels} mailNote={mailNote} onRole={onRole} />
+                </div>
             </div>
         </section>
     );

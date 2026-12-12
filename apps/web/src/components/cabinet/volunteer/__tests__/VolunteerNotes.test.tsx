@@ -62,6 +62,7 @@ const labels: VolunteerNotesLabels = {
     card,
     openOffer: "Открыть вакансию",
     review: "Написать отзыв",
+    trip: "Поездка {dates}",
     share: "Поделиться",
     loadError: "Не удалось загрузить заявки",
     retry: "Повторить",
@@ -78,7 +79,7 @@ const labels: VolunteerNotesLabels = {
 };
 
 describe("«Мои заявки» волонтёра: первый экран (GS-332)", () => {
-    const html = renderToString(<VolunteerNotes locale="ru" hrefs={{ offer: "/offers/{id}", chat: "/messenger/{id}", catalog: "/offers-map" }} labels={labels} />);
+    const html = renderToString(<VolunteerNotes locale="ru" hrefs={{ offer: "/offers/{id}", chat: "/messenger/{id}", catalog: "/offers-map", articleEdit: "/volunteer/articles/{id}" }} labels={labels} />);
 
     it("сверху поиск с подписью", () => {
         expect(html).toContain("Поиск по вакансии и организатору");

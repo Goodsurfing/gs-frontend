@@ -13,6 +13,9 @@ export const routes = {
     offersMapCategory: (l: Locale, categoryId: number) => path(l, `/offers-map?category=${categoryId}`),
     volunteering: (l: Locale, slug: string) => path(l, `/volunteering/${slug}`),
     volunteeringHub: (l: Locale) => path(l, "/volunteering"),
+    expeditions: (l: Locale) => path(l, "/expeditions"),
+    expeditionMongolia: (l: Locale) => path(l, "/expeditions/mongolia"),
+    expeditionKolsky: (l: Locale) => path(l, "/expeditions/kolsky"),
     volunteerInRussia: (l: Locale) => path(l, "/volunteer-in-russia"),
     workawayRussia: (l: Locale) => path(l, "/workaway-russia"),
     winterVolunteering: (l: Locale) => path(l, "/winter-volunteering"),
@@ -135,6 +138,8 @@ export const routes = {
     favoriteOffers: (l: Locale) => path(l, "/favorite-offers"),
     /** Переписка; {id} — номер чата, подставляется в браузере */
     messengerChatTemplate: (l: Locale) => path(l, "/messenger/{id}"),
+    /** Отклик на вакансию; {id} — номер вакансии, подставляется в браузере (возврат после оплаты, GS-341) */
+    messengerApplyTemplate: (l: Locale) => path(l, "/messenger/create/{id}"),
     offerTemplate: (l: Locale) => path(l, "/offers/{id}"),
     /** Публичная страница волонтёра; {id} подставляется в браузере */
     volunteerPublic: (l: Locale, id: string) => path(l, `/volunteers/${id}`),

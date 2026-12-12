@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 
 import { AuthMessage } from "@/components/auth/AuthMessage";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { TestMailNote } from "@/components/layout/TestMailNote";
 import { ConfirmEmailResend, RegisteredEmail } from "@/components/auth/ConfirmEmailResend";
 import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { authMetadata } from "@/lib/authPages";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -25,6 +27,7 @@ export default async function ConfirmEmailPage({ params }: Props) {
         <AuthShell locale={locale} cancelHref={routes.signUp(locale)}>
             <AuthMessage
                 title={t("login.Регистрация пользователя")}
+                note={<TestMailNote labels={testMailLabels(t)} />}
                 hint={t("Если вы не видите письмо, проверьте, не попало ли оно в папку «Спам».")}
                 action={<ConfirmEmailResend labels={{ resend: t("login.Отправить подтверждение ещё раз"), wait: t("login.Отправить можно через"), error: t("login.Произошла ошибка") }} />}
             >

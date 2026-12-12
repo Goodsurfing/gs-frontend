@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 import { reachGoal } from "@/components/analytics/YandexMetrika";
 import { blueButton, TextField } from "@/components/form/fields";
+import { TestMailNote } from "@/components/layout/TestMailNote";
 import { useSession } from "@/components/session/SessionProvider";
 import { browserApi } from "@/lib/browserApi";
 import { emailChangeErrorText, type EmailChangeErrorCode } from "@/lib/emailChange";
+import type { TestMailLabels } from "@/lib/testMail";
 import { isPlaceholderEmail, VK_EMAIL_HIDDEN_KEY, vkEmailPromptHidden } from "@/lib/vkEmail";
 import { storageSet } from "@/lib/safeStorage";
 
@@ -31,7 +33,14 @@ type State = { email: string; hasPassword: boolean; pending: { newEmail: string;
  * Почта сохраняется тем же путём, что «Изменить почту» в профиле: письмо со ссылкой на новый
  * адрес, пароля у VK-аккаунта нет — нужен недавний вход. «Позже» прячет плашку на 3 дня.
  */
-export function VkEmailPrompt({ signInHref, labels, className = "" }: { signInHref: string; labels: VkEmailPromptLabels; /** Отступы снаружи — только когда плашка видна */ className?: string }) {
+export function VkEmailPrompt({ signInHref, labels, mailNote, className = "" }: {
+    signInHref: string;
+    labels: VkEmailPromptLabels;
+    /** Подсказка «письмо придёт в бот клуба» — только на стейдже (testMailLabels), иначе null */
+    mailNote?: TestMailLabels | null;
+    /** Отступы снаружи — только когда плашка видна */
+    className?: string;
+}) {
     const session = useSession();
     const [state, setState] = useState<State | null>(null);
     const [hidden, setHidden] = useState(true);
@@ -87,11 +96,14 @@ export function VkEmailPrompt({ signInHref, labels, className = "" }: { signInHr
         <section aria-label={labels.title} className={`mb-5 flex w-full flex-col gap-3 rounded-[10px] border border-accent-bg bg-white px-5 py-4 shadow-[0_5px_20px_0_rgba(14,29,39,0.05)] ${className}`}>
             <h2 className="text-[18px] font-medium">{labels.title}</h2>
             {sentTo || state.pending ? (
-                <p role="status" className="text-[14px] leading-[140%]">
-                    {sentTo
-                        ? labels.sent.replace("{{email}}", sentTo)
-                        : labels.pending.replace("{{email}}", state.pending?.newEmail ?? "").replace("{{date}}", state.pending?.expiresAt ?? "")}
-                </p>
+                <>
+                    <p role="status" className="text-[14px] leading-[140%]">
+                        {sentTo
+                            ? labels.sent.replace("{{email}}", sentTo)
+                            : labels.pending.replace("{{email}}", state.pending?.newEmail ?? "").replace("{{date}}", state.pending?.expiresAt ?? "")}
+                    </p>
+                    <TestMailNote labels={mailNote} />
+                </>
             ) : (
                 <form
                     className="flex flex-col gap-3"

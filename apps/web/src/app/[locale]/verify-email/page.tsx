@@ -7,6 +7,7 @@ import { isLocale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/dictionary";
 import { authMetadata } from "@/lib/authPages";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -31,6 +32,7 @@ export default async function VerifyEmailPage({ params }: Props) {
                     resend: t("login.Отправить ещё раз"),
                     resendIn: t("login.Отправить ещё раз через {{seconds}}", { seconds: "{{seconds}}" }),
                     error: t("login.Произошла ошибка"),
+                    mailNote: testMailLabels(t),
                 }}
             />
         </AuthShell>

@@ -81,7 +81,7 @@ export function ArticleEditor({ value, onChange, onUploadError, onBadLink, token
                 role: "textbox",
                 "aria-multiline": "true",
                 "aria-label": labels.text,
-                class: "min-h-[500px] w-full border border-t-0 border-caption p-[15px] outline-none [&_a]:cursor-pointer [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:pl-10 [&_p]:text-[16px] [&_p]:font-medium [&_p]:text-ink-secondary [&_ul]:list-disc [&_ul]:pl-10",
+                class: "min-h-[500px] w-full border border-t-0 border-caption p-[15px] outline-none [&_a]:cursor-pointer [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:pl-10 [&_p]:text-[16px] [&_p]:font-medium [&_p]:text-ink-secondary [&_h1]:mt-6 [&_h1]:text-[24px] [&_h1]:font-bold [&_h2]:mt-6 [&_h2]:mb-1 [&_h2]:text-[20px] [&_h2]:font-bold [&_h3]:mt-5 [&_h3]:text-[18px] [&_h3]:font-bold [&_:is(h1,h2,h3):first-child]:mt-0 [&_ul]:list-disc [&_ul]:pl-10",
             },
         },
         onUpdate: ({ editor: current }) => onChange(current.getHTML()),

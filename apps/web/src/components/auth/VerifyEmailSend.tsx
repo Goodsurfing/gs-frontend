@@ -3,8 +3,10 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { useSession } from "@/components/session/SessionProvider";
+import { TestMailNote } from "@/components/layout/TestMailNote";
 import { useHydrated } from "@/components/ui/useHydrated";
 import { API_URL } from "@/lib/browserApi";
+import type { TestMailLabels } from "@/lib/testMail";
 
 import { AuthInput } from "./AuthInput";
 import { AuthToast } from "./AuthToast";
@@ -16,7 +18,7 @@ import { AuthToast } from "./AuthToast";
  */
 export function VerifyEmailSend({ mainHref, labels }: {
     mainHref: string;
-    labels: { submit: string; note: string; sent: string; resend: string; resendIn: string; error: string };
+    labels: { submit: string; note: string; sent: string; resend: string; resendIn: string; error: string; mailNote?: TestMailLabels | null };
 }) {
     const session = useSession();
     // Поле неконтролируемое, кнопка — после гидратации: введённое до загрузки скриптов не пропадёт (GS-335).
@@ -82,6 +84,7 @@ export function VerifyEmailSend({ mainHref, labels }: {
                     <div className="mt-[30px] text-center text-[0.875rem] leading-[157%] text-caption">{labels.note}.</div>
                 </form>
             )}
+            <TestMailNote labels={labels.mailNote} className="mt-[30px]" />
         </div>
     );
 }

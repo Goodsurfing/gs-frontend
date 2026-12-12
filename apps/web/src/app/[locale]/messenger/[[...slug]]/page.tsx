@@ -14,6 +14,7 @@ import { LANGUAGES, LEVELS, skillNames } from "@/lib/offerText";
 import { vkEmailPromptLabels } from "@/lib/emailChangeLabels";
 import { reportLabels } from "@/lib/report";
 import { routes } from "@/lib/routes";
+import { testMailLabels } from "@/lib/testMail";
 import { iosInstallHintLabels } from "@/lib/pwaLabels";
 import { pageMetadata } from "@/lib/seo";
 
@@ -47,7 +48,7 @@ export default async function MessengerPage({ params }: Props) {
         <PublicShell locale={locale} headerVariant="static" footer={false}>
             <RequireUser locale={locale} />
             {/* Вошёл через VK без почты — не узнает по почте, что организатор ответил */}
-            <VkEmailPrompt signInHref={routes.signIn(locale)} labels={vkEmailPromptLabels(t)} className="mx-auto mt-5 max-w-[1400px] down-md:mx-4 down-md:w-auto" />
+            <VkEmailPrompt signInHref={routes.signIn(locale)} labels={vkEmailPromptLabels(t)} mailNote={testMailLabels(t)} className="mx-auto mt-5 max-w-[1400px] down-md:mx-4 down-md:w-auto" />
             {/* useSearchParams — получатель первого сообщения в адресе */}
             <Suspense fallback={null}>
                 <ReportProvider labels={reportLabels(tReport)}>
@@ -63,6 +64,7 @@ export default async function MessengerPage({ params }: Props) {
                             volunteer: routes.volunteerPublicTemplate(locale),
                             organization: routes.organizationTemplate(locale),
                             catalog: routes.offersMap(locale),
+                            membership: routes.membership(locale),
                             blocked: routes.profileBlocked(locale),
                         }}
                         labels={{
@@ -161,6 +163,14 @@ export default async function MessengerPage({ params }: Props) {
                                 },
                             },
                             applyNetworkError: m("apply.network"),
+                            applyMembership: {
+                                title: m("apply.membership.title"),
+                                limit: m("apply.membership.limit"),
+                                verified: m("apply.membership.verified"),
+                                saved: m("apply.membership.saved"),
+                                cta: m("apply.membership.cta"),
+                                restored: m("apply.membership.restored"),
+                            },
                             draft: {
                                 suggest: m("Предложить ответ"),
                                 writing: m("Пишу черновик…"),

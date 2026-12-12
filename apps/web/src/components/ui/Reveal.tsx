@@ -42,8 +42,10 @@ export function Reveal({ from, fromPhone, delay = "", className = "", children }
         // Место элемента без сдвига появления: иначе сдвинутые вниз появлялись позже сдвинутых
         // вверх, и ряд «Как это работает» оживал через один (сдача тестировщицы 27.11.2026)
         const shiftY = () => {
-            // Tailwind 4 сдвигает свойством translate («0px 100px»), не transform
-            const [, y] = getComputedStyle(node).translate.split(" ");
+            // Tailwind 4 сдвигает свойством translate («0px 100px»), не transform.
+            // В старых браузерах (Safari до 14.1, Chrome до 104) свойства нет — без запасного значения
+            // `.split` падал и ронял главную (Bugsink, «reading 'split'»)
+            const [, y] = (getComputedStyle(node).translate ?? "").split(" ");
             return Number.parseFloat(y ?? "") || 0;
         };
         const reached = () => node.getBoundingClientRect().top - shiftY() <= window.innerHeight - OFFSET;
