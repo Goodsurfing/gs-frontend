@@ -313,12 +313,12 @@ export function OffersCatalog({ locale, basePath, filters, page, offerHref, paym
                 </div>
             </div>
 
-            {(mapOpen || tab === "map") && (
-                // 65px — высота прилипающей шапки сайта (Header, вариант «плоская»)
-                <div className={`relative flex min-w-0 flex-1 self-start min-[993px]:sticky min-[993px]:top-[65px] min-[993px]:h-[calc(100vh-65px)] down-lg:h-[calc(100vh-14rem)] down-lg:self-auto ${tab === "map" ? "" : "down-lg:hidden"} ${mapOpen ? "" : "min-[993px]:hidden"}`}>
-                    {mountMap && <OffersMap locale={locale} filtersQuery={mapQuery} selectedOfferId={selected} offerHref={offerHref} labels={labels.map} />}
-                </div>
-            )}
+            {/* Скрытую карту не размонтируем, а прячем: иначе «Вернуться к карте» создавал её
+                заново и сбрасывал масштаб и место, где человек был (сообщение тестировщика 06.12) */}
+            {/* 65px — высота прилипающей шапки сайта (Header, вариант «плоская») */}
+            <div className={`relative flex min-w-0 flex-1 self-start min-[993px]:sticky min-[993px]:top-[65px] min-[993px]:h-[calc(100vh-65px)] down-lg:h-[calc(100vh-14rem)] down-lg:self-auto ${tab === "map" ? "" : "down-lg:hidden"} ${mapOpen ? "" : "min-[993px]:hidden"}`}>
+                {mountMap && <OffersMap locale={locale} filtersQuery={mapQuery} selectedOfferId={selected} offerHref={offerHref} labels={labels.map} />}
+            </div>
         </div>
         </>
     );
